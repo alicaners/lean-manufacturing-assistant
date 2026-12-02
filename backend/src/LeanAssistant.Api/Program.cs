@@ -1,3 +1,4 @@
+using IPNetwork = System.Net.IPNetwork;
 using LeanAssistant.Api.ErrorHandling;
 using LeanAssistant.Api.Identity;
 using LeanAssistant.Api.Middleware;
@@ -7,6 +8,7 @@ using LeanAssistant.Application;
 using LeanAssistant.Infrastructure;
 using LeanAssistant.Infrastructure.Logging;
 using Microsoft.AspNetCore.Diagnostics.HealthChecks;
+using Microsoft.AspNetCore.HttpOverrides;
 using Serilog;
 using Serilog.Events;
 using System.Text.Json.Serialization;
@@ -28,6 +30,18 @@ var redisConnection = builder.Configuration.GetConnectionString("Redis")
 builder.Services.AddInfrastructure(databaseConnection, redisConnection);
 builder.Services.AddIdentityApi(builder.Configuration);
 builder.Services.AddObservability(builder.Configuration);
+
+// NEW: In production the API sits behind Caddy. Caddy sends the client's real
+// address and the original scheme (https) in X-Forwarded-* headers.
+// The API port is never published, so only containers on the private Docker
+// network can reach it; those are the only senders we trust.
+builder.Services.Configure<ForwardedHeadersOptions>(options =>
+{
+    options.ForwardedHeaders = ForwardedHeaders.XForwardedFor | ForwardedHeaders.XForwardedProto;
+    options.KnownIPNetworks.Add(IPNetwork.Parse("10.0.0.0/8"));
+    options.KnownIPNetworks.Add(IPNetwork.Parse("172.16.0.0/12"));
+    options.KnownIPNetworks.Add(IPNetwork.Parse("192.168.0.0/16"));
+});
 
 builder.Services.AddProblemDetails(options =>
     options.CustomizeProblemDetails = context =>
@@ -52,6 +66,10 @@ var app = builder.Build();
 
 await app.EnsureBootstrapAdminAsync();
 await app.SeedDemoDataAsync();
+
+// NEW: Must run first, so logging, HTTPS redirection and the rate limiter
+// all see the client's real address and scheme.
+app.UseForwardedHeaders();
 
 app.UseMiddleware<CorrelationIdMiddleware>();
 app.UseSerilogRequestLogging(options =>

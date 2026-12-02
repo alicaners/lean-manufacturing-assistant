@@ -1,0 +1,18 @@
+# Caddy: public HTTPS entry point in front of the API.
+# SITE_ADDRESS comes from the environment (a domain, or "localhost" for local tests).
+# For a real domain Caddy gets and renews a Let's Encrypt certificate by itself.
+{$SITE_ADDRESS} {
+	encode zstd gzip
+
+	# The API listens only on the private Docker network.
+	# Caddy adds X-Forwarded-For and X-Forwarded-Proto to every request.
+	reverse_proxy api:8080
+
+	header {
+		# Browsers remember to use HTTPS only, for one year.
+		Strict-Transport-Security "max-age=31536000"
+		X-Content-Type-Options "nosniff"
+		# Do not advertise the server software.
+		-Server
+	}
+}
