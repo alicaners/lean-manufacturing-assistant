@@ -116,7 +116,7 @@ jobs:
           ACTOR: ${{ github.actor }}
         run: printf '%s' "$GHCR_TOKEN" | ssh server "docker login ghcr.io -u '$ACTOR' --password-stdin"
 
-         - name: Pull images and restart
+      - name: Pull images and restart
         env:
           API: ${{ env.API_IMAGE }}:${{ github.sha }}
           MIGRATOR: ${{ env.MIGRATOR_IMAGE }}:${{ github.sha }}
