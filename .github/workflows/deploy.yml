@@ -116,7 +116,7 @@ jobs:
           ACTOR: ${{ github.actor }}
         run: printf '%s' "$GHCR_TOKEN" | ssh server "docker login ghcr.io -u '$ACTOR' --password-stdin"
 
-      - name: Pull images and restart
+         - name: Pull images and restart
         env:
           API: ${{ env.API_IMAGE }}:${{ github.sha }}
           MIGRATOR: ${{ env.MIGRATOR_IMAGE }}:${{ github.sha }}
@@ -124,8 +124,21 @@ jobs:
           ssh server "cd /opt/lean-assistant \
             && export API_IMAGE='$API' MIGRATOR_IMAGE='$MIGRATOR' \
             && docker compose -f docker-compose.prod.yml pull \
-            && docker compose -f docker-compose.prod.yml up -d --remove-orphans \
-            && docker compose -f docker-compose.prod.yml exec -T caddy caddy reload --config /etc/caddy/Caddyfile"
+            && docker compose -f docker-compose.prod.yml up -d --remove-orphans"
+
+      # A Caddyfile change does not recreate the container, so ask Caddy to reload it.
+      # Right after a fresh start Caddy's admin API needs a few seconds, so retry.
+      - name: Reload Caddy configuration
+        run: |
+          for attempt in 1 2 3 4 5 6; do
+            if ssh server "cd /opt/lean-assistant && docker compose -f docker-compose.prod.yml exec -T caddy caddy reload --config /etc/caddy/Caddyfile"; then
+              exit 0
+            fi
+            echo "Caddy is not ready yet, retrying in 5 seconds..."
+            sleep 5
+          done
+          echo "Caddy did not accept the new configuration." >&2
+          exit 1
 
       - name: Log out of GHCR and clean up old images
         if: always()
