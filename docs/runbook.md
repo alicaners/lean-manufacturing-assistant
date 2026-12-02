@@ -13,12 +13,15 @@ Mobil uygulama ──HTTPS──▶ Caddy (80/443) ──HTTP──▶ API (8080
                                PostgreSQL 17                       Redis 7
 ```
 
+- Adres: **https://api.alicanersezer.dev**
 - Hepsi tek sunucuda, Docker Compose ile çalışır (`infra/docker-compose.prod.yml`).
 - Dışarıya yalnızca Caddy açıktır. API, PostgreSQL ve Redis yalnızca Docker'ın
   iç ağlarında erişilebilir.
 - Caddy, Let's Encrypt sertifikasını kendisi alır ve yeniler.
 - Her deploy'da önce `migrator` container'ı EF Core migration'larını uygular;
   API ancak bu başarılı olursa başlar.
+- Sunucu yeniden başlarsa Docker ve bütün servisler kendiliğinden açılır
+  (`restart: unless-stopped`); swap da kalıcıdır.
 
 ## Sunucu
 
@@ -29,7 +32,6 @@ Mobil uygulama ──HTTPS──▶ Caddy (80/443) ──HTTP──▶ API (8080
 | Bölge | `us-east1` (South Carolina) |
 | İşletim sistemi | Ubuntu 24.04 LTS |
 | IP | `35.211.36.195` (statik, adı `lean-assistant-ip`) |
-| Adres | `https://35-211-36-195.sslip.io` (domain alınana kadar) |
 | Uygulama klasörü | `/opt/lean-assistant` |
 | Açık portlar | 22 (SSH), 80, 443 (Google Cloud firewall) |
 
@@ -38,10 +40,29 @@ SSH yalnızca anahtarla çalışır; şifreyle giriş kapalıdır.
 | Kullanıcı | Kim kullanır | Yetki |
 |---|---|---|
 | `alicaner` | Proje sahibi, elle bakım için | `sudo` |
-| `deploy` | Yalnızca GitHub Actions | `docker` grubu, `/opt/lean-assistant` |
+| `deploy` | GitHub Actions ve uygulama klasöründeki işlemler | `docker` grubu, `/opt/lean-assistant` |
 
 > `docker` grubu pratikte root yetkisi demektir. Bu yüzden `deploy` hesabına
-> yalnızca GitHub Actions'ın anahtarı girebilir.
+> yalnızca deploy anahtarıyla girilebilir.
+>
+> `/opt/lean-assistant` yalnızca `deploy` kullanıcısına açıktır (izin `750`);
+> `alicaner` oraya doğrudan giremez, önce `sudo -iu deploy` ile geçer.
+
+## Domain
+
+| | |
+|---|---|
+| Domain | `alicanersezer.dev` |
+| Kayıt yeri | Name.com (GitHub Student Developer Pack, ilk yıl ücretsiz) |
+| Bitiş | 2 Aralık 2027 |
+| Otomatik yenileme | Kapalı (yenileme ücretlidir; karar bitişten önce verilecek) |
+| WHOIS gizliliği | Açık |
+| DNS | `A` kaydı: `api` → `35.211.36.195` (TTL 300) |
+
+Ana adres (`alicanersezer.dev`) şimdilik boştur.
+
+`.dev` uzantısı yalnızca HTTPS ile açılır (tarayıcılarda HSTS preload); Caddy
+HTTPS'i otomatik kurduğu için ek bir işlem gerekmez.
 
 ## Gizli bilgiler nerede, kim erişebilir?
 
@@ -54,6 +75,7 @@ SSH yalnızca anahtarla çalışır; şifreyle giriş kapalıdır.
 | GHCR erişimi | GitHub'ın her çalışmada ürettiği `GITHUB_TOKEN` (iş bitince geçersiz olur) | Yalnızca o çalışma |
 | Kişisel SSH anahtarı (`alicaner`) | Proje sahibinin bilgisayarı, passphrase ile korunur | Proje sahibi |
 | Google Cloud hesabı | Google hesabı, iki adımlı doğrulama açık | Proje sahibi |
+| Name.com hesabı (domain) | Proje sahibinin parola yöneticisi | Proje sahibi |
 
 Kurallar:
 
@@ -63,6 +85,10 @@ Kurallar:
   kopyalanmadı.
 - Gizli olmayan ayarlar (`DEPLOY_HOST`, `SITE_ADDRESS`) `production`
   environment'ında **variable** olarak durur.
+- `production` environment'ı yalnızca `main` branch'inden kullanılabilir.
+- Canlı ortamın şifreleri yerel geliştirme ortamından (User Secrets) ve yerel
+  prod testinden (`infra/.env.prod`) ayrıdır; birinin şifresi diğerinde
+  çalışmaz.
 
 ## Deploy nasıl çalışır?
 
@@ -78,22 +104,29 @@ Actions → Deploy → Run workflow.
      bu iki dosya her deploy'da üzerine yazılır; **elle değiştirmeyin**.
    - Commit'in image'larını indirir, `docker compose up -d` çalıştırır.
    - Caddy'ye yeni ayarı yükletir.
-   - `https://<adres>/ready` cevap vermezse çalışma başarısız olur.
+   - `https://<SITE_ADDRESS>/ready` cevap vermezse çalışma başarısız olur.
 
 ## Sık kullanılan komutlar
 
-Sunucuya bağlanma (proje sahibinin bilgisayarından):
+Sunucuya bağlanma (proje sahibinin bilgisayarından, Windows `cmd`):
 
 ```
-ssh -i ~/.ssh/oracle_lean alicaner@35.211.36.195
+ssh -i %USERPROFILE%\.ssh\lean_deploy deploy@35.211.36.195
 ```
 
-Sonraki komutlar `/opt/lean-assistant` klasöründe ve `sudo -u deploy` ile
+`sudo` gereken işler için (reboot, paket güncellemesi) kişisel hesapla:
+
+```
+ssh -i %USERPROFILE%\.ssh\oracle_lean alicaner@35.211.36.195
+sudo -iu deploy        # gerekirse deploy kullanıcısına geç
+```
+
+Sonraki komutlar `deploy` kullanıcısıyla, `/opt/lean-assistant` klasöründe
 çalıştırılır:
 
 ```bash
 cd /opt/lean-assistant
-alias dc='sudo -u deploy docker compose -f docker-compose.prod.yml'
+alias dc='docker compose -f docker-compose.prod.yml'
 
 dc ps -a                 # servislerin durumu
 dc logs api --tail 100   # API logları
@@ -101,11 +134,15 @@ dc logs -f caddy         # Caddy loglarını canlı izle
 dc restart api           # API'yi yeniden başlat
 ```
 
+> Tek bir servisi yeniden oluştururken `--no-deps` kullanın, ör.
+> `dc up -d --no-deps caddy`. Aksi halde compose bağımlı servisleri (`api`,
+> `migrator`) `:latest` image'larıyla yeniden başlatır.
+
 Sağlık kontrolü (herhangi bir yerden):
 
 ```
-curl https://35-211-36-195.sslip.io/health   # API ayakta mı?
-curl https://35-211-36-195.sslip.io/ready    # PostgreSQL ve Redis'e bağlanabiliyor mu?
+curl https://api.alicanersezer.dev/health   # API ayakta mı?
+curl https://api.alicanersezer.dev/ready    # PostgreSQL ve Redis'e bağlanabiliyor mu?
 ```
 
 ## Eski sürüme dönme
@@ -118,15 +155,28 @@ o çalışmanın commit'inin image'larıyla yeniden deploy eder.
 
 ## Yedekleme
 
-Veritabanı yedeği (sunucuda):
+Veritabanı yedeği (sunucuda, `deploy` kullanıcısıyla):
 
 ```bash
 cd /opt/lean-assistant
-sudo -u deploy docker compose -f docker-compose.prod.yml exec -T postgres \
+docker compose -f docker-compose.prod.yml exec -T postgres \
   sh -c 'pg_dump -U "$POSTGRES_USER" -Fc "$POSTGRES_DB"' > ~/lean-$(date +%F).dump
 ```
 
 Otomatik yedekleme şu an yok; demo ortamı olduğu için kabul edildi.
+
+## Demo veritabanını sıfırlama
+
+Test verisini temizlemek için (geri alınamaz; demo hesapları ve şifreleri
+`.env`'den yeniden oluşur, sertifika korunur):
+
+```bash
+cd /opt/lean-assistant
+docker compose -f docker-compose.prod.yml rm -sf api migrator postgres
+docker volume rm lean-assistant-prod_postgres-data
+```
+
+Ardından Actions → Deploy → son çalışma → **Re-run all jobs**.
 
 ## Gizli bilgileri değiştirme
 
@@ -135,7 +185,7 @@ Otomatik yedekleme şu an yok; demo ortamı olduğu için kabul edildi.
   `/home/deploy/.ssh/authorized_keys`'e yazın, gizli anahtarı
   `DEPLOY_SSH_KEY`'e koyun, eski satırı `authorized_keys`'ten silin.
 - **JWT imzalama anahtarı:** `.env`'de `AUTH_SIGNING_KEY`'i değiştirip
-  `dc up -d api` çalıştırın. Bütün kullanıcıların oturumu kapanır.
+  `dc up -d --no-deps api` çalıştırın. Bütün kullanıcıların oturumu kapanır.
 - **PostgreSQL şifresi:** Önce veritabanında değiştirin
   (`ALTER USER lean WITH PASSWORD '...'`), sonra `.env`'i güncelleyip
   `dc up -d` çalıştırın. Yalnızca `.env`'i değiştirmek yetmez; şifre ilk
@@ -143,11 +193,14 @@ Otomatik yedekleme şu an yok; demo ortamı olduğu için kabul edildi.
 
 ## Domain değiştirme
 
-1. Domain'in DNS'inde `A` kaydı → `35.211.36.195`.
-2. `.env`'de `SITE_ADDRESS`'i yeni adres yapın, `dc up -d caddy` çalıştırın.
+1. Yeni domain'in DNS'inde `A` kaydı → `35.211.36.195`.
+   `nslookup <adres> 8.8.8.8` ile IP'nin döndüğünü kontrol edin.
+2. Sunucuda `.env`'deki `SITE_ADDRESS`'i yeni adres yapın ve
+   `dc up -d --no-deps caddy` çalıştırın. Caddy yeni adres için sertifika
+   alır (`dc logs caddy`: "certificate obtained successfully").
 3. GitHub'da `production` environment'ının `SITE_ADDRESS` variable'ını
-   güncelleyin.
-4. Mobil uygulamanın API adresini güncelleyin.
+   güncelleyin; yoksa sonraki deploy'un `/ready` kontrolü başarısız olur.
+4. Mobil uygulamanın `API_BASE_URL` değerini güncelleyin.
 
 ## Bilinen notlar
 
@@ -157,6 +210,7 @@ Otomatik yedekleme şu an yok; demo ortamı olduğu için kabul edildi.
   durdurmaz.
 - **Statik IP**, makineye bağlı değilken daha pahalı ücretlendirilir. Makine
   silinirse IP de silinmeli.
+- **Domain** 2 Aralık 2027'de bitiyor; otomatik yenileme kapalı.
 - **Data Protection anahtarları** container içinde tutuluyor; container
   yenilenince kaybolur. API kimlik doğrulamada JWT kullandığı için şu an
   etkisi yok. Çerez tabanlı bir özellik eklenirse bir volume'e taşınmalı.
