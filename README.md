@@ -12,6 +12,17 @@ built with Flutter and ASP.NET Core.
 
 > 🚧 Geliştirme aşamasında / Work in progress
 
+
+## İndir / Download
+
+[![Latest release](https://img.shields.io/github/v/release/alicaners/lean-manufacturing-assistant)](https://github.com/alicaners/lean-manufacturing-assistant/releases/latest)
+
+📱 **[Son sürümü indir / Download the latest APK](https://github.com/alicaners/lean-manufacturing-assistant/releases/latest/download/lean-assistant.apk)** (Android)
+
+- Uygulama canlı API'ye bağlanır / The app talks to the live API: `https://api.alicanersezer.dev`
+- APK'yı kurmak için telefonda "bilinmeyen kaynaklardan yükleme" izni gerekir. / Installing the APK requires allowing installs from unknown sources.
+- Her `main` merge'ünde imzalı yeni bir sürüm otomatik yayınlanır. / Every merge to `main` publishes a new signed release.
+
 ## Teknolojiler / Tech stack
 
 - **Mobil:** Flutter, Bloc, drift (offline), Firebase Cloud Messaging

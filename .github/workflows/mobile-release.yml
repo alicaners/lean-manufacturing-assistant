@@ -4,8 +4,6 @@ on:
   push:
     branches:
       - main
-      # TEMPORARY: lets us try the pipeline before merging. Remove before merge.
-      - feat/mobile-release-pipeline
     paths:
       - "mobile/**"
       - ".github/workflows/mobile-release.yml"
