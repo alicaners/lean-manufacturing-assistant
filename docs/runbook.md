@@ -202,6 +202,46 @@ Ardından Actions → Deploy → son çalışma → **Re-run all jobs**.
    güncelleyin; yoksa sonraki deploy'un `/ready` kontrolü başarısız olur.
 4. Mobil uygulamanın `API_BASE_URL` değerini güncelleyin.
 
+## Mobil yayın (Android)
+
+`.github/workflows/mobile-release.yml`, `mobile/` değişen her `main`
+push'unda imzalı prod APK'yı derler ve GitHub Releases'a ekler.
+
+- **Sürüm:** son `v*` tag'inden beri gelen commit'lere göre artar
+  (`feat!`/`BREAKING CHANGE` → major, `feat` → minor, diğerleri → patch).
+  Android build numarası `github.run_number`'dır. `pubspec.yaml` değişmez.
+- **İndirme linki** (hep son sürüm):
+  `https://github.com/alicaners/lean-manufacturing-assistant/releases/latest/download/lean-assistant.apk`
+- **İmza doğrulaması:** workflow, APK'nın aşağıdaki sertifikayla imzalı
+  olduğunu kontrol eder; değilse yayınlamaz.
+
+| | |
+|---|---|
+| Keystore | `C:\Users\alica\keystores\lean-assistant-release.jks` (repo dışında) |
+| Yedek | Proje sahibinin Google Drive'ı, `yedek-anahtarlar/` |
+| Şifre | Proje sahibinin parola yöneticisi ("Lean Assistant – Android release keystore") |
+| Alias | `lean-assistant` |
+| Sertifika SHA-256 | `54:CA:FC:EC:1C:49:5A:93:1E:44:07:32:51:E9:62:31:85:9C:FE:4F:31:3F:76:D8:EF:4F:26:52:64:5D:E0:BE` |
+| Sertifika SHA-1 | `90:45:A5:1B:2B:76:6B:F9:FD:33:F8:94:A9:F3:B7:5D:AD:79:41:FF` |
+| GitHub | Environment `mobile-release` (yalnızca `main`): `ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD` |
+| Yerel derleme | `mobile/android/key.properties` (repoya girmez) |
+
+> Keystore kaybolursa uygulama aynı kimlikle bir daha güncellenemez;
+> kullanıcıların uygulamayı silip yeniden kurması gerekir.
+
+**Firebase API anahtarı** (Google Cloud projesi `yalin-uretim-asistani`,
+"Android key"), yalnızca şu Android uygulamalarından kullanılabilir:
+
+| Paket | Sertifika |
+|---|---|
+| `com.alicaners.lean_assistant` | release (SHA-1 yukarıda) |
+| `com.alicaners.lean_assistant` | geliştirici bilgisayarının debug keystore'u |
+| `com.alicaners.lean_assistant.dev` | geliştirici bilgisayarının debug keystore'u |
+
+Yeni bir bilgisayarda geliştirme yapılacaksa o bilgisayarın debug SHA-1'i de
+eklenmelidir:
+`keytool -list -v -keystore %USERPROFILE%\.android\debug.keystore -alias androiddebugkey -storepass android`
+
 ## Bilinen notlar
 
 - **Google Cloud deneme süresi** 2 Mart 2027 civarı bitiyor. Hesap ücretli

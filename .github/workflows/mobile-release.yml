@@ -1,0 +1,136 @@
+name: Mobile Release
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - "mobile/**"
+      - ".github/workflows/mobile-release.yml"
+  workflow_dispatch:
+
+# Two merges close together: the second release waits, never runs at the same time.
+concurrency:
+  group: mobile-release
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+env:
+  API_BASE_URL: https://api.alicanersezer.dev
+  ANDROID_KEY_ALIAS: lean-assistant
+  # SHA-256 of the release certificate (public). An APK signed with anything else is rejected.
+  RELEASE_CERT_SHA256: 54cafcec1c495a931e44073251e96231859cfe4f313f76d8ef4f2652645de0be
+
+jobs:
+  release:
+    name: Build and publish signed APK
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    environment: mobile-release
+    permissions:
+      contents: write
+
+    steps:
+      - name: Check out code
+        uses: actions/checkout@v7
+        with:
+          # Full history and tags: needed to work out the next version.
+          fetch-depth: 0
+
+      - name: Work out the next version
+        id: version
+        run: |
+          last_tag=$(git tag --list 'v*' --sort=-v:refname | head -n 1)
+          if [ -z "$last_tag" ]; then
+            # First release: take the version from pubspec.yaml as is.
+            version=$(grep -m1 '^version:' mobile/pubspec.yaml | sed -E 's/^version: *([0-9]+\.[0-9]+\.[0-9]+).*/\1/')
+          else
+            IFS=. read -r major minor patch <<< "${last_tag#v}"
+            messages=$(git log "$last_tag"..HEAD --format='%s%n%b' -- mobile)
+            if echo "$messages" | grep -qE '^[a-z]+(\(.+\))?!:|BREAKING CHANGE'; then
+              major=$((major + 1)); minor=0; patch=0
+            elif echo "$messages" | grep -qE '^feat(\(.+\))?:'; then
+              minor=$((minor + 1)); patch=0
+            else
+              patch=$((patch + 1))
+            fi
+            version="$major.$minor.$patch"
+          fi
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          echo "tag=v$version" >> "$GITHUB_OUTPUT"
+          echo "Previous tag: ${last_tag:-none}, next version: $version, build number: $GITHUB_RUN_NUMBER"
+
+      - name: Set up Java
+        uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version-file: mobile/pubspec.yaml
+          cache: true
+
+      - name: Restore the release keystore
+        env:
+          KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+        run: |
+          if [ -z "$KEYSTORE_BASE64" ]; then
+            echo "The ANDROID_KEYSTORE_BASE64 secret is missing." >&2
+            exit 1
+          fi
+          printf '%s' "$KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/release.jks"
+          echo "ANDROID_KEYSTORE_PATH=$RUNNER_TEMP/release.jks" >> "$GITHUB_ENV"
+
+      - name: Build signed prod APK
+        working-directory: mobile
+        env:
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          flutter pub get
+          flutter build apk --flavor prod -t lib/main_prod.dart \
+            --dart-define=API_BASE_URL="$API_BASE_URL" \
+            --build-name="$VERSION" \
+            --build-number="$GITHUB_RUN_NUMBER"
+
+      - name: Remove the keystore
+        if: always()
+        run: rm -f "$RUNNER_TEMP/release.jks"
+
+      - name: Verify the APK signature
+        run: |
+          apk=mobile/build/app/outputs/flutter-apk/app-prod-release.apk
+          build_tools=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -n 1)
+          "$build_tools/apksigner" verify --print-certs "$apk" | tee signature.txt
+          if ! grep -q "certificate SHA-256 digest: $RELEASE_CERT_SHA256" signature.txt; then
+            echo "The APK is not signed with the release certificate." >&2
+            exit 1
+          fi
+          mkdir -p dist
+          cp "$apk" dist/lean-assistant.apk
+
+      # Branch builds only: keep the APK as a downloadable artifact, publish nothing.
+      - name: Upload APK as an artifact
+        if: github.ref != 'refs/heads/main'
+        uses: actions/upload-artifact@v6
+        with:
+          name: lean-assistant-${{ steps.version.outputs.version }}
+          path: dist/lean-assistant.apk
+          retention-days: 7
+
+      - name: Publish GitHub Release
+        if: github.ref == 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ steps.version.outputs.tag }}
+        run: |
+          gh release create "$TAG" dist/lean-assistant.apk \
+            --target "$GITHUB_SHA" \
+            --title "Yalın Üretim Asistanı $TAG" \
+            --generate-notes
