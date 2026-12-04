@@ -71,6 +71,16 @@ public sealed class Downtime : Entity, IFactoryScoped, IAudited
     /// <summary>Open or in progress. A machine can have at most one active downtime.</summary>
     public bool IsActive => Status is DowntimeStatus.Open or DowntimeStatus.InProgress;
 
+    
+    /// <summary>Response time: from reporting until a technician took it. Empty until taken.</summary>
+    public TimeSpan? ResponseTime => StartedAt - OpenedAt;
+
+    /// <summary>Repair time: from taking it until the machine runs again. Empty until resolved.</summary>
+    public TimeSpan? RepairTime => ResolvedAt - StartedAt;
+
+    /// <summary>Total downtime: from reporting until resolved. Empty until resolved.</summary>
+    public TimeSpan? TotalDowntime => ResolvedAt - OpenedAt;
+
     Guid? IFactoryScoped.FactoryId => FactoryId;
 
     /// <summary>

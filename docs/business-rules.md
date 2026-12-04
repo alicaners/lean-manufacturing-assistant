@@ -83,16 +83,24 @@ Açık (Open) ──► Müdahalede (InProgress) ──► Çözüldü (Resolved
 | Toplam duruş süresi | çözüm zamanı − açılış zamanı |
 | **MTTR** | Çözülmüş duruşların ortalama onarım süresi |
 
-İptal edilen ve hâlâ açık olan duruşlar MTTR hesabına **girmez**.
+Süreler yalnızca ilgili adım gerçekleştiğinde vardır: üstlenilmemiş duruşun müdahale
+gecikmesi, çözülmemiş duruşun onarım ve toplam süresi yoktur (boş döner). İptal edilen
+duruşun hiçbir süresi yoktur.
+
+İptal edilen ve hâlâ açık olan duruşlar MTTR hesabına **girmez**. Hiç çözülmüş duruş
+yoksa MTTR boştur (sıfır değil).
 
 **Örnek:** Bir makinede iki duruş çözülmüş olsun.
 
-| Duruş | Açılış | Üstlenme | Çözüm | Onarım süresi |
-| --- | --- | --- | --- | --- |
-| A | 08:00 | 08:05 | 08:35 | 30 dk |
-| B | 10:00 | 10:12 | 10:22 | 10 dk |
+| Duruş | Açılış | Üstlenme | Çözüm | Müdahale gecikmesi | Onarım süresi | Toplam duruş |
+| --- | --- | --- | --- | --- | --- | --- |
+| A | 08:00 | 08:05 | 08:35 | 5 dk | 30 dk | 35 dk |
+| B | 10:00 | 10:12 | 10:22 | 12 dk | 10 dk | 22 dk |
 
 MTTR = (30 + 10) / 2 = **20 dk**
+
+Bu örnek birim testlerde birebir kullanılır (`DowntimeMetricsTests`); aynı makinede o gün
+iptal edilen veya hâlâ açık bir duruş olsaydı sonuç yine 20 dk olurdu.
 
 ### 3.4 Sonraki sürüme kalanlar (v1.1)
 
@@ -105,7 +113,7 @@ duruş açılır), vardiya devri, eskalasyonda vardiya ve tatil takvimi.
 - [ ] Aynı makine için ikinci aktif duruş oluşturulamaz.
 - [ ] Eskalasyon işi çalıştığında duruş üstlenilmişse şefe bildirim gitmez.
 - [ ] Offline açılan duruş arayüzde "cihazda kayıtlı" görünür; sunucu onayı gelmeden "bakım ekibine iletildi" yazmaz.
-- [ ] MTTR, yukarıdaki örnek veriyle 20 dk olarak hesaplanır.
+- [x] MTTR, yukarıdaki örnek veriyle 20 dk olarak hesaplanır.
 
 ---
 
