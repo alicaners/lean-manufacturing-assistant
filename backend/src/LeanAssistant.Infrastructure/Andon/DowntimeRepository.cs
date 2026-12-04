@@ -22,6 +22,92 @@ public sealed class DowntimeRepository(AppDbContext dbContext) : IDowntimeReposi
                     && (downtime.Status == DowntimeStatus.Open || downtime.Status == DowntimeStatus.InProgress),
                 cancellationToken);
 
+    
+    public async Task<IReadOnlyList<Downtime>> ListAsync(
+        DowntimeFilter filter, DowntimeListPosition? after, int take, CancellationToken cancellationToken)
+    {
+        var query = dbContext.Set<Downtime>().AsNoTracking();
+
+        if (filter.Status is { } status)
+        {
+            query = query.Where(downtime => downtime.Status == status);
+        }
+
+        if (filter.LineId is { } lineId)
+        {
+            query = query.Where(downtime => downtime.LineId == lineId);
+        }
+
+        if (filter.MachineId is { } machineId)
+        {
+            query = query.Where(downtime => downtime.MachineId == machineId);
+        }
+
+        if (filter.From is { } from)
+        {
+            query = query.Where(downtime => downtime.OpenedAt >= from);
+        }
+
+        if (filter.To is { } to)
+        {
+            query = query.Where(downtime => downtime.OpenedAt < to);
+        }
+
+        // Keyset paging, newest first: continue with the rows that come after the last one
+        // of the previous page. PostgreSQL compares the pair in one step:
+        // ("OpenedAt", "Id") < (@openedAt, @id), and walks the (FactoryId, OpenedAt, Id) index.
+        if (after is not null)
+        {
+            var (openedAt, id) = (after.OpenedAt, after.Id);
+            query = query.Where(downtime => EF.Functions.LessThan(
+                ValueTuple.Create(downtime.OpenedAt, downtime.Id),
+                ValueTuple.Create(openedAt, id)));
+        }
+
+        return await query
+            .OrderByDescending(downtime => downtime.OpenedAt)
+            .ThenByDescending(downtime => downtime.Id)
+            .Take(take)
+            .ToListAsync(cancellationToken);
+    }       
+
+    
+    public async Task<RepairTimeSummary> SummarizeRepairTimesAsync(
+        MttrFilter filter, CancellationToken cancellationToken)
+    {
+        var (from, to) = (filter.From, filter.To);
+
+        // Only resolved downtimes count: cancelled and still active ones have no repair time.
+        var resolved = dbContext.Set<Downtime>()
+            .AsNoTracking()
+            .Where(downtime => downtime.Status == DowntimeStatus.Resolved
+                && downtime.OpenedAt >= from
+                && downtime.OpenedAt < to);
+
+        if (filter.LineId is { } lineId)
+        {
+            resolved = resolved.Where(downtime => downtime.LineId == lineId);
+        }
+
+        if (filter.MachineId is { } machineId)
+        {
+            resolved = resolved.Where(downtime => downtime.MachineId == machineId);
+        }
+
+        var count = await resolved.CountAsync(cancellationToken);
+        if (count == 0)
+        {
+            return new RepairTimeSummary(null, 0);
+        }
+
+        // AVG(date_part('epoch', "ResolvedAt" - "StartedAt")) in SQL: the rows never leave the database.
+        var averageSeconds = await resolved.AverageAsync(
+            downtime => (downtime.ResolvedAt!.Value - downtime.StartedAt!.Value).TotalSeconds,
+            cancellationToken);
+
+        return new RepairTimeSummary(averageSeconds, count);
+    }     
+
     public async Task<bool> TryAddAsync(Downtime downtime, CancellationToken cancellationToken)
     {
         dbContext.Add(downtime);

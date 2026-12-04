@@ -6,6 +6,7 @@ using LeanAssistant.Domain.Andon;
 using LeanAssistant.Domain.Identity;
 using LeanAssistant.IntegrationTests.Identity;
 using LeanAssistant.IntegrationTests.Organization;
+using LeanAssistant.Application.Abstractions;
 
 namespace LeanAssistant.IntegrationTests.Andon;
 
@@ -201,6 +202,38 @@ public sealed class DowntimeEndpointsTests(ApiFactory factory)
 
     // ---------- Permissions and plant scope ----------
 
+    
+    [Fact]
+    public async Task Operator_of_a_line_reports_only_for_machines_on_that_line()
+    {
+        var admin = await _api.LoginAsAdminAsync();
+        var plant = await CreatePlantAsync();
+        var otherLineMachine = await _api.CreateMachineOnAnotherLineAsync(admin, plant.Machine);
+        var lineOperator = await _api.CreateSignedInUserAsync(
+            admin, Role.Operator, plant.Id, plant.Machine.LineId);
+
+        var onOtherLine = await ReportAsync(lineOperator, otherLineMachine.Id);
+        var onOwnLine = await ReportAsync(lineOperator, plant.Machine.Id);
+
+        Assert.Equal(HttpStatusCode.Forbidden, onOtherLine.StatusCode);
+        Assert.Equal(HttpStatusCode.Created, onOwnLine.StatusCode);
+    }
+
+    [Fact]
+    public async Task Supervisor_of_another_line_cannot_cancel()
+    {
+        var admin = await _api.LoginAsAdminAsync();
+        var plant = await CreatePlantAsync();
+        var otherLineMachine = await _api.CreateMachineOnAnotherLineAsync(admin, plant.Machine);
+        var otherLineSupervisor = await _api.CreateSignedInUserAsync(
+            admin, Role.Supervisor, plant.Id, otherLineMachine.LineId);
+        var downtime = await ReadDowntimeAsync(await ReportAsync(plant.Operator, plant.Machine.Id), HttpStatusCode.Created);
+
+        var response = await CancelAsync(otherLineSupervisor, downtime.Id, "Yanlış bildirim");
+
+        Assert.Equal(HttpStatusCode.Forbidden, response.StatusCode);
+    }
+
     [Fact]
     public async Task Technician_cannot_report_and_operator_cannot_take()
     {
@@ -229,6 +262,99 @@ public sealed class DowntimeEndpointsTests(ApiFactory factory)
         Assert.Equal(HttpStatusCode.NotFound, report.StatusCode);
         Assert.Equal(HttpStatusCode.NotFound, read.StatusCode);
         Assert.Equal(HttpStatusCode.NotFound, take.StatusCode);
+    }
+
+        // ---------- List ----------
+
+    [Fact]
+    public async Task List_pages_cover_every_downtime_of_the_plant_newest_first()
+    {
+        var plant = await CreatePlantAsync();
+        var created = new List<Guid>();
+        for (var i = 0; i < 3; i++)
+        {
+            created.Add(await ReportAndResolveAsync(plant, plant.Machine.Id));
+        }
+
+        var open = await ReadDowntimeAsync(await ReportAsync(plant.Operator, plant.Machine.Id), HttpStatusCode.Created);
+        created.Add(open.Id);
+
+        var seen = new List<Guid>();
+        string? cursor = null;
+        var pages = 0;
+
+        do
+        {
+            var url = cursor is null ? "/api/downtimes?limit=3" : $"/api/downtimes?limit=3&cursor={cursor}";
+            var page = await ReadPageAsync(plant.Supervisor, url);
+
+            seen.AddRange(page.Items.Select(downtime => downtime.Id));
+            cursor = page.NextCursor;
+            pages++;
+        }
+        while (cursor is not null && pages < 10);
+
+        // Four downtimes, three per page: two pages, newest first, each one exactly once.
+        Assert.Equal(2, pages);
+        Assert.Equal(Enumerable.Reverse(created).ToArray(), seen.ToArray());
+    }
+
+    [Fact]
+    public async Task List_filters_by_status_machine_and_line()
+    {
+        var admin = await _api.LoginAsAdminAsync();
+        var plant = await CreatePlantAsync();
+        var otherMachine = await _api.CreateMachineOnAnotherLineAsync(admin, plant.Machine);
+
+        var resolved = await ReportAndResolveAsync(plant, plant.Machine.Id);
+        var open = (await ReadDowntimeAsync(
+            await ReportAsync(plant.Operator, plant.Machine.Id), HttpStatusCode.Created)).Id;
+        var openOnOtherLine = (await ReadDowntimeAsync(
+            await ReportAsync(plant.Operator, otherMachine.Id), HttpStatusCode.Created)).Id;
+
+        var byStatus = await ReadPageAsync(plant.Supervisor, "/api/downtimes?status=Open");
+        var byMachine = await ReadPageAsync(plant.Supervisor, $"/api/downtimes?machineId={plant.Machine.Id}");
+        var byLine = await ReadPageAsync(plant.Supervisor, $"/api/downtimes?lineId={otherMachine.LineId}");
+
+        Assert.Equal(new[] { openOnOtherLine, open }, byStatus.Items.Select(downtime => downtime.Id).ToArray());
+        Assert.Equal(new[] { open, resolved }, byMachine.Items.Select(downtime => downtime.Id).ToArray());
+        Assert.Equal(openOnOtherLine, Assert.Single(byLine.Items).Id);
+    }
+
+    [Fact]
+    public async Task List_filters_by_the_time_the_downtime_was_opened()
+    {
+        var plant = await CreatePlantAsync();
+        var before = DateTimeOffset.UtcNow.AddMinutes(-1);
+        var downtime = await ReadDowntimeAsync(
+            await ReportAsync(plant.Operator, plant.Machine.Id), HttpStatusCode.Created);
+        var after = DateTimeOffset.UtcNow.AddMinutes(1);
+
+        // The same moment written in Turkish time: the API must treat it like UTC.
+        var beforeInTurkey = before.ToOffset(TimeSpan.FromHours(3));
+
+        var inRange = await ReadPageAsync(
+            plant.Supervisor, $"/api/downtimes?from={UrlTime(beforeInTurkey)}&to={UrlTime(after)}");
+        var later = await ReadPageAsync(plant.Supervisor, $"/api/downtimes?from={UrlTime(after)}");
+        var earlier = await ReadPageAsync(plant.Supervisor, $"/api/downtimes?to={UrlTime(before)}");
+
+        Assert.Equal(downtime.Id, Assert.Single(inRange.Items).Id);
+        Assert.Empty(later.Items);
+        Assert.Empty(earlier.Items);
+    }
+
+    [Theory]
+    [InlineData("/api/downtimes?cursor=not-a-valid-cursor")]
+    [InlineData("/api/downtimes?limit=0")]
+    [InlineData("/api/downtimes?limit=101")]
+    [InlineData("/api/downtimes?from=2026-12-02T00:00:00Z&to=2026-12-01T00:00:00Z")]
+    public async Task List_rejects_invalid_parameters(string url)
+    {
+        var admin = await _api.LoginAsAdminAsync();
+
+        var response = await _api.SendAsync(HttpMethod.Get, url, admin);
+
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
     }
 
     // ---------- Helpers ----------
@@ -283,4 +409,25 @@ public sealed class DowntimeEndpointsTests(ApiFactory factory)
         Assert.NotNull(current);
         return current;
     }
+
+    
+    /// <summary>Reports a downtime and has the plant's technician take and resolve it.</summary>
+    private async Task<Guid> ReportAndResolveAsync(Plant plant, Guid machineId)
+    {
+        var downtime = await ReadDowntimeAsync(await ReportAsync(plant.Operator, machineId), HttpStatusCode.Created);
+        await ReadDowntimeAsync(await StartAsync(plant.Technician, downtime.Id));
+        await ReadDowntimeAsync(await ResolveAsync(plant.Technician, downtime.Id, null));
+        return downtime.Id;
+    }
+
+    private async Task<CursorPage<DowntimeResponse>> ReadPageAsync(SignedInUser user, string url)
+    {
+        var response = await _api.SendAsync(HttpMethod.Get, url, user.Tokens);
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        return await IdentityTestClient.ReadAsync<CursorPage<DowntimeResponse>>(response);
+    }
+
+    // "+" in "+03:00" means a space in a URL, so the time must be escaped.
+    private static string UrlTime(DateTimeOffset time) => Uri.EscapeDataString(time.ToString("O"));
 }

@@ -90,6 +90,9 @@ duruşun hiçbir süresi yoktur.
 İptal edilen ve hâlâ açık olan duruşlar MTTR hesabına **girmez**. Hiç çözülmüş duruş
 yoksa MTTR boştur (sıfır değil).
 
+Bir dönemin raporu (liste filtresi ve MTTR), o dönemde **açılan** duruşları kapsar.
+Örneğin 8 Mart 23:50'de açılıp 9 Mart'ta çözülen bir duruş 8 Mart'a sayılır.
+
 **Örnek:** Bir makinede iki duruş çözülmüş olsun.
 
 | Duruş | Açılış | Üstlenme | Çözüm | Müdahale gecikmesi | Onarım süresi | Toplam duruş |
@@ -109,8 +112,8 @@ duruş açılır), vardiya devri, eskalasyonda vardiya ve tatil takvimi.
 
 ### 3.5 Kabul kriterleri
 
-- [ ] Aynı duruş için eşzamanlı iki "üstlen" isteğinde tam olarak bir başarılı geçiş olur.
-- [ ] Aynı makine için ikinci aktif duruş oluşturulamaz.
+- [x] Aynı duruş için eşzamanlı iki "üstlen" isteğinde tam olarak bir başarılı geçiş olur.
+- [x] Aynı makine için ikinci aktif duruş oluşturulamaz.
 - [ ] Eskalasyon işi çalıştığında duruş üstlenilmişse şefe bildirim gitmez.
 - [ ] Offline açılan duruş arayüzde "cihazda kayıtlı" görünür; sunucu onayı gelmeden "bakım ekibine iletildi" yazmaz.
 - [x] MTTR, yukarıdaki örnek veriyle 20 dk olarak hesaplanır.

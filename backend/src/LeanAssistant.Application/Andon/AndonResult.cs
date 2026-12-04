@@ -25,8 +25,11 @@ public enum AndonError
     /// <summary>Only the technician who took the downtime can resolve it. 403.</summary>
     NotAssignedTechnician,
 
-    /// <summary>Only the reporter, or a supervisor, can cancel the downtime. 403.</summary>
-    NotAllowedToCancel
+      /// <summary>Only the reporter, or a supervisor, can cancel the downtime. 403.</summary>
+    NotAllowedToCancel,
+
+    /// <summary>The machine is on another line than the caller's. 403.</summary>
+    OutsideLine
 }
 
 /// <summary>

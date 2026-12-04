@@ -16,6 +16,40 @@ namespace LeanAssistant.Api.Andon;
 [Route("api/downtimes")]
 public sealed class DowntimesController(DowntimeService downtimes, ICurrentUser currentUser) : ControllerBase
 {
+    /// <summary>
+    /// The plant's downtimes, newest first. Filter with status, lineId, machineId,
+    /// and from / to (when it was opened); send the returned nextCursor back as cursor.
+    /// </summary>
+    [HttpGet]
+    [ProducesResponseType<CursorPage<DowntimeResponse>>(StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    public async Task<ActionResult<CursorPage<DowntimeResponse>>> List(
+        [FromQuery] DowntimeListQuery query, CancellationToken cancellationToken) =>
+        Ok(await downtimes.ListAsync(query, cancellationToken));
+
+    /// <summary>
+    /// MTTR (mean time to repair) of the downtimes opened in the period. For managers and supervisors;
+    /// a supervisor assigned to a line gets that line's figure.
+    /// </summary>
+    [HttpGet("mttr")]
+    [RequirePermission(Permission.ViewDashboard)]
+    [ProducesResponseType<MttrResponse>(StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status403Forbidden)]
+    public async Task<ActionResult<MttrResponse>> Mttr(
+        [FromQuery] MttrQuery query, CancellationToken cancellationToken)
+    {
+        var mttr = await downtimes.GetMttrAsync(query, cancellationToken);
+        if (mttr is null)
+        {
+            return Problem(
+                statusCode: StatusCodes.Status403Forbidden,
+                title: "You can only see the figures of your own line.");
+        }
+
+        return Ok(mttr);
+    }
+
     [HttpGet("{id:guid}")]
     [ProducesResponseType<DowntimeResponse>(StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
@@ -29,6 +63,7 @@ public sealed class DowntimesController(DowntimeService downtimes, ICurrentUser 
     [HttpPost]
     [RequirePermission(Permission.ReportDowntime)]
     [ProducesResponseType<DowntimeResponse>(StatusCodes.Status201Created)]
+    [ProducesResponseType(StatusCodes.Status403Forbidden)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status409Conflict)]
     public async Task<ActionResult<DowntimeResponse>> Report(
@@ -100,6 +135,9 @@ public sealed class DowntimesController(DowntimeService downtimes, ICurrentUser 
         AndonError.NotAllowedToCancel => Problem(
             statusCode: StatusCodes.Status403Forbidden,
             title: "Only the person who reported this downtime, or a supervisor, can cancel it."),
+        AndonError.OutsideLine => Problem(
+            statusCode: StatusCodes.Status403Forbidden,
+            title: "You can only report downtimes for machines on your own line."),
         _ => throw new UnreachableException()
     };
 

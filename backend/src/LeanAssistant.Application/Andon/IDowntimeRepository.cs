@@ -13,6 +13,18 @@ public interface IDowntimeRepository
     /// <summary>The open or in-progress downtime of the machine, if there is one.</summary>
     Task<Downtime?> FindActiveForMachineAsync(Guid machineId, CancellationToken cancellationToken);
 
+    
+    /// <summary>
+    /// Downtimes matching the filter, newest first, starting right after <paramref name="after"/>
+    /// (from the newest when null). Read only: the returned downtimes are not tracked.
+    /// </summary>
+    Task<IReadOnlyList<Downtime>> ListAsync(
+        DowntimeFilter filter, DowntimeListPosition? after, int take, CancellationToken cancellationToken);
+
+    
+    /// <summary>The repair times of the resolved downtimes matching the filter, summed up in the database.</summary>
+    Task<RepairTimeSummary> SummarizeRepairTimesAsync(MttrFilter filter, CancellationToken cancellationToken);    
+
     /// <summary>
     /// Adds and saves a new downtime. False when the machine already has an active one:
     /// another request got there first and the database's unique index caught it.
