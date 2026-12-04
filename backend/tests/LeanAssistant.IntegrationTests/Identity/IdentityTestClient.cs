@@ -77,9 +77,10 @@ internal sealed class IdentityTestClient(HttpClient http)
         return await http.SendAsync(request);
     }
 
-    public async Task<UserResponse> CreateUserAsync(AuthTokens caller, Role role, Guid? plantId)
+    public async Task<UserResponse> CreateUserAsync(
+        AuthTokens caller, Role role, Guid? plantId, Guid? lineId = null)
     {
-        var request = new CreateUserRequest(NewUserName(), "Test User", InitialPassword, role, plantId, null);
+        var request = new CreateUserRequest(NewUserName(), "Test User", InitialPassword, role, plantId, lineId);
         var response = await SendAsync(HttpMethod.Post, "/api/users", caller, request);
 
         Assert.Equal(HttpStatusCode.Created, response.StatusCode);
@@ -91,9 +92,10 @@ internal sealed class IdentityTestClient(HttpClient http)
     /// Creates a user, signs in with the temporary password and replaces it,
     /// exactly like a real first sign-in. The returned tokens are not locked.
     /// </summary>
-    public async Task<SignedInUser> CreateSignedInUserAsync(AuthTokens caller, Role role, Guid? plantId)
+    public async Task<SignedInUser> CreateSignedInUserAsync(
+        AuthTokens caller, Role role, Guid? plantId, Guid? lineId = null)
     {
-        var user = await CreateUserAsync(caller, role, plantId);
+        var user = await CreateUserAsync(caller, role, plantId, lineId);
         var temporary = await LoginAsync(user.UserName, InitialPassword);
         var tokens = await ChangePasswordAsync(temporary, InitialPassword, ChosenPassword);
 

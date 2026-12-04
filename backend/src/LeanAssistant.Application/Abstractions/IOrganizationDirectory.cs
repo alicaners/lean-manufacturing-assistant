@@ -11,4 +11,13 @@ public interface IOrganizationDirectory
     /// Answered within the caller's own plant scope.
     /// </summary>
     Task<bool> IsValidScopeAsync(Guid factoryId, Guid? lineId, CancellationToken cancellationToken);
+
+    /// <summary>
+    /// The plant and line of a machine, or null when there is no such machine
+    /// in the caller's plant. Answered within the caller's own plant scope.
+    /// </summary>
+    Task<MachineLocation?> FindMachineAsync(Guid machineId, CancellationToken cancellationToken);
 }
+
+/// <summary>Where a machine stands in the organization tree.</summary>
+public sealed record MachineLocation(Guid FactoryId, Guid LineId);

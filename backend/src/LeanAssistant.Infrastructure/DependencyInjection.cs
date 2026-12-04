@@ -6,6 +6,8 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using LeanAssistant.Application.Organization;
 using LeanAssistant.Infrastructure.Organization;
+using LeanAssistant.Application.Andon;
+using LeanAssistant.Infrastructure.Andon;
 
 namespace LeanAssistant.Infrastructure;
 
@@ -45,6 +47,9 @@ public static class DependencyInjection
         // Organization: data access, one instance per request like the DbContext.
         services.AddScoped<IOrganizationRepository, OrganizationRepository>();
         services.AddScoped<IOrganizationDirectory, OrganizationDirectory>(); 
+        
+        // Andon: data access, one instance per request like the DbContext.
+        services.AddScoped<IDowntimeRepository, DowntimeRepository>();
         
         // Organization: the tree cache lives in Redis, shared by every API instance.
         services.AddStackExchangeRedisCache(options =>

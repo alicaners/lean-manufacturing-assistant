@@ -4,6 +4,7 @@ using LeanAssistant.Application.Identity;
 using Microsoft.Extensions.DependencyInjection;
 using LeanAssistant.Application.Organization;
 using LeanAssistant.Application.Seeding;
+using LeanAssistant.Application.Andon;
 
 namespace LeanAssistant.Application;
 
@@ -21,6 +22,7 @@ public static class DependencyInjection
         services.AddScoped<AdminBootstrapper>();
         services.AddScoped<UserManagementService>();
         services.AddScoped<OrganizationService>();
+        services.AddScoped<DowntimeService>();
         services.AddScoped<DemoDataSeeder>();
         
         return services;
