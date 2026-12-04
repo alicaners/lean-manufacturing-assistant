@@ -20,4 +20,10 @@ public sealed class OrganizationDirectory(AppDbContext dbContext) : IOrganizatio
         return await dbContext.Set<Line>()
             .AnyAsync(line => line.Id == lineId && line.FactoryId == factoryId, cancellationToken);
     }
+    
+    public Task<MachineLocation?> FindMachineAsync(Guid machineId, CancellationToken cancellationToken) =>
+        dbContext.Set<Machine>()
+            .Where(machine => machine.Id == machineId)
+            .Select(machine => new MachineLocation(machine.FactoryId, machine.LineId))
+            .SingleOrDefaultAsync(cancellationToken);
 }

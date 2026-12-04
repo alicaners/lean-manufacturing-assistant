@@ -44,7 +44,7 @@ internal sealed class DowntimeConfiguration : IEntityTypeConfiguration<Downtime>
         // The application checks first; this index stops two requests that race past that check.
         builder.HasIndex(downtime => downtime.MachineId)
             .IsUnique()
-            .HasDatabaseName("IX_Downtimes_MachineId_Active")
+            .HasDatabaseName(DowntimeRepository.ActiveDowntimeIndex)
             .HasFilter("\"Status\" IN ('Open', 'InProgress') AND \"IsDeleted\" = false");
 
         // Downtime list of a plant, newest first, paged with a (OpenedAt, Id) cursor.
