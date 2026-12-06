@@ -3,6 +3,7 @@ using LeanAssistant.Application.Identity;
 using LeanAssistant.Domain.Identity;
 using LeanAssistant.IntegrationTests.Organization;
 using LeanAssistant.Application.Abstractions;
+using LeanAssistant.Domain.SharedKernel;
 
 namespace LeanAssistant.IntegrationTests.Identity;
 
@@ -165,6 +166,57 @@ public sealed class UserManagementEndpointsTests(ApiFactory factory)
 
         var refresh = await _api.RefreshAsync(userTokens.RefreshToken);
         Assert.Equal(HttpStatusCode.Unauthorized, refresh.StatusCode);
+    }
+    
+    [Fact]
+    public async Task Technician_is_created_with_a_specialty()
+    {
+        var admin = await _api.LoginAsAdminAsync();
+        var plant = await _api.CreatePlantAsync(admin);
+        var request = new CreateUserRequest(
+            IdentityTestClient.NewUserName(), "Test User", IdentityTestClient.InitialPassword,
+            Role.Technician, plant.Id, null, MaintenanceSpecialty.Electrical);
+
+        var response = await _api.SendAsync(HttpMethod.Post, "/api/users", admin, request);
+
+        Assert.Equal(HttpStatusCode.Created, response.StatusCode);
+        var created = await IdentityTestClient.ReadAsync<UserResponse>(response);
+        Assert.Equal(MaintenanceSpecialty.Electrical, created.Specialty);
+    }
+
+    [Fact]
+    public async Task Only_technicians_can_be_given_a_specialty()
+    {
+        var admin = await _api.LoginAsAdminAsync();
+        var plant = await _api.CreatePlantAsync(admin);
+        var request = new CreateUserRequest(
+            IdentityTestClient.NewUserName(), "Test User", IdentityTestClient.InitialPassword,
+            Role.Operator, plant.Id, null, MaintenanceSpecialty.Electrical);
+
+        var response = await _api.SendAsync(HttpMethod.Post, "/api/users", admin, request);
+
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+    }
+
+    [Fact]
+    public async Task Changing_only_the_specialty_keeps_the_user_signed_in()
+    {
+        var admin = await _api.LoginAsAdminAsync();
+        var plant = await _api.CreatePlantAsync(admin);
+        var user = await _api.CreateUserAsync(admin, Role.Technician, plant.Id);
+        var userTokens = await _api.LoginAsync(user.UserName, IdentityTestClient.InitialPassword);
+
+        var update = await _api.SendAsync(
+            HttpMethod.Put, $"/api/users/{user.Id}/access", admin,
+            new UpdateUserAccessRequest(Role.Technician, plant.Id, null, MaintenanceSpecialty.Mechanical));
+
+        Assert.Equal(HttpStatusCode.OK, update.StatusCode);
+        Assert.Equal(
+            MaintenanceSpecialty.Mechanical,
+            (await IdentityTestClient.ReadAsync<UserResponse>(update)).Specialty);
+
+        var refresh = await _api.RefreshAsync(userTokens.RefreshToken);
+        Assert.Equal(HttpStatusCode.OK, refresh.StatusCode);
     }
 
     [Fact]

@@ -9,6 +9,8 @@ using LeanAssistant.Infrastructure.Organization;
 using LeanAssistant.Application.Andon;
 using LeanAssistant.Infrastructure.Andon;
 using LeanAssistant.Infrastructure.Outbox;
+using LeanAssistant.Infrastructure.Notifications;
+using Microsoft.Extensions.Logging;
 
 namespace LeanAssistant.Infrastructure;
 
@@ -17,7 +19,8 @@ public static class DependencyInjection
     public static IServiceCollection AddInfrastructure(
         this IServiceCollection services,
         string databaseConnectionString,
-        string redisConnectionString)
+        string redisConnectionString,
+        string? firebaseCredentialsFile = null)
     {
         services.AddSingleton(TimeProvider.System);
                 // Scoped, not singleton: it needs the signed-in user of the current request.
@@ -52,6 +55,18 @@ public static class DependencyInjection
         // Identity: data access, one instance per request like the DbContext.
         services.AddScoped<IUserRepository, UserRepository>();
         services.AddScoped<IRefreshTokenRepository, RefreshTokenRepository>();
+        services.AddScoped<IDeviceTokenRepository, DeviceTokenRepository>();
+        services.AddScoped<IDeviceDirectory, DeviceDirectory>();
+
+        // Push notifications: Firebase when a service account file is configured, otherwise off.
+        if (string.IsNullOrWhiteSpace(firebaseCredentialsFile))
+        {
+            services.AddSingleton<IPushSender, DisabledPushSender>();
+        }
+        else
+        {
+            services.AddSingleton<IPushSender>(_ => new FirebasePushSender(File.ReadAllText(firebaseCredentialsFile)));
+        }
         
         // Organization: data access, one instance per request like the DbContext.
         services.AddScoped<IOrganizationRepository, OrganizationRepository>();

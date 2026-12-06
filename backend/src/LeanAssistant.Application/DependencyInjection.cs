@@ -5,6 +5,8 @@ using Microsoft.Extensions.DependencyInjection;
 using LeanAssistant.Application.Organization;
 using LeanAssistant.Application.Seeding;
 using LeanAssistant.Application.Andon;
+using LeanAssistant.Application.Abstractions;
+using LeanAssistant.Domain.Andon;
 
 namespace LeanAssistant.Application;
 
@@ -23,6 +25,10 @@ public static class DependencyInjection
         services.AddScoped<UserManagementService>();
         services.AddScoped<OrganizationService>();
         services.AddScoped<DowntimeService>();
+        services.AddScoped<DeviceService>();
+        
+        // Outbox handler: push notifications for downtimes.
+        services.AddScoped<IDomainEventHandler<DowntimeStatusChanged>, AndonPushNotifier>();
         services.AddScoped<DemoDataSeeder>();
         
         return services;

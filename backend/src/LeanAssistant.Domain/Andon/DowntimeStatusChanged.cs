@@ -12,6 +12,7 @@ public sealed record DowntimeStatusChanged(
     Guid FactoryId,
     Guid LineId,
     Guid MachineId,
+    Guid ReportedById,
     DowntimeReason Reason,
     DowntimeStatus Status,
     DateTimeOffset OccurredAt) : IDomainEvent;

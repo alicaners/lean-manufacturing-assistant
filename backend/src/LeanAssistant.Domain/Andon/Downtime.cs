@@ -193,8 +193,9 @@ public sealed class Downtime : Entity, IFactoryScoped, IAudited
     }
 
     // NEW: called at the end of every successful change, so Status is already the new one.
+        // Called at the end of every successful change, so Status is already the new one.
     private void RaiseStatusChanged(DateTimeOffset now) =>
-        Raise(new DowntimeStatusChanged(Id, FactoryId, LineId, MachineId, Reason, Status, now));
+        Raise(new DowntimeStatusChanged(Id, FactoryId, LineId, MachineId, ReportedById, Reason, Status, now));
 
     private static void RequireId(Guid id, string paramName)
     {

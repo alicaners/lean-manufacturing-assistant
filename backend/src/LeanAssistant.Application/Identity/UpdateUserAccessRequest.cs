@@ -1,9 +1,11 @@
 using FluentValidation;
 using LeanAssistant.Domain.Identity;
+using LeanAssistant.Domain.SharedKernel;
 
 namespace LeanAssistant.Application.Identity;
 
-public sealed record UpdateUserAccessRequest(Role Role, Guid? FactoryId, Guid? LineId);
+public sealed record UpdateUserAccessRequest(
+    Role Role, Guid? FactoryId, Guid? LineId, MaintenanceSpecialty? Specialty = null);
 
 public sealed class UpdateUserAccessRequestValidator : AbstractValidator<UpdateUserAccessRequest>
 {
@@ -27,5 +29,13 @@ public sealed class UpdateUserAccessRequestValidator : AbstractValidator<UpdateU
 
         RuleFor(request => request.LineId)
             .NotEqual(Guid.Empty);
+            
+        RuleFor(request => request.Specialty)
+            .IsInEnum();
+
+        RuleFor(request => request.Specialty)
+            .Null()
+            .WithMessage("Only technicians can have a specialty.")
+            .When(request => request.Role != Role.Technician);
     }
 }

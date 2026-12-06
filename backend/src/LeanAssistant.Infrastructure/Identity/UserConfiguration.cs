@@ -32,8 +32,11 @@ internal sealed class UserConfiguration : IEntityTypeConfiguration<User>
             .HasConversion<string>()
             .HasMaxLength(32)
             .IsRequired();
+        // Stored as text ("Electrical") like the role; empty for "every kind".
+        builder.Property(user => user.Specialty)
+            .HasConversion<string>()
+            .HasMaxLength(32);
 
-            
         // Every scoped query filters users by plant.
         builder.HasIndex(user => user.FactoryId);
     }

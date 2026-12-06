@@ -1,4 +1,5 @@
 using LeanAssistant.Domain.Identity;
+using LeanAssistant.Domain.SharedKernel;
 
 namespace LeanAssistant.Application.Identity;
 
@@ -12,7 +13,8 @@ public sealed record UserResponse(
     bool MustChangePassword,
     Guid? FactoryId,
     Guid? LineId,
-    DateTimeOffset CreatedAt)
+    DateTimeOffset CreatedAt,
+    MaintenanceSpecialty? Specialty)
 {
     public static UserResponse From(User user) => new(
         user.Id,
@@ -23,5 +25,6 @@ public sealed record UserResponse(
         user.MustChangePassword,
         user.FactoryId,
         user.LineId,
-        user.CreatedAt);
+        user.CreatedAt,
+        user.Specialty);
 }

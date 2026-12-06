@@ -31,7 +31,10 @@ var databaseConnection = builder.Configuration.GetConnectionString("Database")
 var redisConnection = builder.Configuration.GetConnectionString("Redis")
     ?? throw new InvalidOperationException("Connection string 'Redis' is not configured.");
 
-builder.Services.AddInfrastructure(databaseConnection, redisConnection);
+builder.Services.AddInfrastructure(
+    databaseConnection,
+    redisConnection,
+    builder.Configuration["Firebase:CredentialsFile"]);
 builder.Services.AddIdentityApi(builder.Configuration);
 builder.Services.AddObservability(builder.Configuration);
 
