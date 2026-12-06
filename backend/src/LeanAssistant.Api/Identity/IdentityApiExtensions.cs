@@ -47,8 +47,25 @@ public static class IdentityApiExtensions
                     IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(settings.SigningKey)),
                     ValidAlgorithms = [SecurityAlgorithms.HmacSha256],
                     NameClaimType = JwtRegisteredClaimNames.Sub,
-                    RoleClaimType = JwtAccessTokenIssuer.RoleClaim,
+                                       RoleClaimType = JwtAccessTokenIssuer.RoleClaim,
                     ClockSkew = TimeSpan.FromSeconds(30)
+                };
+
+                // A WebSocket cannot carry an Authorization header from every client, so SignalR
+                // clients send the token in the query string. Accepted only for the hubs.
+                jwt.Events = new JwtBearerEvents
+                {
+                    OnMessageReceived = context =>
+                    {
+                        var accessToken = context.Request.Query["access_token"];
+                        if (!string.IsNullOrEmpty(accessToken)
+                            && context.HttpContext.Request.Path.StartsWithSegments("/hubs"))
+                        {
+                            context.Token = accessToken;
+                        }
+
+                        return Task.CompletedTask;
+                    }
                 };
             });
 
