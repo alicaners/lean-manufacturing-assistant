@@ -32,6 +32,28 @@ public sealed class DeviceDirectory(AppDbContext dbContext) : IDeviceDirectory
             select device.Token)
             .ToListAsync(cancellationToken);
 
+    
+    public async Task<IReadOnlyList<string>> SupervisorDevicesAsync(
+        Guid factoryId, Guid lineId, CancellationToken cancellationToken) =>
+        await (
+            from device in dbContext.Set<DeviceToken>()
+            join user in dbContext.Set<User>() on device.UserId equals user.Id
+            where user.FactoryId == factoryId
+                && user.Role == Role.Supervisor
+                && user.IsActive
+                && (user.LineId == null || user.LineId == lineId)
+            select device.Token)
+            .ToListAsync(cancellationToken);
+
+    public async Task<IReadOnlyList<string>> ManagerDevicesAsync(
+        Guid factoryId, CancellationToken cancellationToken) =>
+        await (
+            from device in dbContext.Set<DeviceToken>()
+            join user in dbContext.Set<User>() on device.UserId equals user.Id
+            where user.FactoryId == factoryId && user.Role == Role.Manager && user.IsActive
+            select device.Token)
+            .ToListAsync(cancellationToken);        
+
     public async Task RemoveAsync(IReadOnlyCollection<string> tokens, CancellationToken cancellationToken)
     {
         var devices = await dbContext.Set<DeviceToken>()

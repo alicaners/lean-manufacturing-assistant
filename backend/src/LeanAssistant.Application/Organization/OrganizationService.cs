@@ -103,6 +103,21 @@ public sealed class OrganizationService(
 
         return FactoryResponse.From(factory);
     }
+    
+    public async Task<OrganizationResult<FactoryResponse>> ChangeEscalationTimeAsync(
+        Guid id, UpdateEscalationRequest request, CancellationToken cancellationToken)
+    {
+        var factory = await organization.FindFactoryAsync(id, cancellationToken);
+        if (factory is null)
+        {
+            return OrganizationError.NotFound;
+        }
+
+        factory.ChangeEscalationTime(request.Minutes);
+        await unitOfWork.SaveChangesAsync(cancellationToken);
+
+        return FactoryResponse.From(factory);
+    }
 
     // ---------- Departments ----------
 

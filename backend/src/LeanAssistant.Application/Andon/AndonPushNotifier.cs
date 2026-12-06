@@ -67,7 +67,7 @@ public sealed class AndonPushNotifier(
         _ => throw new ArgumentOutOfRangeException(nameof(reason), reason, "No specialty for this reason.")
     };
 
-    private static string ReasonText(DowntimeReason reason) => reason switch
+    internal static string ReasonText(DowntimeReason reason) => reason switch
     {
         DowntimeReason.Mechanical => "Mekanik",
         DowntimeReason.Electrical => "Elektrik",

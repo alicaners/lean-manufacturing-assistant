@@ -14,6 +14,13 @@ public interface IDeviceDirectory
 
     /// <summary>Phones of one user.</summary>
     Task<IReadOnlyList<string>> UserDevicesAsync(Guid userId, CancellationToken cancellationToken);
+    
+    /// <summary>Phones of the plant's supervisors on this line, and of its plant-wide supervisors.</summary>
+    Task<IReadOnlyList<string>> SupervisorDevicesAsync(
+        Guid factoryId, Guid lineId, CancellationToken cancellationToken);
+
+    /// <summary>Phones of the plant's managers.</summary>
+    Task<IReadOnlyList<string>> ManagerDevicesAsync(Guid factoryId, CancellationToken cancellationToken);
 
     /// <summary>Forgets tokens Firebase no longer knows.</summary>
     Task RemoveAsync(IReadOnlyCollection<string> tokens, CancellationToken cancellationToken);

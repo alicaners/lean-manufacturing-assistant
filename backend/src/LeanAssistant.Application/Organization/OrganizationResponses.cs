@@ -2,10 +2,10 @@ using LeanAssistant.Domain.Organization;
 
 namespace LeanAssistant.Application.Organization;
 
-public sealed record FactoryResponse(Guid Id, string Name, string Code)
+public sealed record FactoryResponse(Guid Id, string Name, string Code, int EscalationMinutes)
 {
     public static FactoryResponse From(Factory factory) =>
-        new(factory.Id, factory.Name, factory.Code);
+        new(factory.Id, factory.Name, factory.Code, factory.EscalationMinutes);
 }
 
 public sealed record DepartmentResponse(Guid Id, Guid FactoryId, string Name)

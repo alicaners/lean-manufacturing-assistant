@@ -11,6 +11,8 @@ using LeanAssistant.Infrastructure.Andon;
 using LeanAssistant.Infrastructure.Outbox;
 using LeanAssistant.Infrastructure.Notifications;
 using Microsoft.Extensions.Logging;
+using Hangfire;
+using Hangfire.PostgreSql;
 
 namespace LeanAssistant.Infrastructure;
 
@@ -31,6 +33,16 @@ public static class DependencyInjection
         
         // Hands the outbox messages to their handlers in the background, in every API instance.
         services.AddHostedService<OutboxProcessor>();
+        
+        // Scheduled jobs (escalations), stored in PostgreSQL in their own "hangfire" schema.
+        // Every API instance runs a Hangfire server; each job runs in only one of them.
+        services.AddHangfire(configuration => configuration
+            .SetDataCompatibilityLevel(CompatibilityLevel.Version_180)
+            .UseSimpleAssemblyNameTypeSerializer()
+            .UseRecommendedSerializerSettings()
+            .UsePostgreSqlStorage(options => options.UseNpgsqlConnection(databaseConnectionString)));
+        services.AddHangfireServer();
+        services.AddScoped<IEscalationScheduler, HangfireEscalationScheduler>();
 
         services.AddDbContext<AppDbContext>((serviceProvider, options) =>
             options

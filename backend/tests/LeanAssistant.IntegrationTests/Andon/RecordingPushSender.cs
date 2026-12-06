@@ -26,7 +26,18 @@ public sealed class RecordingPushSender : IPushSender
     public string[] TokensFor(Guid downtimeId, DowntimeStatus status) =>
         _sent
             .Where(sent => sent.Message.Data["downtimeId"] == downtimeId.ToString()
-                && sent.Message.Data["status"] == status.ToString())
+                && sent.Message.Data["status"] == status.ToString()
+                && !sent.Message.Data.ContainsKey("escalation"))
+            .SelectMany(sent => sent.Tokens)
+            .ToArray();
+
+
+    /// <summary>Every token an escalation push about this downtime was sent to.</summary>
+    public string[] EscalationTokensFor(Guid downtimeId, EscalationLevel level) =>
+        _sent
+            .Where(sent => sent.Message.Data["downtimeId"] == downtimeId.ToString()
+                && sent.Message.Data.TryGetValue("escalation", out var sentLevel)
+                && sentLevel == level.ToString())
             .SelectMany(sent => sent.Tokens)
             .ToArray();
 }

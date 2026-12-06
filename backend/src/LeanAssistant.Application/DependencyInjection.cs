@@ -1,12 +1,12 @@
 using System.Globalization;
 using FluentValidation;
+using LeanAssistant.Application.Abstractions;
+using LeanAssistant.Application.Andon;
 using LeanAssistant.Application.Identity;
-using Microsoft.Extensions.DependencyInjection;
 using LeanAssistant.Application.Organization;
 using LeanAssistant.Application.Seeding;
-using LeanAssistant.Application.Andon;
-using LeanAssistant.Application.Abstractions;
 using LeanAssistant.Domain.Andon;
+using Microsoft.Extensions.DependencyInjection;
 
 namespace LeanAssistant.Application;
 
@@ -26,11 +26,16 @@ public static class DependencyInjection
         services.AddScoped<OrganizationService>();
         services.AddScoped<DowntimeService>();
         services.AddScoped<DeviceService>();
-        
-        // Outbox handler: push notifications for downtimes.
-        services.AddScoped<IDomainEventHandler<DowntimeStatusChanged>, AndonPushNotifier>();
         services.AddScoped<DemoDataSeeder>();
-        
+
+        // Outbox handlers for downtime changes: push notifications, and planning the escalations.
+        services.AddScoped<IDomainEventHandler<DowntimeStatusChanged>, AndonPushNotifier>();
+        services.AddScoped<IDomainEventHandler<DowntimeStatusChanged>, EscalationScheduler>();
+
+        // Escalation: the job checks and records; the notifier sends the push through the outbox.
+        services.AddScoped<EscalationJob>();
+        services.AddScoped<IDomainEventHandler<DowntimeEscalated>, EscalationNotifier>();
+
         return services;
     }
 }
