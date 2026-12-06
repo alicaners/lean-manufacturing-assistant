@@ -1,5 +1,6 @@
 using System.Diagnostics;
 using LeanAssistant.Api.Identity;
+using LeanAssistant.Api.Idempotency;
 using LeanAssistant.Application.Abstractions;
 using LeanAssistant.Application.Andon;
 using LeanAssistant.Domain.Identity;
@@ -11,6 +12,7 @@ namespace LeanAssistant.Api.Andon;
 /// Andon: reporting a stopped machine and repairing it.
 /// Operators and supervisors report and cancel; technicians take and resolve.
 /// Every signed-in user of the plant can read a downtime. Another plant's downtimes answer 404.
+/// The writes honour the Idempotency-Key header, so the app can safely send them again.
 /// </summary>
 [ApiController]
 [Route("api/downtimes")]
@@ -61,6 +63,7 @@ public sealed class DowntimesController(DowntimeService downtimes, ICurrentUser 
     /// answers 409 with that downtime, so the app can open it instead.
     /// </summary>
     [HttpPost]
+    [Idempotent]
     [RequirePermission(Permission.ReportDowntime)]
     [ProducesResponseType<DowntimeResponse>(StatusCodes.Status201Created)]
     [ProducesResponseType(StatusCodes.Status403Forbidden)]
@@ -80,6 +83,7 @@ public sealed class DowntimesController(DowntimeService downtimes, ICurrentUser 
 
     /// <summary>A technician takes the downtime. If another technician was faster: 409 with the current state.</summary>
     [HttpPost("{id:guid}/start")]
+    [Idempotent]
     [RequirePermission(Permission.ResolveDowntime)]
     [ProducesResponseType<DowntimeResponse>(StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
@@ -88,6 +92,7 @@ public sealed class DowntimesController(DowntimeService downtimes, ICurrentUser 
         ToResponse(await downtimes.StartWorkAsync(id, cancellationToken));
 
     [HttpPost("{id:guid}/resolve")]
+    [Idempotent]
     [RequirePermission(Permission.ResolveDowntime)]
     [ProducesResponseType<DowntimeResponse>(StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status403Forbidden)]
@@ -99,6 +104,7 @@ public sealed class DowntimesController(DowntimeService downtimes, ICurrentUser 
 
     /// <summary>Cancels a downtime reported by mistake. Only before a technician takes it.</summary>
     [HttpPost("{id:guid}/cancel")]
+    [Idempotent]
     [RequirePermission(Permission.ReportDowntime)]
     [ProducesResponseType<DowntimeResponse>(StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status403Forbidden)]

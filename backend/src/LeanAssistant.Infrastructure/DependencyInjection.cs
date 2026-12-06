@@ -1,18 +1,19 @@
+using Hangfire;
+using Hangfire.PostgreSql;
 using LeanAssistant.Application.Abstractions;
+using LeanAssistant.Application.Andon;
 using LeanAssistant.Application.Identity;
+using LeanAssistant.Application.Organization;
+using LeanAssistant.Infrastructure.Andon;
 using LeanAssistant.Infrastructure.Identity;
+using LeanAssistant.Infrastructure.Idempotency;
+using LeanAssistant.Infrastructure.Maintenance;
+using LeanAssistant.Infrastructure.Notifications;
+using LeanAssistant.Infrastructure.Organization;
+using LeanAssistant.Infrastructure.Outbox;
 using LeanAssistant.Infrastructure.Persistence;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
-using LeanAssistant.Application.Organization;
-using LeanAssistant.Infrastructure.Organization;
-using LeanAssistant.Application.Andon;
-using LeanAssistant.Infrastructure.Andon;
-using LeanAssistant.Infrastructure.Outbox;
-using LeanAssistant.Infrastructure.Notifications;
-using Microsoft.Extensions.Logging;
-using Hangfire;
-using Hangfire.PostgreSql;
 
 namespace LeanAssistant.Infrastructure;
 
@@ -25,24 +26,12 @@ public static class DependencyInjection
         string? firebaseCredentialsFile = null)
     {
         services.AddSingleton(TimeProvider.System);
-                // Scoped, not singleton: it needs the signed-in user of the current request.
+
+        // Scoped, not singleton: it needs the signed-in user of the current request.
         services.AddScoped<AuditInterceptor>();
 
         // Stateless, so one instance serves every DbContext.
         services.AddSingleton<OutboxInterceptor>();
-        
-        // Hands the outbox messages to their handlers in the background, in every API instance.
-        services.AddHostedService<OutboxProcessor>();
-        
-        // Scheduled jobs (escalations), stored in PostgreSQL in their own "hangfire" schema.
-        // Every API instance runs a Hangfire server; each job runs in only one of them.
-        services.AddHangfire(configuration => configuration
-            .SetDataCompatibilityLevel(CompatibilityLevel.Version_180)
-            .UseSimpleAssemblyNameTypeSerializer()
-            .UseRecommendedSerializerSettings()
-            .UsePostgreSqlStorage(options => options.UseNpgsqlConnection(databaseConnectionString)));
-        services.AddHangfireServer();
-        services.AddScoped<IEscalationScheduler, HangfireEscalationScheduler>();
 
         services.AddDbContext<AppDbContext>((serviceProvider, options) =>
             options
@@ -58,6 +47,23 @@ public static class DependencyInjection
         services.AddHealthChecks()
             .AddDbContextCheck<AppDbContext>(name: "database", tags: ["ready"])
             .AddRedis(redisConnectionString, name: "redis", tags: ["ready"]);
+
+        // Hands the outbox messages to their handlers in the background, in every API instance.
+        services.AddHostedService<OutboxProcessor>();
+
+        // Scheduled jobs (escalations, clean-up), stored in PostgreSQL in their own "hangfire" schema.
+        // Every API instance runs a Hangfire server; each job runs in only one of them.
+        services.AddHangfire(configuration => configuration
+            .SetDataCompatibilityLevel(CompatibilityLevel.Version_180)
+            .UseSimpleAssemblyNameTypeSerializer()
+            .UseRecommendedSerializerSettings()
+            .UsePostgreSqlStorage(options => options.UseNpgsqlConnection(databaseConnectionString)));
+        services.AddHangfireServer();
+        services.AddScoped<IEscalationScheduler, HangfireEscalationScheduler>();
+        services.AddScoped<StorageCleanupJob>();
+
+        // Idempotency-Key: remembers write requests, so a repeated one is answered without being run twice.
+        services.AddSingleton<IdempotencyStore>();
 
         // Identity: security services. All are stateless, so one instance is shared.
         services.AddSingleton<IPasswordHasher, IdentityPasswordHasher>();
@@ -79,14 +85,11 @@ public static class DependencyInjection
         {
             services.AddSingleton<IPushSender>(_ => new FirebasePushSender(File.ReadAllText(firebaseCredentialsFile)));
         }
-        
+
         // Organization: data access, one instance per request like the DbContext.
         services.AddScoped<IOrganizationRepository, OrganizationRepository>();
-        services.AddScoped<IOrganizationDirectory, OrganizationDirectory>(); 
-        
-        // Andon: data access, one instance per request like the DbContext.
-        services.AddScoped<IDowntimeRepository, DowntimeRepository>();
-        
+        services.AddScoped<IOrganizationDirectory, OrganizationDirectory>();
+
         // Organization: the tree cache lives in Redis, shared by every API instance.
         services.AddStackExchangeRedisCache(options =>
         {
@@ -95,6 +98,19 @@ public static class DependencyInjection
         });
         services.AddSingleton<IOrganizationTreeCache, RedisOrganizationTreeCache>();
 
+        // Andon: data access, one instance per request like the DbContext.
+        services.AddScoped<IDowntimeRepository, DowntimeRepository>();
+
         return services;
     }
+
+    /// <summary>
+    /// Registers the recurring jobs. Called once at startup by every API instance;
+    /// AddOrUpdate keeps a single schedule per job however many instances start.
+    /// </summary>
+    public static void ScheduleRecurringJobs(this IServiceProvider services) =>
+        services.GetRequiredService<IRecurringJobManager>().AddOrUpdate<StorageCleanupJob>(
+            StorageCleanupJob.RecurringJobId,
+            job => job.RunAsync(CancellationToken.None),
+            Cron.Hourly());
 }

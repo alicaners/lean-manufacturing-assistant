@@ -86,6 +86,7 @@ var app = builder.Build();
 
 await app.EnsureBootstrapAdminAsync();
 await app.SeedDemoDataAsync();
+app.Services.ScheduleRecurringJobs();
 
 // NEW: Must run first, so logging, HTTPS redirection and the rate limiter
 // all see the client's real address and scheme.
