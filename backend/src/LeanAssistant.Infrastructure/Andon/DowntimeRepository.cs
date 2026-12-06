@@ -140,6 +140,9 @@ public sealed class DowntimeRepository(AppDbContext dbContext) : IDowntimeReposi
         {
             // Someone else saved first. Read the row again, so the caller can show what it is now.
             await dbContext.Entry(downtime).ReloadAsync(cancellationToken);
+
+            // The change was lost, so its event must not be written by a later save.
+            downtime.ClearDomainEvents();
             return false;
         }
     }

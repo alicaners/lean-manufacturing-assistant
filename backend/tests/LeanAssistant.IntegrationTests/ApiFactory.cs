@@ -6,6 +6,10 @@ using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.EntityFrameworkCore;
 using Testcontainers.PostgreSql;
 using Testcontainers.Redis;
+using LeanAssistant.Domain.Andon;
+using LeanAssistant.IntegrationTests.Andon;
+using Microsoft.AspNetCore.TestHost;
+using Microsoft.Extensions.DependencyInjection;
 
 namespace LeanAssistant.IntegrationTests;
 
@@ -59,10 +63,21 @@ public sealed class ApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
         return new AppDbContext(options, new NoCurrentUser());
     }
 
+        /// <summary>Every downtime event the outbox worker has handed to handlers.</summary>
+    public RecordingDowntimeHandler DowntimeEvents => Services.GetRequiredService<RecordingDowntimeHandler>();
+
     protected override void ConfigureWebHost(IWebHostBuilder builder)
     {
         // Not "Development": User Secrets and Swagger stay off, like on a server.
         builder.UseEnvironment("Testing");
+
+        // One extra handler, so tests can see what the outbox worker delivers.
+        builder.ConfigureTestServices(services =>
+        {
+            services.AddSingleton<RecordingDowntimeHandler>();
+            services.AddSingleton<IDomainEventHandler<DowntimeStatusChanged>>(
+                provider => provider.GetRequiredService<RecordingDowntimeHandler>());
+        });
     }
 
     async Task IAsyncLifetime.DisposeAsync()

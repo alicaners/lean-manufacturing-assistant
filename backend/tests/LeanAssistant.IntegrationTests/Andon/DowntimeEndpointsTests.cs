@@ -7,6 +7,8 @@ using LeanAssistant.Domain.Identity;
 using LeanAssistant.IntegrationTests.Identity;
 using LeanAssistant.IntegrationTests.Organization;
 using LeanAssistant.Application.Abstractions;
+using LeanAssistant.Infrastructure.Outbox;
+using Microsoft.EntityFrameworkCore;
 
 namespace LeanAssistant.IntegrationTests.Andon;
 
@@ -356,6 +358,78 @@ public sealed class DowntimeEndpointsTests(ApiFactory factory)
 
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
     }
+        // ---------- Outbox ----------
+
+    [Fact]
+    public async Task Every_status_change_is_written_to_the_outbox()
+    {
+        var plant = await CreatePlantAsync();
+        var downtimeId = await ReportAndResolveAsync(plant, plant.Machine.Id);
+
+        var events = await ReadOutboxEventsAsync(plant.Machine.Id);
+
+        Assert.All(events, raised => Assert.Equal(downtimeId, raised.DowntimeId));
+        Assert.Equal(
+            new[] { DowntimeStatus.Open, DowntimeStatus.InProgress, DowntimeStatus.Resolved },
+            events.Select(raised => raised.Status).ToArray());
+    }
+
+    [Fact]
+    public async Task Rejected_and_losing_changes_write_nothing_to_the_outbox()
+    {
+        var plant = await CreatePlantAsync();
+
+        // Two reports at once: only one downtime is created.
+        await Task.WhenAll(
+            ReportAsync(plant.Operator, plant.Machine.Id),
+            ReportAsync(plant.OtherOperator, plant.Machine.Id));
+        var downtime = Assert.Single(
+            (await ReadPageAsync(plant.Supervisor, $"/api/downtimes?machineId={plant.Machine.Id}")).Items);
+
+        // Two technicians at once: one loses on the concurrency check.
+        await Task.WhenAll(
+            StartAsync(plant.Technician, downtime.Id),
+            StartAsync(plant.OtherTechnician, downtime.Id));
+
+        // Not allowed: a taken downtime cannot be cancelled.
+        await CancelAsync(plant.Operator, downtime.Id, "Vazgeçtim");
+
+        var events = await ReadOutboxEventsAsync(plant.Machine.Id);
+
+        Assert.Equal(
+            new[] { DowntimeStatus.Open, DowntimeStatus.InProgress },
+            events.Select(raised => raised.Status).ToArray());
+    }
+    
+    [Fact]
+    public async Task Outbox_worker_hands_every_event_to_the_handlers()
+    {
+        var plant = await CreatePlantAsync();
+        var downtimeId = await ReportAndResolveAsync(plant, plant.Machine.Id);
+
+        await WaitUntilProcessedAsync(plant.Machine.Id, expectedCount: 3);
+
+        var handled = HandledFor(plant.Machine.Id);
+        Assert.All(handled, raised => Assert.Equal(downtimeId, raised.DowntimeId));
+        Assert.Equal(
+            new[] { DowntimeStatus.Open, DowntimeStatus.InProgress, DowntimeStatus.Resolved },
+            handled.Select(raised => raised.Status).ToArray());
+    }
+
+    [Fact]
+    public async Task A_failed_event_is_tried_again_later()
+    {
+        var plant = await CreatePlantAsync();
+        factory.DowntimeEvents.FailNext(plant.Machine.Id, times: 1);
+
+        await ReadDowntimeAsync(await ReportAsync(plant.Operator, plant.Machine.Id), HttpStatusCode.Created);
+
+        // The first try fails; the next one, about 2 seconds later, succeeds.
+        var message = Assert.Single(await WaitUntilProcessedAsync(plant.Machine.Id, expectedCount: 1));
+        Assert.Equal(1, message.Attempts);
+        Assert.Equal(RecordingDowntimeHandler.SimulatedFailure, message.LastError);
+        Assert.Single(HandledFor(plant.Machine.Id));
+    }
 
     // ---------- Helpers ----------
 
@@ -430,4 +504,55 @@ public sealed class DowntimeEndpointsTests(ApiFactory factory)
 
     // "+" in "+03:00" means a space in a URL, so the time must be escaped.
     private static string UrlTime(DateTimeOffset time) => Uri.EscapeDataString(time.ToString("O"));
+    
+    
+    /// <summary>The downtime events written to the outbox for a machine, oldest first, read straight from the database.</summary>
+    
+    /// <summary>The downtime messages of a machine in the outbox, oldest first, read straight from the database.</summary>
+    private async Task<(OutboxMessage Message, DowntimeStatusChanged Event)[]> ReadOutboxAsync(Guid machineId)
+    {
+        await using var dbContext = factory.CreateDbContext();
+
+        var messages = await dbContext.Set<OutboxMessage>()
+            .AsNoTracking()
+            .Where(message => message.Type == nameof(DowntimeStatusChanged))
+            .OrderBy(message => message.OccurredAt)
+            .ThenBy(message => message.Id)
+            .ToListAsync();
+
+        return messages
+            .Select(message => (
+                Message: message,
+                Event: JsonSerializer.Deserialize<DowntimeStatusChanged>(message.Payload, OutboxSerializer.Options)!))
+            .Where(entry => entry.Event.MachineId == machineId)
+            .ToArray();
+    }
+
+    private async Task<DowntimeStatusChanged[]> ReadOutboxEventsAsync(Guid machineId) =>
+        (await ReadOutboxAsync(machineId)).Select(entry => entry.Event).ToArray();
+
+    /// <summary>Waits until the worker has handled the machine's messages; fails after 15 seconds.</summary>
+    private async Task<OutboxMessage[]> WaitUntilProcessedAsync(Guid machineId, int expectedCount)
+    {
+        var deadline = DateTimeOffset.UtcNow.AddSeconds(15);
+
+        while (true)
+        {
+            var messages = (await ReadOutboxAsync(machineId)).Select(entry => entry.Message).ToArray();
+            if (messages.Length == expectedCount && messages.All(message => message.ProcessedAt is not null))
+            {
+                return messages;
+            }
+
+            if (DateTimeOffset.UtcNow > deadline)
+            {
+                Assert.Fail($"The outbox worker did not handle {expectedCount} message(s) of the machine in time.");
+            }
+
+            await Task.Delay(200);
+        }
+    }
+
+    private DowntimeStatusChanged[] HandledFor(Guid machineId) =>
+        factory.DowntimeEvents.Handled.Where(handled => handled.MachineId == machineId).ToArray();
 }

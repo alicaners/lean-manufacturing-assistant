@@ -8,6 +8,7 @@ using LeanAssistant.Application.Organization;
 using LeanAssistant.Infrastructure.Organization;
 using LeanAssistant.Application.Andon;
 using LeanAssistant.Infrastructure.Andon;
+using LeanAssistant.Infrastructure.Outbox;
 
 namespace LeanAssistant.Infrastructure;
 
@@ -22,10 +23,18 @@ public static class DependencyInjection
                 // Scoped, not singleton: it needs the signed-in user of the current request.
         services.AddScoped<AuditInterceptor>();
 
+        // Stateless, so one instance serves every DbContext.
+        services.AddSingleton<OutboxInterceptor>();
+        
+        // Hands the outbox messages to their handlers in the background, in every API instance.
+        services.AddHostedService<OutboxProcessor>();
+
         services.AddDbContext<AppDbContext>((serviceProvider, options) =>
             options
                 .UseNpgsql(databaseConnectionString)
-                .AddInterceptors(serviceProvider.GetRequiredService<AuditInterceptor>()));
+                .AddInterceptors(
+                    serviceProvider.GetRequiredService<AuditInterceptor>(),
+                    serviceProvider.GetRequiredService<OutboxInterceptor>()));
 
         // The same AppDbContext instance of the request saves the changes.
         services.AddScoped<IUnitOfWork>(serviceProvider =>

@@ -18,6 +18,19 @@ public abstract class Entity
     /// Concurrency token. Managed by the database; never set in code.
     /// </summary>
     public uint Version { get; private set; }
+    
+    private readonly List<IDomainEvent> _domainEvents = [];
+
+    /// <summary>
+    /// Events raised since the entity was last saved. On save they are written
+    /// to the outbox in the same transaction, then cleared.
+    /// </summary>
+    public IReadOnlyCollection<IDomainEvent> DomainEvents => _domainEvents;
+
+    public void ClearDomainEvents() => _domainEvents.Clear();
+
+    /// <summary>Records that something happened; called by the entity's own methods.</summary>
+    protected void Raise(IDomainEvent domainEvent) => _domainEvents.Add(domainEvent);
 
     public void MarkCreated(DateTimeOffset now)
     {
