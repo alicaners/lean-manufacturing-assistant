@@ -42,11 +42,23 @@ flowchart TB
 
 ### Duruş bildirimi
 
-1. Operatör duruşu bildirir. Kayıt önce telefondaki yerel veritabanına ve gönderim kuyruğuna yazılır.
-2. İnternet varsa kayıt API'ye gönderilir; yoksa bağlantı gelince otomatik gönderilir.
+1. Operatör duruşu bildirir. Kayıt önce telefondaki yerel veritabanına ve gönderim kuyruğuna yazılır; isteğe benzersiz bir `Idempotency-Key` eklenir.
+2. İnternet varsa kayıt API'ye gönderilir; yoksa bağlantı gelince otomatik gönderilir. Cevap gelmeden bağlantı koparsa aynı anahtarla tekrar gönderilir; API işlemi ikinci kez yapmaz, ilk cevabı döner.
 3. API iş kurallarını kontrol eder (yetki, tek aktif duruş) ve kaydı PostgreSQL'e yazar.
-4. Aynı işlemde bir "bildirim gönder" olayı da veritabanına yazılır (transactional outbox).
-5. Arka plan işçisi bu olayı alır: uygulaması açık olanlara SignalR ile, kapalı olanlara Firebase ile bildirim gönderir.
+4. Aynı işlemde duruşun ürettiği olay (`DowntimeStatusChanged`) da `OutboxMessages` tablosuna yazılır (transactional outbox). Kayıt başarısız olursa olay da yazılmaz.
+5. Her API kopyasında çalışan outbox işçisi bekleyen olayları alır (`FOR UPDATE SKIP LOCKED`, böylece iki kopya aynı olayı almaz) ve olayın işleyicilerine verir:
+   - açık ekranlara SignalR ile "duruş değişti" haberi (Redis backplane sayesinde hangi kopyaya bağlı olursa olsun),
+   - kapalı telefonlara Firebase ile push,
+   - duruş açıldıysa eskalasyonların Hangfire'a planlanması.
+6. Bir işleyici başarısız olursa olay artan beklemeyle (2 sn … 5 dk, 10 deneme) yeniden işlenir. Bu yüzden işleyiciler aynı olayı iki kez görmeye dayanıklı yazılır.
+
+### Eskalasyon
+
+1. Duruş açılınca iki iş planlanır: fabrikanın süresi dolunca şef, iki katında yönetici için. Planlar PostgreSQL'de saklanır, sunucu yeniden başlasa da kaybolmaz.
+2. Zamanı gelen iş duruşu yeniden okur. Duruş artık açık değilse hiçbir şey yapmaz.
+3. Hâlâ açıksa `DowntimeEscalations` tablosuna bir kayıt ekler. Duruş ve seviye başına benzersiz indeks olduğu için iş iki kez çalışsa bile kayıt bir kez oluşur.
+4. Kayıtla aynı işlemde yazılan olay, outbox üzerinden şeflere ya da yöneticilere push olarak gider.
+5. Eskalasyon duruşun kendi satırına dokunmaz; bu yüzden aynı anda duruşu üstlenen teknisyen hiçbir zaman çakışma (409) almaz.
 
 ### Fotoğraf yükleme
 
@@ -72,7 +84,7 @@ Backend tek bir uygulama olarak çalışır, ama içinde birbirinden ayrılmış
 
 | Modül | Sahibi olduğu veri |
 | --- | --- |
-| Identity | Kullanıcılar, roller, refresh token'lar |
+| Identity | Kullanıcılar, roller, teknisyen uzmanlıkları, refresh token'lar, cihaz (push) token'ları |
 | Organization | Fabrika, bölüm, hat, makine, QR kodları |
 | Andon | Duruşlar, eskalasyon kayıtları |
 | Kaizen | Öneriler, onay geçmişi, kazanımlar |
@@ -97,5 +109,6 @@ Her özellik (`auth`, `andon`, `kaizen`, `audit_5s`, `dashboard`) kendi klasör�
 ## 6. Güvenilirlik ilkeleri
 
 - **Gerçek durum her zaman PostgreSQL'dedir.** SignalR mesajı yalnızca "bir şey değişti" haberidir; kaybolursa uygulama yeniden bağlanınca güncel durumu sunucudan çeker.
-- **Hiçbir işlem iki kez uygulanmaz.** Her istek benzersiz bir işlem kimliği taşır; sunucu aynı kimliği ikinci kez görürse işlemi tekrarlamaz (idempotency).
+- **Hiçbir işlem iki kez uygulanmaz.** Her yazma isteği benzersiz bir `Idempotency-Key` taşır; sunucu aynı anahtarı ikinci kez görürse işlemi tekrarlamaz, ilk cevabı döner (idempotency).
+- **Hiçbir bildirim kaybolmaz.** Bildirimler kaydın kendisiyle aynı transaction'da outbox'a yazılır ve gönderilene kadar yeniden denenir. Nadiren aynı bildirim iki kez gidebilir; kaybolmasındansa tekrarlanması tercih edilir (at-least-once).
 - **Eşzamanlı değişiklikler sessizce ezilmez.** İki kişi aynı kaydı aynı anda değiştirirse ikincisi 409 Conflict alır (optimistic concurrency).

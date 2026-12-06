@@ -71,7 +71,6 @@ public sealed class Downtime : Entity, IFactoryScoped, IAudited
     /// <summary>Open or in progress. A machine can have at most one active downtime.</summary>
     public bool IsActive => Status is DowntimeStatus.Open or DowntimeStatus.InProgress;
 
-    
     /// <summary>Response time: from reporting until a technician took it. Empty until taken.</summary>
     public TimeSpan? ResponseTime => StartedAt - OpenedAt;
 
@@ -107,7 +106,8 @@ public sealed class Downtime : Entity, IFactoryScoped, IAudited
             throw new ArgumentOutOfRangeException(nameof(reason), reason, "Unknown reason.");
         }
 
-        return new Downtime(
+        // NEW: kept in a variable so its event can be raised before returning it.
+        var downtime = new Downtime(
             factoryId,
             lineId,
             machineId,
@@ -115,6 +115,9 @@ public sealed class Downtime : Entity, IFactoryScoped, IAudited
             OptionalText(description, DescriptionMaxLength, nameof(description)),
             reportedById,
             now);
+
+        downtime.RaiseStatusChanged(now);
+        return downtime;
     }
 
     /// <summary>A technician takes the downtime: Open → InProgress.</summary>
@@ -131,6 +134,7 @@ public sealed class Downtime : Entity, IFactoryScoped, IAudited
         Status = DowntimeStatus.InProgress;
         TechnicianId = technicianId;
         StartedAt = now;
+        RaiseStatusChanged(now); // NEW
         return null;
     }
 
@@ -155,6 +159,7 @@ public sealed class Downtime : Entity, IFactoryScoped, IAudited
         Status = DowntimeStatus.Resolved;
         ResolvedAt = now;
         ResolutionNote = trimmedNote;
+        RaiseStatusChanged(now); // NEW
         return null;
     }
 
@@ -183,8 +188,14 @@ public sealed class Downtime : Entity, IFactoryScoped, IAudited
         CancelledById = userId;
         CancelledAt = now;
         CancellationReason = trimmedReason;
+        RaiseStatusChanged(now); // NEW
         return null;
     }
+
+    // NEW: called at the end of every successful change, so Status is already the new one.
+        // Called at the end of every successful change, so Status is already the new one.
+    private void RaiseStatusChanged(DateTimeOffset now) =>
+        Raise(new DowntimeStatusChanged(Id, FactoryId, LineId, MachineId, ReportedById, Reason, Status, now));
 
     private static void RequireId(Guid id, string paramName)
     {

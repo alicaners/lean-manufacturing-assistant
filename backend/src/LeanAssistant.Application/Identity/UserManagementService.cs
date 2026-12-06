@@ -71,6 +71,8 @@ public sealed class UserManagementService(
 
         var user = User.Create(userName, request.FullName, passwordHasher.Hash(request.Password), request.Role);
         user.AssignScope(request.FactoryId, request.LineId);
+        
+        user.AssignSpecialty(request.Specialty);
 
         // The admin knows this password, so the user must replace it at first sign-in.
         user.RequirePasswordChange();
@@ -106,22 +108,29 @@ public sealed class UserManagementService(
             return UserManagementResult.Failure(UserManagementError.UnknownScope);
         }
 
-        var changed = user.Role != request.Role
+                var accessChanged = user.Role != request.Role
             || user.FactoryId != request.FactoryId
             || user.LineId != request.LineId;
+        var specialtyChanged = user.Specialty != request.Specialty;
 
-        if (changed)
+        if (accessChanged)
         {
             user.ChangeRole(request.Role);
             user.AssignScope(request.FactoryId, request.LineId);
 
             // The old tokens carry the old role and plant, so the user must sign in again.
             await RevokeSessionsAsync(user.Id, cancellationToken);
+        }
+
+        if (accessChanged || specialtyChanged)
+        {
+            // After ChangeRole, so a new technician can be given a specialty in the same request.
+            user.AssignSpecialty(request.Specialty);
             await unitOfWork.SaveChangesAsync(cancellationToken);
 
             logger.LogInformation(
-                "Access of user {UserId} was changed to {Role} by {AdminId}",
-                user.Id, user.Role, currentUser.UserId);
+                "Access of user {UserId} was changed to {Role} ({Specialty}) by {AdminId}",
+                user.Id, user.Role, user.Specialty, currentUser.UserId);
         }
 
         return UserManagementResult.Success(user);

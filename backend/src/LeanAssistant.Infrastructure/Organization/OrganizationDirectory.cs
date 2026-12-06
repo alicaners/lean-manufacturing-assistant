@@ -26,4 +26,10 @@ public sealed class OrganizationDirectory(AppDbContext dbContext) : IOrganizatio
             .Where(machine => machine.Id == machineId)
             .Select(machine => new MachineLocation(machine.FactoryId, machine.LineId))
             .SingleOrDefaultAsync(cancellationToken);
+            
+    public Task<int?> FindEscalationMinutesAsync(Guid factoryId, CancellationToken cancellationToken) =>
+        dbContext.Set<Factory>()
+            .Where(factory => factory.Id == factoryId)
+            .Select(factory => (int?)factory.EscalationMinutes)
+            .SingleOrDefaultAsync(cancellationToken);
 }

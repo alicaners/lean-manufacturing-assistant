@@ -64,10 +64,15 @@ internal sealed class IdentityTestClient(HttpClient http)
             new ChangePasswordRequest(currentPassword, newPassword));
 
     public async Task<HttpResponseMessage> SendAsync(
-        HttpMethod method, string url, AuthTokens caller, object? body = null)
+        HttpMethod method, string url, AuthTokens caller, object? body = null, string? idempotencyKey = null)
     {
         using var request = new HttpRequestMessage(method, url);
         request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", caller.AccessToken);
+
+        if (idempotencyKey is not null)
+        {
+            request.Headers.Add("Idempotency-Key", idempotencyKey);
+        }
 
         if (body is not null)
         {

@@ -45,6 +45,9 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options, ICurren
 
             // Optimistic concurrency: PostgreSQL's xmin system column.
             builder.Property(nameof(Entity.Version)).IsRowVersion();
+            
+            // Domain events live only in memory until the save; they are not a column.
+            builder.Ignore(nameof(Entity.DomainEvents));
 
             builder.HasQueryFilter(BuildQueryFilter(entityType.ClrType));
         }

@@ -70,7 +70,10 @@ Açık (Open) ──► Müdahalede (InProgress) ──► Çözüldü (Resolved
 | Tek aktif duruş | Bir makinede aynı anda yalnızca bir aktif (Açık veya Müdahalede) duruş olabilir. Veritabanında kısmi benzersiz indeksle de korunur. İkinci bildirim mevcut duruşa yönlendirilir. |
 | Eşzamanlı üstlenme | İki teknisyen aynı duruşu aynı anda üstlenirse yalnızca biri başarılı olur (optimistic concurrency). Diğeri **409 Conflict** ve güncel durumu alır. |
 | Geçersiz geçiş | Çözülmüş duruşa gelen "müdahaleye başla" isteği durumu değiştirmez; sunucu güncel durumla açıklayıcı bir hata döner. |
-| Eskalasyon | Açılıştan itibaren fabrika ayarındaki süre (varsayılan **10 dk**) içinde üstlenilmezse şefe **bir kez** bildirim gider; iki katı sürede yöneticiye. İş çalıştığında durum yeniden kontrol edilir; duruş üstlenilmiş veya kapanmışsa bildirim üretilmez. |
+| Eskalasyon | Açılıştan itibaren fabrika ayarındaki süre (varsayılan **10 dk**, Admin 1–120 dk arasında değiştirebilir) içinde üstlenilmezse duruşun hattının şefine ve hattı olmayan (fabrika genelindeki) şeflere **bir kez** bildirim gider; iki katı sürede fabrikanın yöneticilerine. İş çalıştığında durum yeniden kontrol edilir; duruş üstlenilmiş veya kapanmışsa bildirim üretilmez. Süre değişikliği, değişiklikten sonra açılan duruşlara uygulanır. |
+| Bildirimler | Duruş açılınca, üstlenilince, çözülünce veya iptal edilince uygulaması açık olan ekranlar anında güncellenir: duruşun hattındaki kullanıcılar, fabrikanın teknisyenleri ve hattı olmayan kullanıcılar. Uygulaması kapalı telefonlara push bildirimi gider: duruş açılınca ilgili teknisyenlere, çözülünce duruşu bildiren kişiye. |
+| Teknisyen uzmanlığı | Teknisyene isteğe bağlı bir uzmanlık (Mekanik, Elektrik, Malzeme, Kalite) verilebilir. Uzmanlığı olan teknisyen yalnızca o sebepteki duruşlar için push alır; uzmanlığı olmayan hepsini alır. Uzmanlık yalnızca teknisyenlerde olur; uzmanlık değişikliği kullanıcının oturumunu kapatmaz. |
+| Tekrarlanan istek | Uygulama her yazma isteğine benzersiz bir `Idempotency-Key` ekler. Aynı kullanıcıdan aynı anahtarla gelen ikinci istek işlenmez; ilk cevap aynen döner. Aynı anahtar farklı bir istekle kullanılırsa **422** döner. Anahtarlar 24 saat saklanır. |
 | İptal | Gerekçe zorunludur. Açan operatör yalnızca duruş üstlenilmeden önce iptal edebilir. |
 | Zaman | Tüm zamanlar sunucuda **UTC** olarak tutulur; kullanıcıya yerel saatle gösterilir. |
 
@@ -114,7 +117,7 @@ duruş açılır), vardiya devri, eskalasyonda vardiya ve tatil takvimi.
 
 - [x] Aynı duruş için eşzamanlı iki "üstlen" isteğinde tam olarak bir başarılı geçiş olur.
 - [x] Aynı makine için ikinci aktif duruş oluşturulamaz.
-- [ ] Eskalasyon işi çalıştığında duruş üstlenilmişse şefe bildirim gitmez.
+- [x] Eskalasyon işi çalıştığında duruş üstlenilmişse şefe bildirim gitmez.
 - [ ] Offline açılan duruş arayüzde "cihazda kayıtlı" görünür; sunucu onayı gelmeden "bakım ekibine iletildi" yazmaz.
 - [x] MTTR, yukarıdaki örnek veriyle 20 dk olarak hesaplanır.
 

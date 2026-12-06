@@ -13,6 +13,10 @@ using Serilog;
 using Serilog.Events;
 using System.Text.Json.Serialization;
 using LeanAssistant.Api.Seeding;
+using LeanAssistant.Api.Andon;
+using LeanAssistant.Application.Abstractions;
+using LeanAssistant.Domain.Andon;
+using StackExchange.Redis;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -27,7 +31,10 @@ var databaseConnection = builder.Configuration.GetConnectionString("Database")
 var redisConnection = builder.Configuration.GetConnectionString("Redis")
     ?? throw new InvalidOperationException("Connection string 'Redis' is not configured.");
 
-builder.Services.AddInfrastructure(databaseConnection, redisConnection);
+builder.Services.AddInfrastructure(
+    databaseConnection,
+    redisConnection,
+    builder.Configuration["Firebase:CredentialsFile"]);
 builder.Services.AddIdentityApi(builder.Configuration);
 builder.Services.AddObservability(builder.Configuration);
 
@@ -53,6 +60,19 @@ builder.Services.AddProblemDetails(options =>
     });
 builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
 
+// Real-time updates for the app. Enums travel as text, like in the REST API.
+// Real-time updates for the app. Enums travel as text, like in the REST API.
+// Redis backplane: with several API instances, a message sent by one also reaches
+// the apps connected to the others.
+builder.Services.AddSignalR()
+    .AddJsonProtocol(options =>
+        options.PayloadSerializerOptions.Converters.Add(new JsonStringEnumConverter()))
+    .AddStackExchangeRedis(redisConnection, options =>
+        options.Configuration.ChannelPrefix = RedisChannel.Literal("lean:signalr"));
+        
+// Outbox handler: tells the open apps about every downtime change.
+builder.Services.AddScoped<IDomainEventHandler<DowntimeStatusChanged>, AndonHubNotifier>();
+
 builder.Services.AddApplication();
 builder.Services.AddControllers(options => options.Filters.Add<ValidationFilter>())
     .AddJsonOptions(options => options.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter()));
@@ -66,6 +86,7 @@ var app = builder.Build();
 
 await app.EnsureBootstrapAdminAsync();
 await app.SeedDemoDataAsync();
+app.Services.ScheduleRecurringJobs();
 
 // NEW: Must run first, so logging, HTTPS redirection and the rate limiter
 // all see the client's real address and scheme.
@@ -107,6 +128,10 @@ app.UseMiddleware<PasswordChangeRequiredMiddleware>();
 app.UseRateLimiter();
 
 app.MapControllers();
+
+// The connection closes when the access token expires; the app reconnects with a fresh one,
+// so a deactivated user stops receiving updates within the token's lifetime.
+app.MapHub<AndonHub>(AndonHub.Route, options => options.CloseOnAuthenticationExpiration = true);
 
 app.MapHealthChecks("/health", new HealthCheckOptions
 {

@@ -17,6 +17,9 @@ public interface IOrganizationDirectory
     /// in the caller's plant. Answered within the caller's own plant scope.
     /// </summary>
     Task<MachineLocation?> FindMachineAsync(Guid machineId, CancellationToken cancellationToken);
+
+    /// <summary>The plant's escalation time in minutes, or null when there is no such plant.</summary>
+    Task<int?> FindEscalationMinutesAsync(Guid factoryId, CancellationToken cancellationToken);
 }
 
 /// <summary>Where a machine stands in the organization tree.</summary>

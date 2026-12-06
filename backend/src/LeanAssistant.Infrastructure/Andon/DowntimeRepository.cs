@@ -10,6 +10,9 @@ public sealed class DowntimeRepository(AppDbContext dbContext) : IDowntimeReposi
 {
     /// <summary>The partial unique index in <see cref="DowntimeConfiguration"/>.</summary>
     internal const string ActiveDowntimeIndex = "IX_Downtimes_MachineId_Active";
+    
+    /// <summary>The unique index in <see cref="DowntimeEscalationConfiguration"/>.</summary>
+    internal const string OneEscalationPerLevelIndex = "IX_DowntimeEscalations_DowntimeId_Level";
 
     public Task<Downtime?> FindByIdAsync(Guid id, CancellationToken cancellationToken) =>
         dbContext.Set<Downtime>()
@@ -140,6 +143,30 @@ public sealed class DowntimeRepository(AppDbContext dbContext) : IDowntimeReposi
         {
             // Someone else saved first. Read the row again, so the caller can show what it is now.
             await dbContext.Entry(downtime).ReloadAsync(cancellationToken);
+
+            // The change was lost, so its event must not be written by a later save.
+            downtime.ClearDomainEvents();
+            return false;
+        }
+    }
+    
+    public async Task<bool> TryAddEscalationAsync(DowntimeEscalation escalation, CancellationToken cancellationToken)
+    {
+        dbContext.Add(escalation);
+
+        try
+        {
+            await dbContext.SaveChangesAsync(cancellationToken);
+            return true;
+        }
+        catch (DbUpdateException exception) when (exception.InnerException is PostgresException
+        {
+            SqlState: PostgresErrorCodes.UniqueViolation,
+            ConstraintName: OneEscalationPerLevelIndex
+        })
+        {
+            // Not written, and neither was its outbox message; stop tracking it.
+            dbContext.Entry(escalation).State = EntityState.Detached;
             return false;
         }
     }

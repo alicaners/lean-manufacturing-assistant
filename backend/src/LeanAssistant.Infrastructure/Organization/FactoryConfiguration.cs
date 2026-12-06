@@ -18,6 +18,10 @@ internal sealed class FactoryConfiguration : IEntityTypeConfiguration<Factory>
             .HasMaxLength(Factory.CodeMaxLength)
             .IsRequired();
 
+                // Existing plants get the default when the column is added.
+        builder.Property(factory => factory.EscalationMinutes)
+            .HasDefaultValue(Factory.DefaultEscalationMinutes);    
+
         // Plant codes are unique across the system; a deleted plant's code can be reused.
         builder.HasIndex(factory => factory.Code)
             .IsUnique()

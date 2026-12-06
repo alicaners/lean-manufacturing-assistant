@@ -62,6 +62,20 @@ public sealed class OrganizationController(OrganizationService organization) : C
         Guid id, NameRequest request, CancellationToken cancellationToken) =>
         ToResponse(await organization.RenameFactoryAsync(id, request, cancellationToken));
 
+
+    /// <summary>
+    /// Minutes an open downtime may wait before the supervisor is notified (the manager after twice as long).
+    /// Applies to downtimes reported from now on.
+    /// </summary>
+    [HttpPut("factories/{id:guid}/escalation")]
+    [RequirePermission(Permission.ManageOrganization)]
+    [ProducesResponseType<FactoryResponse>(StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    public async Task<ActionResult<FactoryResponse>> ChangeEscalationTime(
+        Guid id, UpdateEscalationRequest request, CancellationToken cancellationToken) =>
+        ToResponse(await organization.ChangeEscalationTimeAsync(id, request, cancellationToken));
+        
     // ---------- Departments ----------
 
     [HttpGet("factories/{factoryId:guid}/departments")]

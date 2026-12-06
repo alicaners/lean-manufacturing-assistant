@@ -1,5 +1,6 @@
 using FluentValidation;
 using LeanAssistant.Domain.Identity;
+using LeanAssistant.Domain.SharedKernel;
 
 namespace LeanAssistant.Application.Identity;
 
@@ -9,7 +10,8 @@ public sealed record CreateUserRequest(
     string Password,
     Role Role,
     Guid? FactoryId,
-    Guid? LineId);
+    Guid? LineId,
+    MaintenanceSpecialty? Specialty = null);
 
 public sealed class CreateUserRequestValidator : AbstractValidator<CreateUserRequest>
 {
@@ -49,5 +51,13 @@ public sealed class CreateUserRequestValidator : AbstractValidator<CreateUserReq
 
         RuleFor(request => request.LineId)
             .NotEqual(Guid.Empty);
+            
+        RuleFor(request => request.Specialty)
+            .IsInEnum();
+
+        RuleFor(request => request.Specialty)
+            .Null()
+            .WithMessage("Only technicians can have a specialty.")
+            .When(request => request.Role != Role.Technician);
     }
 }

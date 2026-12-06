@@ -36,4 +36,10 @@ public interface IDowntimeRepository
     /// in the meantime; the downtime is then reloaded, so it shows the current values.
     /// </summary>
     Task<bool> TrySaveAsync(Downtime downtime, CancellationToken cancellationToken);
+    
+    /// <summary>
+    /// Adds and saves an escalation. False when the downtime was already escalated to that level:
+    /// the job ran twice, and the database's unique index caught it.
+    /// </summary>
+    Task<bool> TryAddEscalationAsync(DowntimeEscalation escalation, CancellationToken cancellationToken);
 }

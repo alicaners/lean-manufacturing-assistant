@@ -47,6 +47,50 @@ public sealed class OrganizationEndpointsTests(ApiFactory factory)
 
         Assert.Equal(HttpStatusCode.Conflict, response.StatusCode);
     }
+    
+    [Fact]
+    public async Task Admin_changes_the_escalation_time_of_a_plant()
+    {
+        var admin = await _api.LoginAsAdminAsync();
+        var plant = await _api.CreatePlantAsync(admin);
+        Assert.Equal(10, plant.EscalationMinutes);
+
+        var response = await _api.SendAsync(
+            HttpMethod.Put, $"/api/factories/{plant.Id}/escalation", admin, new UpdateEscalationRequest(15));
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        Assert.Equal(15, (await IdentityTestClient.ReadAsync<FactoryResponse>(response)).EscalationMinutes);
+
+        var read = await _api.SendAsync(HttpMethod.Get, $"/api/factories/{plant.Id}", admin);
+        Assert.Equal(15, (await IdentityTestClient.ReadAsync<FactoryResponse>(read)).EscalationMinutes);
+    }
+
+    [Theory]
+    [InlineData(0)]
+    [InlineData(121)]
+    public async Task Escalation_time_outside_the_allowed_range_is_rejected(int minutes)
+    {
+        var admin = await _api.LoginAsAdminAsync();
+        var plant = await _api.CreatePlantAsync(admin);
+
+        var response = await _api.SendAsync(
+            HttpMethod.Put, $"/api/factories/{plant.Id}/escalation", admin, new UpdateEscalationRequest(minutes));
+
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+    }
+
+    [Fact]
+    public async Task Supervisor_cannot_change_the_escalation_time()
+    {
+        var admin = await _api.LoginAsAdminAsync();
+        var plant = await _api.CreatePlantAsync(admin);
+        var supervisor = await _api.CreateSignedInUserAsync(admin, Role.Supervisor, plant.Id);
+
+        var response = await _api.SendAsync(
+            HttpMethod.Put, $"/api/factories/{plant.Id}/escalation", supervisor.Tokens, new UpdateEscalationRequest(5));
+
+        Assert.Equal(HttpStatusCode.Forbidden, response.StatusCode);
+    }
 
     [Fact]
     public async Task Machine_codes_are_unique_within_a_plant()

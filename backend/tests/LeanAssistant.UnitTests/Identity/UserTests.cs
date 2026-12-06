@@ -1,4 +1,5 @@
 using LeanAssistant.Domain.Identity;
+using LeanAssistant.Domain.SharedKernel;
 
 namespace LeanAssistant.UnitTests.Identity;
 
@@ -127,5 +128,36 @@ public class UserTests
 
         Assert.False(user.MustChangePassword);
         Assert.Equal("new-hash", user.PasswordHash);
+    }
+    
+    [Fact]
+    public void Technician_can_be_given_a_specialty_and_have_it_cleared()
+    {
+        var user = User.Create("tech.one", "Tech One", "hash", Role.Technician);
+
+        user.AssignSpecialty(MaintenanceSpecialty.Electrical);
+        Assert.Equal(MaintenanceSpecialty.Electrical, user.Specialty);
+
+        user.AssignSpecialty(null);
+        Assert.Null(user.Specialty);
+    }
+
+    [Fact]
+    public void Only_a_technician_can_have_a_specialty()
+    {
+        var user = User.Create("operator.one", "Operator One", "hash", Role.Operator);
+
+        Assert.Throws<InvalidOperationException>(() => user.AssignSpecialty(MaintenanceSpecialty.Mechanical));
+    }
+
+    [Fact]
+    public void Leaving_the_technician_role_clears_the_specialty()
+    {
+        var user = User.Create("tech.two", "Tech Two", "hash", Role.Technician);
+        user.AssignSpecialty(MaintenanceSpecialty.Quality);
+
+        user.ChangeRole(Role.Supervisor);
+
+        Assert.Null(user.Specialty);
     }
 }

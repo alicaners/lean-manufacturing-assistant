@@ -48,6 +48,13 @@ public sealed class User : Entity, IFactoryScoped, IAudited
 
     
     /// <summary>
+    /// The kind of downtime a technician is called for; empty means every kind.
+    /// Only technicians have one.
+    /// </summary>
+    public MaintenanceSpecialty? Specialty { get; private set; }
+
+    
+    /// <summary>
     /// True when the password was set by an admin (new account or reset).
     /// Such a user can do nothing but change it.
     /// </summary>
@@ -117,7 +124,7 @@ public sealed class User : Entity, IFactoryScoped, IAudited
         LineId = lineId;
     }
     
-    public void ChangeRole(Role role)
+       public void ChangeRole(Role role)
     {
         if (!Enum.IsDefined(role))
         {
@@ -125,6 +132,28 @@ public sealed class User : Entity, IFactoryScoped, IAudited
         }
 
         Role = role;
+
+        // A specialty means nothing outside maintenance.
+        if (role != Role.Technician)
+        {
+            Specialty = null;
+        }
+    }
+
+    /// <summary>Sets or clears the technician's specialty.</summary>
+    public void AssignSpecialty(MaintenanceSpecialty? specialty)
+    {
+        if (specialty is { } value && !Enum.IsDefined(value))
+        {
+            throw new ArgumentOutOfRangeException(nameof(specialty), specialty, "Unknown specialty.");
+        }
+
+        if (specialty is not null && Role != Role.Technician)
+        {
+            throw new InvalidOperationException("Only technicians can have a specialty.");
+        }
+
+        Specialty = specialty;
     }
 
     /// <summary>The user can no longer sign in. Their data stays.</summary>

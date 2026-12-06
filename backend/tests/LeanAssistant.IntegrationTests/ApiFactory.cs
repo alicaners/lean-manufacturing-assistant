@@ -1,9 +1,13 @@
 using LeanAssistant.Application.Abstractions;
+using LeanAssistant.Domain.Andon;
 using LeanAssistant.Domain.Identity;
 using LeanAssistant.Infrastructure.Persistence;
+using LeanAssistant.IntegrationTests.Andon;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
+using Microsoft.AspNetCore.TestHost;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
 using Testcontainers.PostgreSql;
 using Testcontainers.Redis;
 
@@ -59,10 +63,29 @@ public sealed class ApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
         return new AppDbContext(options, new NoCurrentUser());
     }
 
+    /// <summary>Every downtime event the outbox worker has handed to handlers.</summary>
+    public RecordingDowntimeHandler DowntimeEvents => Services.GetRequiredService<RecordingDowntimeHandler>();
+
+    // NEW
+    /// <summary>Every push notification the app would have sent.</summary>
+    public RecordingPushSender PushNotifications => Services.GetRequiredService<RecordingPushSender>();
+
     protected override void ConfigureWebHost(IWebHostBuilder builder)
     {
         // Not "Development": User Secrets and Swagger stay off, like on a server.
         builder.UseEnvironment("Testing");
+
+        builder.ConfigureTestServices(services =>
+        {
+            // One extra handler, so tests can see what the outbox worker delivers.
+            services.AddSingleton<RecordingDowntimeHandler>();
+            services.AddSingleton<IDomainEventHandler<DowntimeStatusChanged>>(
+                provider => provider.GetRequiredService<RecordingDowntimeHandler>());
+
+            // NEW: instead of Firebase. Registered last, so it replaces the real sender.
+            services.AddSingleton<RecordingPushSender>();
+            services.AddSingleton<IPushSender>(provider => provider.GetRequiredService<RecordingPushSender>());
+        });
     }
 
     async Task IAsyncLifetime.DisposeAsync()
