@@ -11,6 +11,7 @@ import 'package:lean_assistant/features/auth/presentation/auth_state.dart';
 import 'package:lean_assistant/features/auth/presentation/user_role_label.dart';
 import 'package:lean_assistant/features/dashboard/presentation/server_status_card.dart';
 import 'package:lean_assistant/features/dashboard/presentation/server_status_cubit.dart';
+import 'package:lean_assistant/core/offline/sync_banner.dart';
 
 /// Temporary home page until the real dashboard is built.
 class HomePage extends StatelessWidget {
@@ -44,6 +45,7 @@ class HomePage extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               if (user != null) ...[
+                SyncBanner(userId: user.id),
                 Text(
                   l10n.homeWelcome(user.fullName),
                   style: Theme.of(context).textTheme.titleLarge,
@@ -52,7 +54,7 @@ class HomePage extends StatelessWidget {
                 Text(l10n.homeRole(user.role.label(l10n))),
                 const SizedBox(height: 16),
                 // Only roles that may manage users see the way in.
-                // Only roles that may manage users see the way in.
+
                 if (user.role.can(Permission.manageUsers)) ...[
                   OutlinedButton.icon(
                     onPressed: () => context.push(AppRoutes.users),

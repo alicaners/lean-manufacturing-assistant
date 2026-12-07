@@ -433,4 +433,29 @@ class AppLocalizationsTr extends AppLocalizations {
   @override
   String get machineRegenerated =>
       'Yeni QR kodu üretildi. Etiketi yenilemeyi unutmayın.';
+
+  @override
+  String get syncOffline =>
+      'Çevrimdışı. Yaptıklarınız bu cihazda saklanıyor ve bağlantı gelince gönderilecek.';
+
+  @override
+  String syncOfflineWaiting(int count) {
+    return 'Çevrimdışı. $count işlem gönderilmeyi bekliyor; bağlantı gelince otomatik gönderilecek.';
+  }
+
+  @override
+  String syncSending(int count) {
+    return '$count işlem gönderiliyor…';
+  }
+
+  @override
+  String get profileSignOutPendingTitle => 'Gönderilmemiş işlemler var';
+
+  @override
+  String profileSignOutPendingMessage(int count) {
+    return '$count işleminiz henüz sunucuya ulaşmadı. Çıkış yaparsanız bu hesapla tekrar giriş yapana kadar gönderilmeyecek.';
+  }
+
+  @override
+  String get profileSignOutPendingConfirm => 'Yine de çık';
 }

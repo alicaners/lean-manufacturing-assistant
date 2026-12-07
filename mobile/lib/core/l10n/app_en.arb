@@ -128,5 +128,11 @@
   "machineRegenerate": "New QR code",
   "machineRegenerateTitle": "Make a new QR code?",
   "machineRegenerateMessage": "The old label stops working at once. Print the new label and put it on the machine in place of the old one.",
-  "machineRegenerated": "New QR code made. Remember to replace the label."
+  "machineRegenerated": "New QR code made. Remember to replace the label.",
+  "syncOffline": "Offline. What you do is kept on this device and sent when the connection is back.",
+  "syncOfflineWaiting": "Offline. {count} change(s) waiting to be sent; they will go automatically when the connection is back.",
+  "syncSending": "Sending {count} change(s)…",
+  "profileSignOutPendingTitle": "Changes not sent yet",
+  "profileSignOutPendingMessage": "{count} of your changes have not reached the server yet. If you sign out, they will not be sent until you sign in with this account again.",
+  "profileSignOutPendingConfirm": "Sign out anyway"
 }

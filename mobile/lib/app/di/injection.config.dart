@@ -24,6 +24,7 @@ import 'package:lean_assistant/core/offline/app_database.dart' as _i362;
 import 'package:lean_assistant/core/offline/outbox_sender.dart' as _i177;
 import 'package:lean_assistant/core/offline/outbox_store.dart' as _i990;
 import 'package:lean_assistant/core/offline/outbox_sync.dart' as _i1004;
+import 'package:lean_assistant/core/offline/sync_status_cubit.dart' as _i809;
 import 'package:lean_assistant/core/storage/storage_module.dart' as _i743;
 import 'package:lean_assistant/features/admin/data/api_organization_repository.dart'
     as _i321;
@@ -99,6 +100,12 @@ extension GetItInjectableX on _i174.GetIt {
     gh.lazySingleton<_i361.Dio>(
       () => networkModule.refreshDio(gh<_i345.AppConfig>()),
       instanceName: 'refreshDio',
+    );
+    gh.factory<_i809.SyncStatusCubit>(
+      () => _i809.SyncStatusCubit(
+        gh<_i990.OutboxStore>(),
+        gh<_i542.ConnectivityStatus>(),
+      ),
     );
     gh.lazySingleton<_i387.SessionRefresher>(
       () => _i387.SessionRefresher(

@@ -871,6 +871,42 @@ abstract class AppLocalizations {
   /// In tr, this message translates to:
   /// **'Yeni QR kodu üretildi. Etiketi yenilemeyi unutmayın.'**
   String get machineRegenerated;
+
+  /// Banner when the phone has no network and nothing is waiting to be sent.
+  ///
+  /// In tr, this message translates to:
+  /// **'Çevrimdışı. Yaptıklarınız bu cihazda saklanıyor ve bağlantı gelince gönderilecek.'**
+  String get syncOffline;
+
+  /// Banner when the phone has no network and writes are waiting in the outbox.
+  ///
+  /// In tr, this message translates to:
+  /// **'Çevrimdışı. {count} işlem gönderilmeyi bekliyor; bağlantı gelince otomatik gönderilecek.'**
+  String syncOfflineWaiting(int count);
+
+  /// Banner while waiting writes are being sent.
+  ///
+  /// In tr, this message translates to:
+  /// **'{count} işlem gönderiliyor…'**
+  String syncSending(int count);
+
+  /// Title of the dialog shown when signing out with writes still waiting.
+  ///
+  /// In tr, this message translates to:
+  /// **'Gönderilmemiş işlemler var'**
+  String get profileSignOutPendingTitle;
+
+  /// Body of the dialog shown when signing out with writes still waiting.
+  ///
+  /// In tr, this message translates to:
+  /// **'{count} işleminiz henüz sunucuya ulaşmadı. Çıkış yaparsanız bu hesapla tekrar giriş yapana kadar gönderilmeyecek.'**
+  String profileSignOutPendingMessage(int count);
+
+  /// Button that signs out although writes are still waiting.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yine de çık'**
+  String get profileSignOutPendingConfirm;
 }
 
 class _AppLocalizationsDelegate
