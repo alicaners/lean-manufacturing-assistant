@@ -18,10 +18,12 @@ import 'package:injectable/injectable.dart' as _i526;
 import 'package:lean_assistant/app/di/app_module.dart' as _i637;
 import 'package:lean_assistant/core/config/app_config.dart' as _i345;
 import 'package:lean_assistant/core/network/api_client.dart' as _i150;
+import 'package:lean_assistant/core/network/connectivity_status.dart' as _i542;
 import 'package:lean_assistant/core/network/network_module.dart' as _i50;
 import 'package:lean_assistant/core/offline/app_database.dart' as _i362;
 import 'package:lean_assistant/core/offline/outbox_sender.dart' as _i177;
 import 'package:lean_assistant/core/offline/outbox_store.dart' as _i990;
+import 'package:lean_assistant/core/offline/outbox_sync.dart' as _i1004;
 import 'package:lean_assistant/core/storage/storage_module.dart' as _i743;
 import 'package:lean_assistant/features/admin/data/api_organization_repository.dart'
     as _i321;
@@ -82,6 +84,9 @@ extension GetItInjectableX on _i174.GetIt {
       () => storageModule.secureStorage,
     );
     gh.lazySingleton<_i362.AppDatabase>(() => storageModule.database);
+    gh.lazySingleton<_i542.ConnectivityStatus>(
+      () => _i542.PlatformConnectivityStatus(),
+    );
     gh.lazySingleton<_i1049.UserCache>(
       () => _i1049.SecureUserCache(gh<_i558.FlutterSecureStorage>()),
     );
@@ -150,6 +155,13 @@ extension GetItInjectableX on _i174.GetIt {
     );
     gh.factory<_i168.ServerStatusCubit>(
       () => _i168.ServerStatusCubit(gh<_i327.HealthRepository>()),
+    );
+    gh.lazySingleton<_i1004.OutboxSync>(
+      () => _i1004.OutboxSync.withSystemClock(
+        gh<_i990.OutboxStore>(),
+        gh<_i177.OutboxSender>(),
+        gh<_i542.ConnectivityStatus>(),
+      ),
     );
     gh.lazySingleton<_i583.GoRouter>(
       () => appModule.router(gh<_i348.AuthBloc>()),

@@ -44,22 +44,30 @@ class OutboxStore {
   /// operation must still wait after a failure. The ones behind it wait too:
   /// a later operation may depend on it (e.g. "take" after "report").
   Future<OutboxOperation?> nextDue(String userId, DateTime now) async {
-    final first =
-        await (_database.select(_operations)
-              ..where(
-                (operation) =>
-                    operation.userId.equals(userId) &
-                    operation.status.equalsValue(OutboxStatus.rejected).not(),
-              )
-              ..orderBy([(operation) => OrderingTerm.asc(operation.sequence)])
-              ..limit(1))
-            .getSingleOrNull();
+    final first = await _first(userId);
 
     final waitUntil = first?.nextAttemptAt;
     if (waitUntil != null && waitUntil.isAfter(now)) {
       return null;
     }
     return first;
+  }
+
+  /// When the user's first operation may be tried again, if it is waiting after a failure.
+  Future<DateTime?> nextRetryAt(String userId) async =>
+      (await _first(userId))?.nextAttemptAt;
+
+  /// The user's first operation that has not been refused.
+  Future<OutboxOperation?> _first(String userId) {
+    return (_database.select(_operations)
+          ..where(
+            (operation) =>
+                operation.userId.equals(userId) &
+                operation.status.equalsValue(OutboxStatus.rejected).not(),
+          )
+          ..orderBy([(operation) => OrderingTerm.asc(operation.sequence)])
+          ..limit(1))
+        .getSingleOrNull();
   }
 
   Future<void> markSyncing(int sequence) => _update(
