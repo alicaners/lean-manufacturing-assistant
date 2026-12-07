@@ -31,4 +31,22 @@ void main() {
       expect(UserRole.parse(role.apiName), role);
     }
   });
+
+  test('toJson is read back by fromJson', () {
+    const user = CurrentUser(
+      id: 'u-1',
+      userName: 'demo.technician',
+      fullName: 'Demo Teknisyen',
+      role: UserRole.technician,
+      mustChangePassword: true,
+    );
+
+    final copy = CurrentUser.fromJson(user.toJson());
+
+    expect(copy.id, user.id);
+    expect(copy.userName, user.userName);
+    expect(copy.fullName, user.fullName);
+    expect(copy.role, user.role);
+    expect(copy.mustChangePassword, user.mustChangePassword);
+  });
 }

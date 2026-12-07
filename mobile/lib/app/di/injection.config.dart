@@ -52,6 +52,7 @@ import 'package:lean_assistant/features/auth/data/auth_interceptor.dart'
 import 'package:lean_assistant/features/auth/data/session_refresher.dart'
     as _i387;
 import 'package:lean_assistant/features/auth/data/session_store.dart' as _i274;
+import 'package:lean_assistant/features/auth/data/user_cache.dart' as _i1049;
 import 'package:lean_assistant/features/auth/domain/auth_repository.dart'
     as _i924;
 import 'package:lean_assistant/features/auth/presentation/auth_bloc.dart'
@@ -81,6 +82,9 @@ extension GetItInjectableX on _i174.GetIt {
       () => storageModule.secureStorage,
     );
     gh.lazySingleton<_i362.AppDatabase>(() => storageModule.database);
+    gh.lazySingleton<_i1049.UserCache>(
+      () => _i1049.SecureUserCache(gh<_i558.FlutterSecureStorage>()),
+    );
     gh.lazySingleton<_i274.SessionStore>(
       () => _i274.SecureSessionStore(gh<_i558.FlutterSecureStorage>()),
     );
@@ -109,15 +113,16 @@ extension GetItInjectableX on _i174.GetIt {
           networkModule.dio(gh<_i345.AppConfig>(), gh<_i636.AuthInterceptor>()),
     );
     gh.lazySingleton<_i150.ApiClient>(() => _i150.ApiClient(gh<_i361.Dio>()));
+    gh.lazySingleton<_i188.OrganizationRepository>(
+      () => _i321.ApiOrganizationRepository(gh<_i150.ApiClient>()),
+    );
     gh.lazySingleton<_i924.AuthRepository>(
       () => _i223.ApiAuthRepository(
         gh<_i150.ApiClient>(),
         gh<_i274.SessionStore>(),
         gh<_i387.SessionRefresher>(),
+        gh<_i1049.UserCache>(),
       ),
-    );
-    gh.lazySingleton<_i188.OrganizationRepository>(
-      () => _i321.ApiOrganizationRepository(gh<_i150.ApiClient>()),
     );
     gh.lazySingleton<_i177.OutboxSender>(
       () => _i177.OutboxSender.withSystemClock(

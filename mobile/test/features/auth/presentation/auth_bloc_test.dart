@@ -72,11 +72,12 @@ void main() {
   );
 
   blocTest<AuthBloc, AuthState>(
-    'is unavailable when the server cannot be reached',
+    'is unavailable when the server cannot be reached and no profile is kept',
     setUp: () {
       givenStoredSession();
       when(() => repository.me())
           .thenAnswer((_) async => const Err(NetworkFailure()));
+      when(() => repository.lastKnownUser()).thenAnswer((_) async => null);
     },
     build: () => AuthBloc(repository),
     act: (bloc) => bloc.add(const AuthCheckRequested()),
@@ -86,6 +87,21 @@ void main() {
         'failure',
         isA<NetworkFailure>(),
       ),
+    ],
+  );
+
+  blocTest<AuthBloc, AuthState>(
+    'starts offline with the profile kept from the last time',
+    setUp: () {
+      givenStoredSession();
+      when(() => repository.me())
+          .thenAnswer((_) async => const Err(NetworkFailure()));
+      when(() => repository.lastKnownUser()).thenAnswer((_) async => testUser);
+    },
+    build: () => AuthBloc(repository),
+    act: (bloc) => bloc.add(const AuthCheckRequested()),
+    expect: () => [
+      isA<AuthSignedIn>().having((state) => state.user.id, 'id', testUser.id),
     ],
   );
 
