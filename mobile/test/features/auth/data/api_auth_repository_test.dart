@@ -12,6 +12,8 @@ import 'package:lean_assistant/features/auth/domain/auth_session.dart';
 import '../../../helpers/fake_auth_server.dart';
 import '../../../helpers/fake_session_store.dart';
 
+import 'package:lean_assistant/features/auth/domain/current_user.dart';
+
 /// Answers every request with the status and body chosen by the test.
 class _FakeServer implements HttpClientAdapter {
   _FakeServer(this.status, [this.body = '']);
@@ -40,10 +42,19 @@ class _FakeServer implements HttpClientAdapter {
   void close({bool force = false}) {}
 }
 
-ApiAuthRepository _repository(_FakeServer server, FakeSessionStore store) {
+ApiAuthRepository _repository(
+  _FakeServer server,
+  FakeSessionStore store, [
+  FakeUserCache? userCache,
+]) {
   final dio = Dio(BaseOptions(baseUrl: 'http://test'))
     ..httpClientAdapter = server;
-  return ApiAuthRepository(ApiClient(dio), store, SessionRefresher(dio, store));
+  return ApiAuthRepository(
+    ApiClient(dio),
+    store,
+    SessionRefresher(dio, store),
+    userCache ?? FakeUserCache(),
+  );
 }
 
 void main() {
@@ -107,5 +118,39 @@ void main() {
     expect(store.session, isNull);
     expect(server.requests.single.path, '/api/auth/logout');
     expect(server.requests.single.data, {'refreshToken': 'refresh-1'});
+  });
+
+  group('profile kept for offline start', () {
+    const meBody =
+        '{"id":"u-1","userName":"demo.operator","fullName":"Demo Operatör",'
+        '"role":"Operator","mustChangePassword":false}';
+
+    test('the profile from the server is kept', () async {
+      final cache = FakeUserCache();
+
+      await _repository(
+        _FakeServer(200, meBody),
+        FakeSessionStore(),
+        cache,
+      ).me();
+
+      expect(cache.user?.userName, 'demo.operator');
+    });
+
+    test('signing out forgets the kept profile', () async {
+      final cache = FakeUserCache(
+        CurrentUser.fromJson(<String, Object?>{
+          'id': 'u-1',
+          'userName': 'demo.operator',
+          'fullName': 'Demo Operatör',
+          'role': 'Operator',
+          'mustChangePassword': false,
+        }),
+      );
+
+      await _repository(_FakeServer(200), FakeSessionStore(), cache).signOut();
+
+      expect(cache.user, isNull);
+    });
   });
 }

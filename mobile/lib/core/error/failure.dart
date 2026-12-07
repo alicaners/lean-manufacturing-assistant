@@ -30,8 +30,13 @@ final class NotFoundFailure extends Failure {
 }
 
 /// 409: someone else changed the record first (optimistic concurrency).
+/// 409: someone else changed the record first (optimistic concurrency).
 final class ConflictFailure extends Failure {
-  const ConflictFailure({super.correlationId});
+  const ConflictFailure({this.problem = const {}, super.correlationId});
+
+  /// The server's error body. It may carry the record as it is now,
+  /// e.g. under "downtime", so the app can show who took it.
+  final Map<String, Object?> problem;
 }
 
 /// 400: input validation failed. [fieldErrors] maps field names to messages.

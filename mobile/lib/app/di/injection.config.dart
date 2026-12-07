@@ -18,7 +18,13 @@ import 'package:injectable/injectable.dart' as _i526;
 import 'package:lean_assistant/app/di/app_module.dart' as _i637;
 import 'package:lean_assistant/core/config/app_config.dart' as _i345;
 import 'package:lean_assistant/core/network/api_client.dart' as _i150;
+import 'package:lean_assistant/core/network/connectivity_status.dart' as _i542;
 import 'package:lean_assistant/core/network/network_module.dart' as _i50;
+import 'package:lean_assistant/core/offline/app_database.dart' as _i362;
+import 'package:lean_assistant/core/offline/outbox_sender.dart' as _i177;
+import 'package:lean_assistant/core/offline/outbox_store.dart' as _i990;
+import 'package:lean_assistant/core/offline/outbox_sync.dart' as _i1004;
+import 'package:lean_assistant/core/offline/sync_status_cubit.dart' as _i809;
 import 'package:lean_assistant/core/storage/storage_module.dart' as _i743;
 import 'package:lean_assistant/features/admin/data/api_organization_repository.dart'
     as _i321;
@@ -49,6 +55,7 @@ import 'package:lean_assistant/features/auth/data/auth_interceptor.dart'
 import 'package:lean_assistant/features/auth/data/session_refresher.dart'
     as _i387;
 import 'package:lean_assistant/features/auth/data/session_store.dart' as _i274;
+import 'package:lean_assistant/features/auth/data/user_cache.dart' as _i1049;
 import 'package:lean_assistant/features/auth/domain/auth_repository.dart'
     as _i924;
 import 'package:lean_assistant/features/auth/presentation/auth_bloc.dart'
@@ -77,12 +84,28 @@ extension GetItInjectableX on _i174.GetIt {
     gh.lazySingleton<_i558.FlutterSecureStorage>(
       () => storageModule.secureStorage,
     );
+    gh.lazySingleton<_i362.AppDatabase>(() => storageModule.database);
+    gh.lazySingleton<_i542.ConnectivityStatus>(
+      () => _i542.PlatformConnectivityStatus(),
+    );
+    gh.lazySingleton<_i1049.UserCache>(
+      () => _i1049.SecureUserCache(gh<_i558.FlutterSecureStorage>()),
+    );
     gh.lazySingleton<_i274.SessionStore>(
       () => _i274.SecureSessionStore(gh<_i558.FlutterSecureStorage>()),
+    );
+    gh.lazySingleton<_i990.OutboxStore>(
+      () => _i990.OutboxStore(gh<_i362.AppDatabase>()),
     );
     gh.lazySingleton<_i361.Dio>(
       () => networkModule.refreshDio(gh<_i345.AppConfig>()),
       instanceName: 'refreshDio',
+    );
+    gh.factory<_i809.SyncStatusCubit>(
+      () => _i809.SyncStatusCubit(
+        gh<_i990.OutboxStore>(),
+        gh<_i542.ConnectivityStatus>(),
+      ),
     );
     gh.lazySingleton<_i387.SessionRefresher>(
       () => _i387.SessionRefresher(
@@ -102,15 +125,22 @@ extension GetItInjectableX on _i174.GetIt {
           networkModule.dio(gh<_i345.AppConfig>(), gh<_i636.AuthInterceptor>()),
     );
     gh.lazySingleton<_i150.ApiClient>(() => _i150.ApiClient(gh<_i361.Dio>()));
+    gh.lazySingleton<_i188.OrganizationRepository>(
+      () => _i321.ApiOrganizationRepository(gh<_i150.ApiClient>()),
+    );
     gh.lazySingleton<_i924.AuthRepository>(
       () => _i223.ApiAuthRepository(
         gh<_i150.ApiClient>(),
         gh<_i274.SessionStore>(),
         gh<_i387.SessionRefresher>(),
+        gh<_i1049.UserCache>(),
       ),
     );
-    gh.lazySingleton<_i188.OrganizationRepository>(
-      () => _i321.ApiOrganizationRepository(gh<_i150.ApiClient>()),
+    gh.lazySingleton<_i177.OutboxSender>(
+      () => _i177.OutboxSender.withSystemClock(
+        gh<_i990.OutboxStore>(),
+        gh<_i150.ApiClient>(),
+      ),
     );
     gh.lazySingleton<_i327.HealthRepository>(
       () => _i663.ApiHealthRepository(gh<_i150.ApiClient>()),
@@ -132,6 +162,13 @@ extension GetItInjectableX on _i174.GetIt {
     );
     gh.factory<_i168.ServerStatusCubit>(
       () => _i168.ServerStatusCubit(gh<_i327.HealthRepository>()),
+    );
+    gh.lazySingleton<_i1004.OutboxSync>(
+      () => _i1004.OutboxSync.withSystemClock(
+        gh<_i990.OutboxStore>(),
+        gh<_i177.OutboxSender>(),
+        gh<_i542.ConnectivityStatus>(),
+      ),
     );
     gh.lazySingleton<_i583.GoRouter>(
       () => appModule.router(gh<_i348.AuthBloc>()),

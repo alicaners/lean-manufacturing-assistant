@@ -1,6 +1,8 @@
 import 'package:lean_assistant/app/di/injection.dart';
 import 'package:lean_assistant/core/error/result.dart';
 import 'package:lean_assistant/core/network/cursor_page.dart';
+import 'package:lean_assistant/core/offline/sync_status.dart';
+import 'package:lean_assistant/core/offline/sync_status_cubit.dart';
 import 'package:lean_assistant/features/admin/domain/managed_user.dart';
 import 'package:lean_assistant/features/admin/domain/user_admin_repository.dart';
 import 'package:lean_assistant/features/admin/domain/user_filter.dart';
@@ -13,6 +15,7 @@ import 'package:lean_assistant/features/dashboard/domain/server_health.dart';
 import 'package:lean_assistant/features/dashboard/presentation/server_status_cubit.dart';
 
 import 'fake_auth.dart';
+import 'fake_sync_status.dart';
 
 /// Health repository that always answers "healthy", without any network.
 class FakeHealthRepository implements HealthRepository {
@@ -20,7 +23,6 @@ class FakeHealthRepository implements HealthRepository {
   Future<Result<ServerHealth>> check() async => const Ok(ServerHealth.healthy);
 }
 
-/// A user list with nobody in it, without any network.
 /// A user list with nobody in it, without any network.
 class _EmptyUserAdminRepository implements UserAdminRepository {
   @override
@@ -57,5 +59,8 @@ void registerTestDependencies() {
     )
     ..registerFactory<UserListCubit>(
       () => UserListCubit(_EmptyUserAdminRepository()),
+    )
+    ..registerFactory<SyncStatusCubit>(
+      () => syncStatusCubitIn(SyncStatus.allSent),
     );
 }

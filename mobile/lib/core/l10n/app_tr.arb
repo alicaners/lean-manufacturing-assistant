@@ -682,7 +682,55 @@
   },
 
   "machineRegenerated": "Yeni QR kodu üretildi. Etiketi yenilemeyi unutmayın.",
-  "@machineRegenerated": {
+    "@machineRegenerated": {
     "description": "Snackbar after a new QR code was made."
+  },
+
+  "syncOffline": "Çevrimdışı. Yaptıklarınız bu cihazda saklanıyor ve bağlantı gelince gönderilecek.",
+  "@syncOffline": {
+    "description": "Banner when the phone has no network and nothing is waiting to be sent."
+  },
+
+  "syncOfflineWaiting": "Çevrimdışı. {count} işlem gönderilmeyi bekliyor; bağlantı gelince otomatik gönderilecek.",
+  "@syncOfflineWaiting": {
+    "description": "Banner when the phone has no network and writes are waiting in the outbox.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "3"
+      }
+    }
+  },
+
+  "syncSending": "{count} işlem gönderiliyor…",
+  "@syncSending": {
+    "description": "Banner while waiting writes are being sent.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "3"
+      }
+    }
+  },
+
+  "profileSignOutPendingTitle": "Gönderilmemiş işlemler var",
+  "@profileSignOutPendingTitle": {
+    "description": "Title of the dialog shown when signing out with writes still waiting."
+  },
+
+  "profileSignOutPendingMessage": "{count} işleminiz henüz sunucuya ulaşmadı. Çıkış yaparsanız bu hesapla tekrar giriş yapana kadar gönderilmeyecek.",
+  "@profileSignOutPendingMessage": {
+    "description": "Body of the dialog shown when signing out with writes still waiting.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "2"
+      }
+    }
+  },
+
+  "profileSignOutPendingConfirm": "Yine de çık",
+  "@profileSignOutPendingConfirm": {
+    "description": "Button that signs out although writes are still waiting."
   }
-}  
+} 

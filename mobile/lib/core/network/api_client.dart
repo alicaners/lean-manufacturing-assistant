@@ -40,6 +40,24 @@ class ApiClient {
     return _send(() => _dio.put<Object?>(path, data: body), parse);
   }
 
+  /// Sends a request as it was recorded in the outbox: any method, the JSON body
+  /// as it was, extra headers (the Idempotency-Key). The answer is returned as raw JSON.
+  Future<Result<Object?>> send(
+    String method,
+    String path, {
+    Object? body,
+    Map<String, String>? headers,
+  }) {
+    return _send(
+      () => _dio.request<Object?>(
+        path,
+        data: body,
+        options: Options(method: method, headers: headers),
+      ),
+      (json) => json,
+    );
+  }
+
   Future<Result<T>> _send<T>(
     Future<Response<Object?>> Function() request,
     JsonParser<T> parse,

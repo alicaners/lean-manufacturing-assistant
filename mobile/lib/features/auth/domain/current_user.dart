@@ -63,4 +63,13 @@ class CurrentUser {
   final String fullName;
   final UserRole role;
   final bool mustChangePassword;
+
+  /// The same shape as the API's response, so [CurrentUser.fromJson] reads both.
+  Map<String, Object?> toJson() => {
+    'id': id,
+    'userName': userName,
+    'fullName': fullName,
+    'role': role.apiName,
+    'mustChangePassword': mustChangePassword,
+  };
 }

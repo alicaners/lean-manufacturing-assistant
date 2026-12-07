@@ -447,4 +447,29 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get machineRegenerated =>
       'New QR code made. Remember to replace the label.';
+
+  @override
+  String get syncOffline =>
+      'Offline. What you do is kept on this device and sent when the connection is back.';
+
+  @override
+  String syncOfflineWaiting(int count) {
+    return 'Offline. $count change(s) waiting to be sent; they will go automatically when the connection is back.';
+  }
+
+  @override
+  String syncSending(int count) {
+    return 'Sending $count change(s)…';
+  }
+
+  @override
+  String get profileSignOutPendingTitle => 'Changes not sent yet';
+
+  @override
+  String profileSignOutPendingMessage(int count) {
+    return '$count of your changes have not reached the server yet. If you sign out, they will not be sent until you sign in with this account again.';
+  }
+
+  @override
+  String get profileSignOutPendingConfirm => 'Sign out anyway';
 }

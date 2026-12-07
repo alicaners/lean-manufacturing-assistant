@@ -41,11 +41,23 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
 
     final result = await _repository.me();
 
-    emit(switch (result) {
-      Ok(:final value) => AuthSignedIn(value),
-      Err(failure: UnauthorizedFailure()) => const AuthSignedOut(),
-      Err(:final failure) => AuthUnavailable(failure),
-    });
+    switch (result) {
+      case Ok(:final value):
+        emit(AuthSignedIn(value));
+
+      case Err(failure: UnauthorizedFailure()):
+        emit(const AuthSignedOut());
+
+      // Offline-first: with a session on the device the user keeps working,
+      // and their writes wait in the outbox until the server can be reached.
+      case Err(:final failure)
+          when failure is NetworkFailure || failure is ServerFailure:
+        final kept = await _repository.lastKnownUser();
+        emit(kept == null ? AuthUnavailable(failure) : AuthSignedIn(kept));
+
+      case Err(:final failure):
+        emit(AuthUnavailable(failure));
+    }
   }
 
   Future<void> _onSignOutRequested(
