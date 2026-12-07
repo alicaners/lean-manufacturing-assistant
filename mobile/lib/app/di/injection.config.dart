@@ -19,6 +19,8 @@ import 'package:lean_assistant/app/di/app_module.dart' as _i637;
 import 'package:lean_assistant/core/config/app_config.dart' as _i345;
 import 'package:lean_assistant/core/network/api_client.dart' as _i150;
 import 'package:lean_assistant/core/network/network_module.dart' as _i50;
+import 'package:lean_assistant/core/offline/app_database.dart' as _i362;
+import 'package:lean_assistant/core/offline/outbox_store.dart' as _i990;
 import 'package:lean_assistant/core/storage/storage_module.dart' as _i743;
 import 'package:lean_assistant/features/admin/data/api_organization_repository.dart'
     as _i321;
@@ -77,8 +79,12 @@ extension GetItInjectableX on _i174.GetIt {
     gh.lazySingleton<_i558.FlutterSecureStorage>(
       () => storageModule.secureStorage,
     );
+    gh.lazySingleton<_i362.AppDatabase>(() => storageModule.database);
     gh.lazySingleton<_i274.SessionStore>(
       () => _i274.SecureSessionStore(gh<_i558.FlutterSecureStorage>()),
+    );
+    gh.lazySingleton<_i990.OutboxStore>(
+      () => _i990.OutboxStore(gh<_i362.AppDatabase>()),
     );
     gh.lazySingleton<_i361.Dio>(
       () => networkModule.refreshDio(gh<_i345.AppConfig>()),

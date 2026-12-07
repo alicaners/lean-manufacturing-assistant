@@ -48,6 +48,8 @@ dependencies:
   flutter_secure_storage: ^11.2.0
   qr_flutter: ^4.1.0
   share_plus: ^13.3.1
+  drift: ^2.35.4
+  drift_flutter: ^0.3.1
 
 dev_dependencies:
   flutter_test:
@@ -64,6 +66,7 @@ dev_dependencies:
   flutter_launcher_icons: ^0.14.4
   bloc_test: ^10.0.0
   mocktail: ^1.0.5
+  drift_dev: ^2.35.3
 
 # For information on the generic Dart part of this file, see the
 # following page: https://dart.dev/tools/pub/pubspec
