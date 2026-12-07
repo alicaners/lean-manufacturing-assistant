@@ -29,14 +29,14 @@ Failure _fromResponse(Response<Object?>? response) {
   final correlationId = id is String ? id : null;
 
   return switch (response?.statusCode) {
-    400 => ValidationFailure(
+    400 || 422 => ValidationFailure(
       fieldErrors: _parseFieldErrors(problem['errors']),
       correlationId: correlationId,
     ),
     401 => UnauthorizedFailure(correlationId: correlationId),
     403 => ForbiddenFailure(correlationId: correlationId),
     404 => NotFoundFailure(correlationId: correlationId),
-    409 => ConflictFailure(correlationId: correlationId),
+    409 => ConflictFailure(problem: problem, correlationId: correlationId),
     429 => RateLimitedFailure(correlationId: correlationId),
     final int code when code >= 500 => ServerFailure(
       correlationId: correlationId,

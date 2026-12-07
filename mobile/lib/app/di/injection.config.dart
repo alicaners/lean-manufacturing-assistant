@@ -20,6 +20,7 @@ import 'package:lean_assistant/core/config/app_config.dart' as _i345;
 import 'package:lean_assistant/core/network/api_client.dart' as _i150;
 import 'package:lean_assistant/core/network/network_module.dart' as _i50;
 import 'package:lean_assistant/core/offline/app_database.dart' as _i362;
+import 'package:lean_assistant/core/offline/outbox_sender.dart' as _i177;
 import 'package:lean_assistant/core/offline/outbox_store.dart' as _i990;
 import 'package:lean_assistant/core/storage/storage_module.dart' as _i743;
 import 'package:lean_assistant/features/admin/data/api_organization_repository.dart'
@@ -117,6 +118,12 @@ extension GetItInjectableX on _i174.GetIt {
     );
     gh.lazySingleton<_i188.OrganizationRepository>(
       () => _i321.ApiOrganizationRepository(gh<_i150.ApiClient>()),
+    );
+    gh.lazySingleton<_i177.OutboxSender>(
+      () => _i177.OutboxSender.withSystemClock(
+        gh<_i990.OutboxStore>(),
+        gh<_i150.ApiClient>(),
+      ),
     );
     gh.lazySingleton<_i327.HealthRepository>(
       () => _i663.ApiHealthRepository(gh<_i150.ApiClient>()),
