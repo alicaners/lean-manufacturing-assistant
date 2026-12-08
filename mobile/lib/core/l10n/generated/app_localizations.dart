@@ -1141,6 +1141,60 @@ abstract class AppLocalizations {
   /// In tr, this message translates to:
   /// **'{hours} sa {minutes} dk'**
   String activeElapsedHours(int hours, int minutes);
+
+  /// No description provided for @activeTake.
+  ///
+  /// In tr, this message translates to:
+  /// **'Üstlen'**
+  String get activeTake;
+
+  /// No description provided for @activeResolve.
+  ///
+  /// In tr, this message translates to:
+  /// **'Çözüldü'**
+  String get activeResolve;
+
+  /// No description provided for @activeTaken.
+  ///
+  /// In tr, this message translates to:
+  /// **'Duruş size atandı.'**
+  String get activeTaken;
+
+  /// No description provided for @activeTakenByOtherNow.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu duruşu az önce başka bir teknisyen üstlendi.'**
+  String get activeTakenByOtherNow;
+
+  /// No description provided for @activeNoLongerOpen.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu duruş artık açık değil.'**
+  String get activeNoLongerOpen;
+
+  /// No description provided for @activeResolved.
+  ///
+  /// In tr, this message translates to:
+  /// **'Duruş kapatıldı. Makine çalışıyor.'**
+  String get activeResolved;
+
+  /// No description provided for @activeResolveTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Duruşu kapat'**
+  String get activeResolveTitle;
+
+  /// No description provided for @activeResolveNote.
+  ///
+  /// In tr, this message translates to:
+  /// **'Ne yapıldı? (isteğe bağlı)'**
+  String get activeResolveNote;
+
+  /// No description provided for @activeResolveConfirm.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kapat'**
+  String get activeResolveConfirm;
 }
 
 class _AppLocalizationsDelegate

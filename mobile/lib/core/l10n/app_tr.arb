@@ -869,5 +869,15 @@
         "example": "12"
       }
     }
-  }
+  },
+
+  "activeTake": "Üstlen",
+  "activeResolve": "Çözüldü",
+  "activeTaken": "Duruş size atandı.",
+  "activeTakenByOtherNow": "Bu duruşu az önce başka bir teknisyen üstlendi.",
+  "activeNoLongerOpen": "Bu duruş artık açık değil.",
+  "activeResolved": "Duruş kapatıldı. Makine çalışıyor.",
+  "activeResolveTitle": "Duruşu kapat",
+  "activeResolveNote": "Ne yapıldı? (isteğe bağlı)",
+  "activeResolveConfirm": "Kapat"
 }

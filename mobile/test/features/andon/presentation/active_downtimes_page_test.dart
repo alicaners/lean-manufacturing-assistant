@@ -124,6 +124,10 @@ void main() {
     // The plant tree did not name m-3.
     expect(find.text('Bilinmeyen makine'), findsOneWidget);
     verify(() => cubit.load('f-1')).called(1);
+
+    // An open one can be taken, your own resolved, someone else's neither.
+    expect(find.text('Üstlen'), findsOneWidget);
+    expect(find.text('Çözüldü'), findsOneWidget);
   });
 
   testWidgets('says so when nothing is waiting', (tester) async {
@@ -133,5 +137,23 @@ void main() {
     );
 
     expect(find.text('Şu an aktif duruş yok.'), findsOneWidget);
+  });
+
+  testWidgets('says the downtime is yours after taking it', (tester) async {
+    when(() => cubit.take(any(), userId: any(named: 'userId')))
+        .thenAnswer((_) async => const ActionDone());
+
+    await pumpPage(
+      tester,
+      ActiveDowntimesState(
+        status: ActiveDowntimesStatus.ready,
+        downtimes: [_downtime('d-1', 'm-1', DowntimeStatus.open)],
+      ),
+    );
+    await tester.tap(find.text('Üstlen'));
+    await tester.pump();
+
+    verify(() => cubit.take('d-1', userId: 'tech-1')).called(1);
+    expect(find.text('Duruş size atandı.'), findsOneWidget);
   });
 }

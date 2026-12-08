@@ -10,6 +10,7 @@ class ActiveDowntimesState {
     this.downtimes = const [],
     this.machines = const {},
     this.failure,
+    this.busy = const {},
   });
 
   final ActiveDowntimesStatus status;
@@ -22,4 +23,39 @@ class ActiveDowntimesState {
 
   /// Why the list could not be loaded.
   final Failure? failure;
+
+  /// Downtimes with a take or resolve on its way: their button waits.
+  final Set<String> busy;
+}
+
+/// What came of tapping "Take it" or "Resolved".
+sealed class DowntimeActionOutcome {
+  const DowntimeActionOutcome();
+}
+
+/// The server did it.
+final class ActionDone extends DowntimeActionOutcome {
+  const ActionDone();
+}
+
+/// Another technician took the downtime first.
+final class ActionTakenByOther extends DowntimeActionOutcome {
+  const ActionTakenByOther();
+}
+
+/// The downtime changed meanwhile in another way, e.g. it was cancelled.
+final class ActionNoLongerPossible extends DowntimeActionOutcome {
+  const ActionNoLongerPossible();
+}
+
+/// It did not reach the server, or the server refused it for another reason.
+final class ActionFailed extends DowntimeActionOutcome {
+  const ActionFailed(this.failure);
+
+  final Failure failure;
+}
+
+/// A tap while the same downtime already had a request on its way.
+final class ActionIgnored extends DowntimeActionOutcome {
+  const ActionIgnored();
 }

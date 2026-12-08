@@ -594,4 +594,32 @@ class AppLocalizationsEn extends AppLocalizations {
   String activeElapsedHours(int hours, int minutes) {
     return '$hours h $minutes min';
   }
+
+  @override
+  String get activeTake => 'Take it';
+
+  @override
+  String get activeResolve => 'Resolved';
+
+  @override
+  String get activeTaken => 'The downtime is yours.';
+
+  @override
+  String get activeTakenByOtherNow =>
+      'Another technician has just taken this downtime.';
+
+  @override
+  String get activeNoLongerOpen => 'This downtime is no longer open.';
+
+  @override
+  String get activeResolved => 'Downtime closed. The machine runs again.';
+
+  @override
+  String get activeResolveTitle => 'Close the downtime';
+
+  @override
+  String get activeResolveNote => 'What was done? (optional)';
+
+  @override
+  String get activeResolveConfirm => 'Close';
 }

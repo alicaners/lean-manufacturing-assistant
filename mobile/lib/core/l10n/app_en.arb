@@ -173,5 +173,14 @@
   "activeTakenByYou": "You took it",
   "activeTakenByOther": "Taken by another technician",
   "activeUnknownMachine": "Unknown machine",
-  "activeElapsedHours": "{hours} h {minutes} min"
+  "activeElapsedHours": "{hours} h {minutes} min",
+  "activeTake": "Take it",
+  "activeResolve": "Resolved",
+  "activeTaken": "The downtime is yours.",
+  "activeTakenByOtherNow": "Another technician has just taken this downtime.",
+  "activeNoLongerOpen": "This downtime is no longer open.",
+  "activeResolved": "Downtime closed. The machine runs again.",
+  "activeResolveTitle": "Close the downtime",
+  "activeResolveNote": "What was done? (optional)",
+  "activeResolveConfirm": "Close"
 }

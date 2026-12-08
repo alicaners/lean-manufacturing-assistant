@@ -2,12 +2,16 @@ import 'dart:async';
 
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:injectable/injectable.dart';
+import 'package:lean_assistant/core/error/failure.dart';
 import 'package:lean_assistant/core/error/result.dart';
 import 'package:lean_assistant/features/andon/domain/andon_live_updates.dart';
 import 'package:lean_assistant/features/andon/domain/andon_repository.dart';
+import 'package:lean_assistant/features/andon/domain/downtime.dart';
+import 'package:lean_assistant/features/andon/domain/downtime_status.dart';
 import 'package:lean_assistant/features/andon/presentation/active_downtimes_state.dart';
 
-/// The plant's active downtimes, for the technicians, kept up to date live.
+/// The plant's active downtimes, for the technicians, kept up to date live,
+/// and taking and resolving them.
 @injectable
 class ActiveDowntimesCubit extends Cubit<ActiveDowntimesState> {
   ActiveDowntimesCubit(this._andon, this._live)
@@ -74,6 +78,67 @@ class ActiveDowntimesCubit extends Cubit<ActiveDowntimesState> {
     }
   }
 
+  /// The technician takes an open downtime.
+  Future<DowntimeActionOutcome> take(
+    String downtimeId, {
+    required String userId,
+  }) => _act(downtimeId, userId, () => _andon.take(downtimeId));
+
+  /// The technician who took the downtime marks the machine running again.
+  Future<DowntimeActionOutcome> resolve(
+    String downtimeId, {
+    required String userId,
+    String? note,
+  }) => _act(downtimeId, userId, () => _andon.resolve(downtimeId, note: note));
+
+  Future<DowntimeActionOutcome> _act(
+    String downtimeId,
+    String userId,
+    Future<Result<Downtime>> Function() action,
+  ) async {
+    if (state.busy.contains(downtimeId)) return const ActionIgnored();
+    emit(_with(busy: {...state.busy, downtimeId}));
+
+    final result = await action();
+    if (isClosed) return const ActionIgnored();
+
+    final busy = {...state.busy}..remove(downtimeId);
+    switch (result) {
+      case Ok(:final value):
+        // Shown at once; the hub's news a moment later confirms it.
+        emit(_with(downtimes: _withChanged(value), busy: busy));
+        return const ActionDone();
+
+      case Err(:final failure):
+        emit(_with(busy: busy));
+        // Someone else changed it: the list on screen is out of date.
+        if (failure is ConflictFailure) unawaited(refresh());
+        return _refusal(failure, userId);
+    }
+  }
+
+  /// The list with [changed] in place of its old self, or without it once it has ended.
+  List<Downtime> _withChanged(Downtime changed) {
+    final stillActive =
+        changed.status == DowntimeStatus.open ||
+        changed.status == DowntimeStatus.inProgress;
+
+    return [
+      for (final downtime in state.downtimes)
+        if (downtime.id != changed.id) downtime else if (stillActive) changed,
+    ];
+  }
+
+  static DowntimeActionOutcome _refusal(Failure failure, String userId) {
+    if (failure is! ConflictFailure) return ActionFailed(failure);
+
+    return switch (Downtime.currentIn(failure)) {
+      Downtime(technicianId: final technician?) when technician != userId =>
+        const ActionTakenByOther(),
+      _ => const ActionNoLongerPossible(),
+    };
+  }
+
   Future<void> _onChange() async {
     switch (state.status) {
       case ActiveDowntimesStatus.loading:
@@ -93,14 +158,18 @@ class ActiveDowntimesCubit extends Cubit<ActiveDowntimesState> {
     if (isClosed) return;
 
     if (result case Ok(:final value)) {
-      emit(
-        ActiveDowntimesState(
-          status: ActiveDowntimesStatus.ready,
-          downtimes: value,
-          machines: state.machines,
-        ),
-      );
+      emit(_with(downtimes: value));
     }
+  }
+
+  ActiveDowntimesState _with({List<Downtime>? downtimes, Set<String>? busy}) {
+    return ActiveDowntimesState(
+      status: state.status,
+      downtimes: downtimes ?? state.downtimes,
+      machines: state.machines,
+      failure: state.failure,
+      busy: busy ?? state.busy,
+    );
   }
 
   @override

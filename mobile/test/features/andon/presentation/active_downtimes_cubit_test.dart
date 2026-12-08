@@ -42,14 +42,16 @@ class _FakeAndon implements AndonRepository {
     String factoryId,
   ) async => machines;
 
-  // The list is what these tests are about; actions come in their own tests.
-  @override
-  Future<Result<Downtime>> take(String downtimeId) =>
-      throw UnimplementedError();
+  /// What the server answers to a take and a resolve.
+  Result<Downtime> taken = const Err(NetworkFailure());
+  Result<Downtime> resolved = const Err(NetworkFailure());
 
   @override
-  Future<Result<Downtime>> resolve(String downtimeId, {String? note}) =>
-      throw UnimplementedError();
+  Future<Result<Downtime>> take(String downtimeId) async => taken;
+
+  @override
+  Future<Result<Downtime>> resolve(String downtimeId, {String? note}) async =>
+      resolved;
 
   @override
   Future<Result<Downtime>> cancel(
@@ -150,5 +152,70 @@ void main() {
 
     expect(cubit.state.status, ActiveDowntimesStatus.ready);
     expect(cubit.state.machines['m-1']?.name, 'Pres 1');
+  });
+
+  Downtime takenBy(String technicianId, DowntimeStatus status) => Downtime(
+    id: _press.id,
+    lineId: _press.lineId,
+    machineId: _press.machineId,
+    status: status,
+    reason: _press.reason,
+    reportedById: _press.reportedById,
+    openedAt: _press.openedAt,
+    technicianId: technicianId,
+    startedAt: DateTime.utc(2026, 12, 8, 9, 5),
+  );
+
+  test('a take shows the downtime as taken at once', () async {
+    await cubit.load('f-1');
+    andon.taken = Ok(takenBy('tech-1', DowntimeStatus.inProgress));
+
+    final outcome = await cubit.take('d-1', userId: 'tech-1');
+
+    expect(outcome, isA<ActionDone>());
+    expect(cubit.state.downtimes.single.technicianId, 'tech-1');
+    expect(cubit.state.busy, isEmpty);
+  });
+
+  test('tells when another technician took it first, and refreshes', () async {
+    await cubit.load('f-1');
+    andon.taken = const Err(
+      ConflictFailure(
+        problem: {
+          'downtime': {
+            'id': 'd-1',
+            'lineId': 'line-1',
+            'machineId': 'm-1',
+            'status': 'InProgress',
+            'reason': 'Mechanical',
+            'reportedById': 'u-1',
+            'openedAt': '2026-12-08T09:00:00Z',
+            'technicianId': 'tech-2',
+            'startedAt': '2026-12-08T09:04:00Z',
+          },
+        },
+      ),
+    );
+    andon.downtimes = Ok([takenBy('tech-2', DowntimeStatus.inProgress)]);
+
+    final outcome = await cubit.take('d-1', userId: 'tech-1');
+    await pumpEventQueue();
+
+    expect(outcome, isA<ActionTakenByOther>());
+    expect(cubit.state.downtimes.single.technicianId, 'tech-2');
+  });
+
+  test('a resolved downtime leaves the list', () async {
+    await cubit.load('f-1');
+    andon.resolved = Ok(takenBy('tech-1', DowntimeStatus.resolved));
+
+    final outcome = await cubit.resolve(
+      'd-1',
+      userId: 'tech-1',
+      note: 'Kalıp değişti',
+    );
+
+    expect(outcome, isA<ActionDone>());
+    expect(cubit.state.downtimes, isEmpty);
   });
 }

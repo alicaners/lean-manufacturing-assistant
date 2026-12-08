@@ -579,4 +579,32 @@ class AppLocalizationsTr extends AppLocalizations {
   String activeElapsedHours(int hours, int minutes) {
     return '$hours sa $minutes dk';
   }
+
+  @override
+  String get activeTake => 'Üstlen';
+
+  @override
+  String get activeResolve => 'Çözüldü';
+
+  @override
+  String get activeTaken => 'Duruş size atandı.';
+
+  @override
+  String get activeTakenByOtherNow =>
+      'Bu duruşu az önce başka bir teknisyen üstlendi.';
+
+  @override
+  String get activeNoLongerOpen => 'Bu duruş artık açık değil.';
+
+  @override
+  String get activeResolved => 'Duruş kapatıldı. Makine çalışıyor.';
+
+  @override
+  String get activeResolveTitle => 'Duruşu kapat';
+
+  @override
+  String get activeResolveNote => 'Ne yapıldı? (isteğe bağlı)';
+
+  @override
+  String get activeResolveConfirm => 'Kapat';
 }
