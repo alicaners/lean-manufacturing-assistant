@@ -138,4 +138,31 @@ void main() {
     expect(find.text('İletilmedi'), findsOneWidget);
     expect(find.text('Bu makinede zaten açık bir duruş var.'), findsOneWidget);
   });
+
+  testWidgets(
+    'offers to cancel only a report that reached the server and waits',
+    (tester) async {
+      await pumpPage(
+        tester,
+        ReportDowntimeState(
+          reports: [
+            ReportedDowntime(
+              localId: 'local-1',
+              serverId: 'd-1',
+              machineId: 'm-1',
+              machineName: 'Pres 2',
+              reason: DowntimeReason.mechanical,
+              status: DowntimeStatus.open,
+              syncState: DowntimeSyncState.accepted,
+              openedAt: DateTime.utc(2026, 12, 8, 11),
+            ),
+            _report('Pres 3', DowntimeSyncState.pending),
+          ],
+        ),
+      );
+
+      // Pres 2 reached the server and is open; Pres 3 has not been sent yet.
+      expect(find.text('İptal et'), findsOneWidget);
+    },
+  );
 }

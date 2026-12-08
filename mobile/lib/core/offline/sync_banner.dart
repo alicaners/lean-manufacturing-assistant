@@ -8,9 +8,14 @@ import 'package:lean_assistant/core/offline/sync_status_cubit.dart';
 /// Tells the user when the phone is offline or writes are still waiting to be sent.
 /// Hidden when everything has reached the server.
 class SyncBanner extends StatelessWidget {
-  const SyncBanner({super.key, required this.userId});
+  const SyncBanner({super.key, required this.userId, this.offlineMessage});
 
   final String userId;
+
+  /// What being offline means on this page, when nothing waits to be sent.
+  /// By default: what you do is kept and sent later. A page whose actions
+  /// need the network says so instead.
+  final String? offlineMessage;
 
   @override
   Widget build(BuildContext context) {
@@ -27,7 +32,7 @@ class SyncBanner extends StatelessWidget {
           final (icon, message) = switch (status) {
             SyncStatus(online: false, waiting: 0) => (
               Icons.cloud_off_outlined,
-              l10n.syncOffline,
+              offlineMessage ?? l10n.syncOffline,
             ),
             SyncStatus(online: false, :final waiting) => (
               Icons.cloud_off_outlined,

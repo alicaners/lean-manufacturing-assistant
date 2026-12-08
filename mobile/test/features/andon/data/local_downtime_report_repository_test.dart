@@ -8,6 +8,7 @@ import 'package:lean_assistant/features/andon/data/local_downtime_report_reposit
 import 'package:lean_assistant/features/andon/domain/downtime_reason.dart';
 import 'package:lean_assistant/features/andon/domain/downtime_sync_state.dart';
 import 'package:lean_assistant/features/andon/domain/reported_downtime.dart';
+import 'package:lean_assistant/features/andon/domain/downtime_status.dart';
 
 void main() {
   late AppDatabase database;
@@ -90,5 +91,14 @@ void main() {
     final list = await reports.watchReports('user-1').first;
 
     expect(list.map((report) => report.localId), ['local-2', 'local-1']);
+  });
+
+  test('records where the downtime stands on the server', () async {
+    await reportPress();
+
+    await reports.recordStatus('local-1', DowntimeStatus.cancelled);
+
+    final list = await reports.watchReports('user-1').first;
+    expect(list.single.status, DowntimeStatus.cancelled);
   });
 }

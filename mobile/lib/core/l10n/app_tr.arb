@@ -841,5 +841,54 @@
   "rejectionAlreadyActive": "Bu makinede zaten açık bir duruş var.",
   "rejectionNotAllowed": "Bu makine için duruş bildirme yetkiniz yok.",
   "rejectionMachineNotFound": "Bu makine artık tanımlı değil.",
-  "rejectionInvalid": "Bildirim kabul edilmedi."
+  "rejectionInvalid": "Bildirim kabul edilmedi.",
+
+  "homeActiveDowntimes": "Aktif duruşlar",
+  "@homeActiveDowntimes": {
+    "description": "Home page button that opens the active downtimes for technicians."
+  },
+
+  "activeTitle": "Aktif duruşlar",
+  "activeEmpty": "Şu an aktif duruş yok.",
+  "activeNoPlant": "Bir fabrikaya atanmamışsınız.",
+  "activeWaiting": "Bakımcı bekleniyor",
+  "activeTakenByYou": "Siz üstlendiniz",
+  "activeTakenByOther": "Başka bir teknisyen üstlendi",
+  "activeUnknownMachine": "Bilinmeyen makine",
+
+  "activeElapsedHours": "{hours} sa {minutes} dk",
+  "@activeElapsedHours": {
+    "description": "How long a machine has been down, from one hour on.",
+    "placeholders": {
+      "hours": {
+        "type": "int",
+        "example": "1"
+      },
+      "minutes": {
+        "type": "int",
+        "example": "12"
+      }
+    }
+  },
+
+  "activeTake": "Üstlen",
+  "activeResolve": "Çözüldü",
+  "activeTaken": "Duruş size atandı.",
+  "activeTakenByOtherNow": "Bu duruşu az önce başka bir teknisyen üstlendi.",
+  "activeNoLongerOpen": "Bu duruş artık açık değil.",
+  "activeResolved": "Duruş kapatıldı. Makine çalışıyor.",
+  "activeResolveTitle": "Duruşu kapat",
+  "activeResolveNote": "Ne yapıldı? (isteğe bağlı)",
+  "activeResolveConfirm": "Kapat",
+  "activeOffline": "Çevrimdışı. Liste güncel olmayabilir; üstlenmek ve kapatmak için bağlantı gerekiyor.",
+  "syncOfflineNothingKept": "Çevrimdışı. Bağlantı gelene kadar bilgiler güncel olmayabilir.",
+
+  "reportCancel": "İptal et",
+  "reportCancelTitle": "Bildirimi iptal et",
+  "reportCancelMessage": "Bu bildirim yanlışlıkla mı yapıldı? İptal edilirse bakım ekibinin listesinden kalkar.",
+  "reportCancelConfirm": "İptal et",
+  "reportCancelReason": "Yanlışlıkla bildirildi",
+  "reportCancelled": "İptal edildi",
+  "reportCancelDone": "Bildirim iptal edildi.",
+  "reportCancelTooLate": "Bu duruş artık iptal edilemez; bir teknisyen üstlenmiş olabilir."
 }

@@ -1087,6 +1087,174 @@ abstract class AppLocalizations {
   /// In tr, this message translates to:
   /// **'Bildirim kabul edilmedi.'**
   String get rejectionInvalid;
+
+  /// Home page button that opens the active downtimes for technicians.
+  ///
+  /// In tr, this message translates to:
+  /// **'Aktif duruşlar'**
+  String get homeActiveDowntimes;
+
+  /// No description provided for @activeTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Aktif duruşlar'**
+  String get activeTitle;
+
+  /// No description provided for @activeEmpty.
+  ///
+  /// In tr, this message translates to:
+  /// **'Şu an aktif duruş yok.'**
+  String get activeEmpty;
+
+  /// No description provided for @activeNoPlant.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bir fabrikaya atanmamışsınız.'**
+  String get activeNoPlant;
+
+  /// No description provided for @activeWaiting.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bakımcı bekleniyor'**
+  String get activeWaiting;
+
+  /// No description provided for @activeTakenByYou.
+  ///
+  /// In tr, this message translates to:
+  /// **'Siz üstlendiniz'**
+  String get activeTakenByYou;
+
+  /// No description provided for @activeTakenByOther.
+  ///
+  /// In tr, this message translates to:
+  /// **'Başka bir teknisyen üstlendi'**
+  String get activeTakenByOther;
+
+  /// No description provided for @activeUnknownMachine.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bilinmeyen makine'**
+  String get activeUnknownMachine;
+
+  /// How long a machine has been down, from one hour on.
+  ///
+  /// In tr, this message translates to:
+  /// **'{hours} sa {minutes} dk'**
+  String activeElapsedHours(int hours, int minutes);
+
+  /// No description provided for @activeTake.
+  ///
+  /// In tr, this message translates to:
+  /// **'Üstlen'**
+  String get activeTake;
+
+  /// No description provided for @activeResolve.
+  ///
+  /// In tr, this message translates to:
+  /// **'Çözüldü'**
+  String get activeResolve;
+
+  /// No description provided for @activeTaken.
+  ///
+  /// In tr, this message translates to:
+  /// **'Duruş size atandı.'**
+  String get activeTaken;
+
+  /// No description provided for @activeTakenByOtherNow.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu duruşu az önce başka bir teknisyen üstlendi.'**
+  String get activeTakenByOtherNow;
+
+  /// No description provided for @activeNoLongerOpen.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu duruş artık açık değil.'**
+  String get activeNoLongerOpen;
+
+  /// No description provided for @activeResolved.
+  ///
+  /// In tr, this message translates to:
+  /// **'Duruş kapatıldı. Makine çalışıyor.'**
+  String get activeResolved;
+
+  /// No description provided for @activeResolveTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Duruşu kapat'**
+  String get activeResolveTitle;
+
+  /// No description provided for @activeResolveNote.
+  ///
+  /// In tr, this message translates to:
+  /// **'Ne yapıldı? (isteğe bağlı)'**
+  String get activeResolveNote;
+
+  /// No description provided for @activeResolveConfirm.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kapat'**
+  String get activeResolveConfirm;
+
+  /// No description provided for @activeOffline.
+  ///
+  /// In tr, this message translates to:
+  /// **'Çevrimdışı. Liste güncel olmayabilir; üstlenmek ve kapatmak için bağlantı gerekiyor.'**
+  String get activeOffline;
+
+  /// No description provided for @syncOfflineNothingKept.
+  ///
+  /// In tr, this message translates to:
+  /// **'Çevrimdışı. Bağlantı gelene kadar bilgiler güncel olmayabilir.'**
+  String get syncOfflineNothingKept;
+
+  /// No description provided for @reportCancel.
+  ///
+  /// In tr, this message translates to:
+  /// **'İptal et'**
+  String get reportCancel;
+
+  /// No description provided for @reportCancelTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bildirimi iptal et'**
+  String get reportCancelTitle;
+
+  /// No description provided for @reportCancelMessage.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu bildirim yanlışlıkla mı yapıldı? İptal edilirse bakım ekibinin listesinden kalkar.'**
+  String get reportCancelMessage;
+
+  /// No description provided for @reportCancelConfirm.
+  ///
+  /// In tr, this message translates to:
+  /// **'İptal et'**
+  String get reportCancelConfirm;
+
+  /// No description provided for @reportCancelReason.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yanlışlıkla bildirildi'**
+  String get reportCancelReason;
+
+  /// No description provided for @reportCancelled.
+  ///
+  /// In tr, this message translates to:
+  /// **'İptal edildi'**
+  String get reportCancelled;
+
+  /// No description provided for @reportCancelDone.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bildirim iptal edildi.'**
+  String get reportCancelDone;
+
+  /// No description provided for @reportCancelTooLate.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu duruş artık iptal edilemez; bir teknisyen üstlenmiş olabilir.'**
+  String get reportCancelTooLate;
 }
 
 class _AppLocalizationsDelegate

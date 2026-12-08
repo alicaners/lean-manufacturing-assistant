@@ -109,6 +109,13 @@ class LocalDowntimeReportRepository implements DowntimeReportRepository {
     return query.watch().map((rows) => rows.map(_toDomain).toList());
   }
 
+  @override
+  Future<void> recordStatus(String localId, DowntimeStatus status) {
+    return (_database.update(_database.localDowntimes)
+          ..where((downtime) => downtime.localId.equals(localId)))
+        .write(LocalDowntimesCompanion(status: Value(status)));
+  }
+
   static ReportedDowntime _toDomain(LocalDowntime row) => ReportedDowntime(
     localId: row.localId,
     serverId: row.serverId,

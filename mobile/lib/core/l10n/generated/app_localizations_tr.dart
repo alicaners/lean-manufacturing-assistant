@@ -550,4 +550,95 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get rejectionInvalid => 'Bildirim kabul edilmedi.';
+
+  @override
+  String get homeActiveDowntimes => 'Aktif duruşlar';
+
+  @override
+  String get activeTitle => 'Aktif duruşlar';
+
+  @override
+  String get activeEmpty => 'Şu an aktif duruş yok.';
+
+  @override
+  String get activeNoPlant => 'Bir fabrikaya atanmamışsınız.';
+
+  @override
+  String get activeWaiting => 'Bakımcı bekleniyor';
+
+  @override
+  String get activeTakenByYou => 'Siz üstlendiniz';
+
+  @override
+  String get activeTakenByOther => 'Başka bir teknisyen üstlendi';
+
+  @override
+  String get activeUnknownMachine => 'Bilinmeyen makine';
+
+  @override
+  String activeElapsedHours(int hours, int minutes) {
+    return '$hours sa $minutes dk';
+  }
+
+  @override
+  String get activeTake => 'Üstlen';
+
+  @override
+  String get activeResolve => 'Çözüldü';
+
+  @override
+  String get activeTaken => 'Duruş size atandı.';
+
+  @override
+  String get activeTakenByOtherNow =>
+      'Bu duruşu az önce başka bir teknisyen üstlendi.';
+
+  @override
+  String get activeNoLongerOpen => 'Bu duruş artık açık değil.';
+
+  @override
+  String get activeResolved => 'Duruş kapatıldı. Makine çalışıyor.';
+
+  @override
+  String get activeResolveTitle => 'Duruşu kapat';
+
+  @override
+  String get activeResolveNote => 'Ne yapıldı? (isteğe bağlı)';
+
+  @override
+  String get activeResolveConfirm => 'Kapat';
+
+  @override
+  String get activeOffline =>
+      'Çevrimdışı. Liste güncel olmayabilir; üstlenmek ve kapatmak için bağlantı gerekiyor.';
+
+  @override
+  String get syncOfflineNothingKept =>
+      'Çevrimdışı. Bağlantı gelene kadar bilgiler güncel olmayabilir.';
+
+  @override
+  String get reportCancel => 'İptal et';
+
+  @override
+  String get reportCancelTitle => 'Bildirimi iptal et';
+
+  @override
+  String get reportCancelMessage =>
+      'Bu bildirim yanlışlıkla mı yapıldı? İptal edilirse bakım ekibinin listesinden kalkar.';
+
+  @override
+  String get reportCancelConfirm => 'İptal et';
+
+  @override
+  String get reportCancelReason => 'Yanlışlıkla bildirildi';
+
+  @override
+  String get reportCancelled => 'İptal edildi';
+
+  @override
+  String get reportCancelDone => 'Bildirim iptal edildi.';
+
+  @override
+  String get reportCancelTooLate =>
+      'Bu duruş artık iptal edilemez; bir teknisyen üstlenmiş olabilir.';
 }

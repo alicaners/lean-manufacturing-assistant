@@ -565,4 +565,95 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get rejectionInvalid => 'The report was not accepted.';
+
+  @override
+  String get homeActiveDowntimes => 'Active downtimes';
+
+  @override
+  String get activeTitle => 'Active downtimes';
+
+  @override
+  String get activeEmpty => 'No active downtimes right now.';
+
+  @override
+  String get activeNoPlant => 'You are not assigned to a plant.';
+
+  @override
+  String get activeWaiting => 'Waiting for a technician';
+
+  @override
+  String get activeTakenByYou => 'You took it';
+
+  @override
+  String get activeTakenByOther => 'Taken by another technician';
+
+  @override
+  String get activeUnknownMachine => 'Unknown machine';
+
+  @override
+  String activeElapsedHours(int hours, int minutes) {
+    return '$hours h $minutes min';
+  }
+
+  @override
+  String get activeTake => 'Take it';
+
+  @override
+  String get activeResolve => 'Resolved';
+
+  @override
+  String get activeTaken => 'The downtime is yours.';
+
+  @override
+  String get activeTakenByOtherNow =>
+      'Another technician has just taken this downtime.';
+
+  @override
+  String get activeNoLongerOpen => 'This downtime is no longer open.';
+
+  @override
+  String get activeResolved => 'Downtime closed. The machine runs again.';
+
+  @override
+  String get activeResolveTitle => 'Close the downtime';
+
+  @override
+  String get activeResolveNote => 'What was done? (optional)';
+
+  @override
+  String get activeResolveConfirm => 'Close';
+
+  @override
+  String get activeOffline =>
+      'Offline. The list may be out of date; taking and closing need a connection.';
+
+  @override
+  String get syncOfflineNothingKept =>
+      'Offline. Until the connection is back, what you see may be out of date.';
+
+  @override
+  String get reportCancel => 'Cancel';
+
+  @override
+  String get reportCancelTitle => 'Cancel the report';
+
+  @override
+  String get reportCancelMessage =>
+      'Was this reported by mistake? If cancelled, it leaves the maintenance team\'s list.';
+
+  @override
+  String get reportCancelConfirm => 'Cancel it';
+
+  @override
+  String get reportCancelReason => 'Reported by mistake';
+
+  @override
+  String get reportCancelled => 'Cancelled';
+
+  @override
+  String get reportCancelDone => 'Report cancelled.';
+
+  @override
+  String get reportCancelTooLate =>
+      'This downtime can no longer be cancelled; a technician may have taken it.';
 }

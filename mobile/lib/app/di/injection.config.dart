@@ -48,20 +48,32 @@ import 'package:lean_assistant/features/admin/presentation/user_detail_cubit.dar
     as _i503;
 import 'package:lean_assistant/features/admin/presentation/user_list_cubit.dart'
     as _i153;
+import 'package:lean_assistant/features/andon/data/api_andon_repository.dart'
+    as _i34;
 import 'package:lean_assistant/features/andon/data/cached_machine_catalog.dart'
     as _i444;
 import 'package:lean_assistant/features/andon/data/downtime_outcome_recorder.dart'
     as _i896;
 import 'package:lean_assistant/features/andon/data/local_downtime_report_repository.dart'
     as _i76;
+import 'package:lean_assistant/features/andon/data/signalr_andon_live_updates.dart'
+    as _i309;
+import 'package:lean_assistant/features/andon/domain/andon_live_updates.dart'
+    as _i914;
+import 'package:lean_assistant/features/andon/domain/andon_repository.dart'
+    as _i463;
 import 'package:lean_assistant/features/andon/domain/downtime_report_repository.dart'
     as _i395;
 import 'package:lean_assistant/features/andon/domain/machine_catalog.dart'
     as _i364;
+import 'package:lean_assistant/features/andon/presentation/active_downtimes_cubit.dart'
+    as _i157;
 import 'package:lean_assistant/features/andon/presentation/machine_picker_cubit.dart'
     as _i598;
 import 'package:lean_assistant/features/andon/presentation/report_downtime_cubit.dart'
     as _i913;
+import 'package:lean_assistant/features/auth/data/access_token_provider.dart'
+    as _i924;
 import 'package:lean_assistant/features/auth/data/api_auth_repository.dart'
     as _i223;
 import 'package:lean_assistant/features/auth/data/auth_interceptor.dart'
@@ -71,7 +83,7 @@ import 'package:lean_assistant/features/auth/data/session_refresher.dart'
 import 'package:lean_assistant/features/auth/data/session_store.dart' as _i274;
 import 'package:lean_assistant/features/auth/data/user_cache.dart' as _i1049;
 import 'package:lean_assistant/features/auth/domain/auth_repository.dart'
-    as _i924;
+    as _i925;
 import 'package:lean_assistant/features/auth/presentation/auth_bloc.dart'
     as _i348;
 import 'package:lean_assistant/features/auth/presentation/change_password_cubit.dart'
@@ -144,11 +156,26 @@ extension GetItInjectableX on _i174.GetIt {
       () =>
           networkModule.dio(gh<_i345.AppConfig>(), gh<_i636.AuthInterceptor>()),
     );
+    gh.lazySingleton<_i924.AccessTokenProvider>(
+      () => _i924.AccessTokenProvider.withSystemClock(
+        gh<_i274.SessionStore>(),
+        gh<_i387.SessionRefresher>(),
+      ),
+    );
+    gh.lazySingleton<_i914.AndonLiveUpdates>(
+      () => _i309.SignalRAndonLiveUpdates(
+        gh<_i345.AppConfig>(),
+        gh<_i924.AccessTokenProvider>(),
+      ),
+    );
     gh.lazySingleton<_i150.ApiClient>(() => _i150.ApiClient(gh<_i361.Dio>()));
+    gh.lazySingleton<_i463.AndonRepository>(
+      () => _i34.ApiAndonRepository.withRandomKeys(gh<_i150.ApiClient>()),
+    );
     gh.lazySingleton<_i188.OrganizationRepository>(
       () => _i321.ApiOrganizationRepository(gh<_i150.ApiClient>()),
     );
-    gh.lazySingleton<_i924.AuthRepository>(
+    gh.lazySingleton<_i925.AuthRepository>(
       () => _i223.ApiAuthRepository(
         gh<_i150.ApiClient>(),
         gh<_i274.SessionStore>(),
@@ -180,6 +207,12 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i362.AppDatabase>(),
       ),
     );
+    gh.factory<_i157.ActiveDowntimesCubit>(
+      () => _i157.ActiveDowntimesCubit(
+        gh<_i463.AndonRepository>(),
+        gh<_i914.AndonLiveUpdates>(),
+      ),
+    );
     gh.factory<_i598.MachinePickerCubit>(
       () => _i598.MachinePickerCubit(gh<_i364.MachineCatalog>()),
     );
@@ -187,7 +220,7 @@ extension GetItInjectableX on _i174.GetIt {
       () => _i449.ApiUserAdminRepository(gh<_i150.ApiClient>()),
     );
     gh.lazySingleton<_i348.AuthBloc>(
-      () => _i348.AuthBloc(gh<_i924.AuthRepository>()),
+      () => _i348.AuthBloc(gh<_i925.AuthRepository>()),
     );
     gh.factory<_i168.ServerStatusCubit>(
       () => _i168.ServerStatusCubit(gh<_i327.HealthRepository>()),
@@ -210,18 +243,12 @@ extension GetItInjectableX on _i174.GetIt {
     );
     gh.factory<_i501.ChangePasswordCubit>(
       () => _i501.ChangePasswordCubit(
-        gh<_i924.AuthRepository>(),
+        gh<_i925.AuthRepository>(),
         gh<_i348.AuthBloc>(),
       ),
     );
     gh.factory<_i49.LoginCubit>(
-      () => _i49.LoginCubit(gh<_i924.AuthRepository>(), gh<_i348.AuthBloc>()),
-    );
-    gh.factory<_i913.ReportDowntimeCubit>(
-      () => _i913.ReportDowntimeCubit(
-        gh<_i395.DowntimeReportRepository>(),
-        gh<_i1004.OutboxSync>(),
-      ),
+      () => _i49.LoginCubit(gh<_i925.AuthRepository>(), gh<_i348.AuthBloc>()),
     );
     gh.factory<_i705.CreateUserCubit>(
       () => _i705.CreateUserCubit(gh<_i90.UserAdminRepository>()),
@@ -234,6 +261,13 @@ extension GetItInjectableX on _i174.GetIt {
     );
     gh.factory<_i153.UserListCubit>(
       () => _i153.UserListCubit(gh<_i90.UserAdminRepository>()),
+    );
+    gh.factory<_i913.ReportDowntimeCubit>(
+      () => _i913.ReportDowntimeCubit(
+        gh<_i395.DowntimeReportRepository>(),
+        gh<_i1004.OutboxSync>(),
+        gh<_i463.AndonRepository>(),
+      ),
     );
     return this;
   }

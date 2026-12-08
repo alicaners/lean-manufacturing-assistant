@@ -42,4 +42,15 @@ void main() {
 
     expect(find.text('3 işlem gönderiliyor…'), findsOneWidget);
   });
+
+  testWidgets("uses the page's own words when offline", (tester) async {
+    getIt.registerFactory<SyncStatusCubit>(
+      () => syncStatusCubitIn(const SyncStatus(online: false, waiting: 0)),
+    );
+    await tester.pumpApp(
+      const SyncBanner(userId: 'user-1', offlineMessage: 'Bağlantı gerekiyor.'),
+    );
+
+    expect(find.text('Bağlantı gerekiyor.'), findsOneWidget);
+  });
 }
