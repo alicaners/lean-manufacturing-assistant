@@ -819,7 +819,7 @@
     "description": "Button that saves and sends the report."
   },
 
-  "reportSaved": "Duruş kaydedildi. Durumunu aşağıdan izleyebilirsiniz.",
+  "reportSaved": "Bildirim sıraya alındı. Sonucu aşağıda görünecek.",
   "@reportSaved": {
     "description": "Snackbar after a downtime was saved on the phone."
   },
@@ -834,12 +834,12 @@
     "description": "Shown instead of the list when the user has no reports on this phone."
   },
 
-  "syncStatePending": "Cihazda kayıtlı",
-  "syncStateAccepted": "Sunucuya iletildi",
-  "syncStateRejected": "Reddedildi",
+  "syncStatePending": "Gönderilmeyi bekliyor",
+  "syncStateAccepted": "Bakım ekibine iletildi",
+  "syncStateRejected": "İletilmedi",
 
   "rejectionAlreadyActive": "Bu makinede zaten açık bir duruş var.",
   "rejectionNotAllowed": "Bu makine için duruş bildirme yetkiniz yok.",
   "rejectionMachineNotFound": "Bu makine artık tanımlı değil.",
-  "rejectionInvalid": "Bildirim sunucu tarafından kabul edilmedi."
+  "rejectionInvalid": "Bildirim kabul edilmedi."
 }

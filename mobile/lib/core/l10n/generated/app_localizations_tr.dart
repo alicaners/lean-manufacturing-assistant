@@ -521,8 +521,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get reportSubmit => 'Duruşu bildir';
 
   @override
-  String get reportSaved =>
-      'Duruş kaydedildi. Durumunu aşağıdan izleyebilirsiniz.';
+  String get reportSaved => 'Bildirim sıraya alındı. Sonucu aşağıda görünecek.';
 
   @override
   String get reportRecent => 'Son bildirdiklerim';
@@ -531,13 +530,13 @@ class AppLocalizationsTr extends AppLocalizations {
   String get reportNoRecent => 'Henüz duruş bildirmediniz.';
 
   @override
-  String get syncStatePending => 'Cihazda kayıtlı';
+  String get syncStatePending => 'Gönderilmeyi bekliyor';
 
   @override
-  String get syncStateAccepted => 'Sunucuya iletildi';
+  String get syncStateAccepted => 'Bakım ekibine iletildi';
 
   @override
-  String get syncStateRejected => 'Reddedildi';
+  String get syncStateRejected => 'İletilmedi';
 
   @override
   String get rejectionAlreadyActive => 'Bu makinede zaten açık bir duruş var.';
@@ -550,5 +549,5 @@ class AppLocalizationsTr extends AppLocalizations {
   String get rejectionMachineNotFound => 'Bu makine artık tanımlı değil.';
 
   @override
-  String get rejectionInvalid => 'Bildirim sunucu tarafından kabul edilmedi.';
+  String get rejectionInvalid => 'Bildirim kabul edilmedi.';
 }

@@ -155,14 +155,14 @@
   "reasonQuality": "Quality",
   "reportDescription": "Note (optional)",
   "reportSubmit": "Report the downtime",
-  "reportSaved": "Downtime saved. Follow its state below.",
+  "reportSaved": "Report queued. Its result will appear below.",
   "reportRecent": "My recent reports",
   "reportNoRecent": "You have not reported a downtime yet.",
-  "syncStatePending": "Kept on this phone",
-  "syncStateAccepted": "Received by the server",
-  "syncStateRejected": "Refused",
+  "syncStatePending": "Waiting to be sent",
+  "syncStateAccepted": "Sent to maintenance",
+  "syncStateRejected": "Not sent",
   "rejectionAlreadyActive": "This machine already has an open downtime.",
   "rejectionNotAllowed": "You may not report a downtime for this machine.",
   "rejectionMachineNotFound": "This machine no longer exists.",
-  "rejectionInvalid": "The server did not accept the report."
+  "rejectionInvalid": "The report was not accepted."
 }

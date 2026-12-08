@@ -120,6 +120,18 @@ class OutboxStore {
         );
   }
 
+  /// The connection is back: the user's operations stop waiting out their retry
+  /// delay and may be sent at once. Their failed attempts are kept, so a server
+  /// that is really down still gets longer and longer pauses.
+  Future<int> clearWaits(String userId) {
+    return (_database.update(_operations)..where(
+          (operation) =>
+              operation.userId.equals(userId) &
+              operation.status.equalsValue(OutboxStatus.pending),
+        ))
+        .write(const OutboxOperationsCompanion(nextAttemptAt: Value(null)));
+  }
+
   /// How many of the user's writes are still waiting to reach the server, live.
   Stream<int> watchWaitingCount(String userId) {
     final count = _operations.sequence.count();

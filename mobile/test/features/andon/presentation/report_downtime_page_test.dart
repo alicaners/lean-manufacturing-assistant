@@ -134,8 +134,8 @@ void main() {
       ),
     );
 
-    expect(find.text('Sunucuya iletildi'), findsOneWidget);
-    expect(find.text('Reddedildi'), findsOneWidget);
+    expect(find.text('Bakım ekibine iletildi'), findsOneWidget);
+    expect(find.text('İletilmedi'), findsOneWidget);
     expect(find.text('Bu makinede zaten açık bir duruş var.'), findsOneWidget);
   });
 }

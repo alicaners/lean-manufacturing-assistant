@@ -535,7 +535,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get reportSubmit => 'Report the downtime';
 
   @override
-  String get reportSaved => 'Downtime saved. Follow its state below.';
+  String get reportSaved => 'Report queued. Its result will appear below.';
 
   @override
   String get reportRecent => 'My recent reports';
@@ -544,13 +544,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get reportNoRecent => 'You have not reported a downtime yet.';
 
   @override
-  String get syncStatePending => 'Kept on this phone';
+  String get syncStatePending => 'Waiting to be sent';
 
   @override
-  String get syncStateAccepted => 'Received by the server';
+  String get syncStateAccepted => 'Sent to maintenance';
 
   @override
-  String get syncStateRejected => 'Refused';
+  String get syncStateRejected => 'Not sent';
 
   @override
   String get rejectionAlreadyActive =>
@@ -564,5 +564,5 @@ class AppLocalizationsEn extends AppLocalizations {
   String get rejectionMachineNotFound => 'This machine no longer exists.';
 
   @override
-  String get rejectionInvalid => 'The server did not accept the report.';
+  String get rejectionInvalid => 'The report was not accepted.';
 }

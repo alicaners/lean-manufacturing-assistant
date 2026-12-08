@@ -7,9 +7,10 @@ import 'package:lean_assistant/core/offline/outbox_sender.dart';
 import 'package:lean_assistant/core/offline/outbox_store.dart';
 
 /// Decides when the outbox is sent, for the signed-in user only: when they sign in
-/// (after putting back operations cut off mid-send), when the network comes back,
-/// when the app returns to the foreground, when a waiting operation's time has come,
-/// and when a feature has just added an operation ([syncNow]).
+/// (after putting back operations cut off mid-send), when the network comes back
+/// (without waiting out the retry delay), when the app returns to the foreground,
+/// when a waiting operation's time has come, and when a feature has just added
+/// an operation ([syncNow]).
 @lazySingleton
 class OutboxSync {
   OutboxSync(this._outbox, this._sender, this._connectivity, this._now);
@@ -43,7 +44,7 @@ class OutboxSync {
 
     await _outbox.resetInterrupted();
     _connectivitySubscription = _connectivity.changes.listen((online) {
-      if (online) unawaited(syncNow());
+      if (online) unawaited(_sendAfterReconnect());
     });
     _lifecycleListener = AppLifecycleListener(
       onResume: () => unawaited(syncNow()),
@@ -61,6 +62,17 @@ class OutboxSync {
     _lifecycleListener = null;
     await _connectivitySubscription?.cancel();
     _connectivitySubscription = null;
+  }
+
+  /// The connection is back: what waited for it goes now, not when its retry delay ends.
+  Future<void> _sendAfterReconnect() async {
+    final userId = _userId;
+    if (userId == null) {
+      return;
+    }
+
+    await _outbox.clearWaits(userId);
+    await syncNow();
   }
 
   /// Sends what is due now, then plans the next try if the queue has to wait.

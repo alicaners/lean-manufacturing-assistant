@@ -1031,7 +1031,7 @@ abstract class AppLocalizations {
   /// Snackbar after a downtime was saved on the phone.
   ///
   /// In tr, this message translates to:
-  /// **'Duruş kaydedildi. Durumunu aşağıdan izleyebilirsiniz.'**
+  /// **'Bildirim sıraya alındı. Sonucu aşağıda görünecek.'**
   String get reportSaved;
 
   /// Heading of the user's latest reports.
@@ -1049,19 +1049,19 @@ abstract class AppLocalizations {
   /// No description provided for @syncStatePending.
   ///
   /// In tr, this message translates to:
-  /// **'Cihazda kayıtlı'**
+  /// **'Gönderilmeyi bekliyor'**
   String get syncStatePending;
 
   /// No description provided for @syncStateAccepted.
   ///
   /// In tr, this message translates to:
-  /// **'Sunucuya iletildi'**
+  /// **'Bakım ekibine iletildi'**
   String get syncStateAccepted;
 
   /// No description provided for @syncStateRejected.
   ///
   /// In tr, this message translates to:
-  /// **'Reddedildi'**
+  /// **'İletilmedi'**
   String get syncStateRejected;
 
   /// No description provided for @rejectionAlreadyActive.
@@ -1085,7 +1085,7 @@ abstract class AppLocalizations {
   /// No description provided for @rejectionInvalid.
   ///
   /// In tr, this message translates to:
-  /// **'Bildirim sunucu tarafından kabul edilmedi.'**
+  /// **'Bildirim kabul edilmedi.'**
   String get rejectionInvalid;
 }
 
