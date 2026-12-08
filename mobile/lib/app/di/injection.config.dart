@@ -250,12 +250,6 @@ extension GetItInjectableX on _i174.GetIt {
     gh.factory<_i49.LoginCubit>(
       () => _i49.LoginCubit(gh<_i925.AuthRepository>(), gh<_i348.AuthBloc>()),
     );
-    gh.factory<_i913.ReportDowntimeCubit>(
-      () => _i913.ReportDowntimeCubit(
-        gh<_i395.DowntimeReportRepository>(),
-        gh<_i1004.OutboxSync>(),
-      ),
-    );
     gh.factory<_i705.CreateUserCubit>(
       () => _i705.CreateUserCubit(gh<_i90.UserAdminRepository>()),
     );
@@ -267,6 +261,13 @@ extension GetItInjectableX on _i174.GetIt {
     );
     gh.factory<_i153.UserListCubit>(
       () => _i153.UserListCubit(gh<_i90.UserAdminRepository>()),
+    );
+    gh.factory<_i913.ReportDowntimeCubit>(
+      () => _i913.ReportDowntimeCubit(
+        gh<_i395.DowntimeReportRepository>(),
+        gh<_i1004.OutboxSync>(),
+        gh<_i463.AndonRepository>(),
+      ),
     );
     return this;
   }

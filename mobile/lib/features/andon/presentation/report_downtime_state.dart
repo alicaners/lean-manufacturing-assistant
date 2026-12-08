@@ -9,6 +9,7 @@ class ReportDowntimeState {
     this.reason,
     this.submit = const SubmitIdle(),
     this.reports = const [],
+    this.cancelling = const {},
   });
 
   /// The chosen machine; empty until the user picks one.
@@ -21,6 +22,9 @@ class ReportDowntimeState {
 
   /// The user's latest reports on this phone, newest first.
   final List<ReportedDowntime> reports;
+
+  /// Reports with a cancel on its way, by local id: their button waits.
+  final Set<String> cancelling;
 
   /// A machine and a reason are all a report needs; the note is optional.
   bool get canSubmit =>

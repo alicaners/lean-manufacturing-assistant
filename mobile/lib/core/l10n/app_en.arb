@@ -182,5 +182,15 @@
   "activeResolved": "Downtime closed. The machine runs again.",
   "activeResolveTitle": "Close the downtime",
   "activeResolveNote": "What was done? (optional)",
-  "activeResolveConfirm": "Close"
+  "activeResolveConfirm": "Close",
+  "activeOffline": "Offline. The list may be out of date; taking and closing need a connection.",
+  "syncOfflineNothingKept": "Offline. Until the connection is back, what you see may be out of date.",
+  "reportCancel": "Cancel",
+  "reportCancelTitle": "Cancel the report",
+  "reportCancelMessage": "Was this reported by mistake? If cancelled, it leaves the maintenance team's list.",
+  "reportCancelConfirm": "Cancel it",
+  "reportCancelReason": "Reported by mistake",
+  "reportCancelled": "Cancelled",
+  "reportCancelDone": "Report cancelled.",
+  "reportCancelTooLate": "This downtime can no longer be cancelled; a technician may have taken it."
 }

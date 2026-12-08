@@ -3,22 +3,28 @@ import 'dart:async';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:injectable/injectable.dart';
 import 'package:lean_assistant/core/error/failure.dart';
+import 'package:lean_assistant/core/error/result.dart';
 import 'package:lean_assistant/core/forms/submit_state.dart';
 import 'package:lean_assistant/core/offline/outbox_sync.dart';
+import 'package:lean_assistant/features/andon/domain/andon_repository.dart';
+import 'package:lean_assistant/features/andon/domain/downtime.dart';
 import 'package:lean_assistant/features/andon/domain/downtime_reason.dart';
 import 'package:lean_assistant/features/andon/domain/downtime_report_repository.dart';
 import 'package:lean_assistant/features/andon/domain/line_machine.dart';
 import 'package:lean_assistant/features/andon/domain/reported_downtime.dart';
+import 'package:lean_assistant/features/andon/presentation/active_downtimes_state.dart';
 import 'package:lean_assistant/features/andon/presentation/report_downtime_state.dart';
 
-/// The report form, and the user's latest reports with their state.
+/// The report form, the user's latest reports with their state,
+/// and cancelling one reported by mistake.
 @injectable
 class ReportDowntimeCubit extends Cubit<ReportDowntimeState> {
-  ReportDowntimeCubit(this._reports, this._sync)
+  ReportDowntimeCubit(this._reports, this._sync, this._andon)
     : super(const ReportDowntimeState());
 
   final DowntimeReportRepository _reports;
   final OutboxSync _sync;
+  final AndonRepository _andon;
   StreamSubscription<List<ReportedDowntime>>? _subscription;
 
   /// Follows the user's reports: the list changes as they reach the server.
@@ -68,10 +74,47 @@ class ReportDowntimeCubit extends Cubit<ReportDowntimeState> {
       emit(
         ReportDowntimeState(
           reports: state.reports,
+          cancelling: state.cancelling,
           submit: const SubmitSucceeded(),
         ),
       );
     }
+  }
+
+  /// Cancels a report that reached the server while nobody has taken it yet.
+  /// Needs the network: a cancel kept for later could arrive after a technician
+  /// is already on the way.
+  Future<DowntimeActionOutcome> cancel(
+    ReportedDowntime report, {
+    required String reason,
+  }) async {
+    final serverId = report.serverId;
+    if (serverId == null || state.cancelling.contains(report.localId)) {
+      return const ActionIgnored();
+    }
+
+    emit(_with(cancelling: {...state.cancelling, report.localId}));
+
+    final result = await _andon.cancel(serverId, reason: reason);
+
+    // Either way the phone's copy learns where the downtime stands now.
+    final current = switch (result) {
+      Ok(:final value) => value,
+      Err(:final failure) => Downtime.currentIn(failure),
+    };
+    if (current != null) {
+      await _reports.recordStatus(report.localId, current.status);
+    }
+
+    if (!isClosed) {
+      emit(_with(cancelling: {...state.cancelling}..remove(report.localId)));
+    }
+
+    return switch (result) {
+      Ok() => const ActionDone(),
+      Err(failure: ConflictFailure()) => const ActionNoLongerPossible(),
+      Err(:final failure) => ActionFailed(failure),
+    };
   }
 
   ReportDowntimeState _with({
@@ -79,12 +122,14 @@ class ReportDowntimeCubit extends Cubit<ReportDowntimeState> {
     DowntimeReason? reason,
     SubmitState? submit,
     List<ReportedDowntime>? reports,
+    Set<String>? cancelling,
   }) {
     return ReportDowntimeState(
       machine: machine ?? state.machine,
       reason: reason ?? state.reason,
       submit: submit ?? state.submit,
       reports: reports ?? state.reports,
+      cancelling: cancelling ?? state.cancelling,
     );
   }
 

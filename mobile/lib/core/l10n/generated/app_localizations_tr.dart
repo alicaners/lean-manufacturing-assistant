@@ -607,4 +607,38 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get activeResolveConfirm => 'Kapat';
+
+  @override
+  String get activeOffline =>
+      'Çevrimdışı. Liste güncel olmayabilir; üstlenmek ve kapatmak için bağlantı gerekiyor.';
+
+  @override
+  String get syncOfflineNothingKept =>
+      'Çevrimdışı. Bağlantı gelene kadar bilgiler güncel olmayabilir.';
+
+  @override
+  String get reportCancel => 'İptal et';
+
+  @override
+  String get reportCancelTitle => 'Bildirimi iptal et';
+
+  @override
+  String get reportCancelMessage =>
+      'Bu bildirim yanlışlıkla mı yapıldı? İptal edilirse bakım ekibinin listesinden kalkar.';
+
+  @override
+  String get reportCancelConfirm => 'İptal et';
+
+  @override
+  String get reportCancelReason => 'Yanlışlıkla bildirildi';
+
+  @override
+  String get reportCancelled => 'İptal edildi';
+
+  @override
+  String get reportCancelDone => 'Bildirim iptal edildi.';
+
+  @override
+  String get reportCancelTooLate =>
+      'Bu duruş artık iptal edilemez; bir teknisyen üstlenmiş olabilir.';
 }

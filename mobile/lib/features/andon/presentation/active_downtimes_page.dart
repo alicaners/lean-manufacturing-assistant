@@ -171,7 +171,11 @@ class _ActiveViewState extends State<_ActiveView> {
                   // Pulling down refreshes also when the list is short or empty.
                   physics: const AlwaysScrollableScrollPhysics(),
                   children: [
-                    SyncBanner(userId: widget.userId),
+                    SyncBanner(
+                      userId: widget.userId,
+                      // Taking and closing are not kept for later: say so.
+                      offlineMessage: l10n.activeOffline,
+                    ),
                     if (state.downtimes.isEmpty)
                       Padding(
                         padding: const EdgeInsets.only(top: 48),

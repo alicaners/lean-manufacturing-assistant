@@ -10,9 +10,11 @@ import 'package:lean_assistant/core/offline/sync_banner.dart';
 import 'package:lean_assistant/core/widgets/loading_view.dart';
 import 'package:lean_assistant/core/widgets/primary_button.dart';
 import 'package:lean_assistant/features/andon/domain/downtime_reason.dart';
+import 'package:lean_assistant/features/andon/domain/downtime_status.dart';
 import 'package:lean_assistant/features/andon/domain/downtime_sync_state.dart';
 import 'package:lean_assistant/features/andon/domain/line_machine.dart';
 import 'package:lean_assistant/features/andon/domain/reported_downtime.dart';
+import 'package:lean_assistant/features/andon/presentation/active_downtimes_state.dart';
 import 'package:lean_assistant/features/andon/presentation/andon_button.dart';
 import 'package:lean_assistant/features/andon/presentation/andon_labels.dart';
 import 'package:lean_assistant/features/andon/presentation/report_downtime_cubit.dart';
@@ -70,6 +72,47 @@ class _ReportViewState extends State<_ReportView> {
 
     final machine = await context.push<LineMachine>(AppRoutes.reportMachine);
     if (machine != null) cubit.chooseMachine(machine);
+  }
+
+  Future<void> _cancel(ReportedDowntime report) async {
+    // Read everything that needs the context before waiting.
+    final cubit = context.read<ReportDowntimeCubit>();
+    final messenger = ScaffoldMessenger.of(context);
+    final l10n = context.l10n;
+
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: Text(l10n.reportCancelTitle),
+        content: Text(l10n.reportCancelMessage),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(false),
+            child: Text(l10n.commonCancel),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.of(dialogContext).pop(true),
+            child: Text(l10n.reportCancelConfirm),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true) return;
+
+    final message = switch (await cubit.cancel(
+      report,
+      reason: l10n.reportCancelReason,
+    )) {
+      ActionDone() => l10n.reportCancelDone,
+      ActionNoLongerPossible() ||
+      ActionTakenByOther() => l10n.reportCancelTooLate,
+      ActionFailed(:final failure) => failure.message(l10n),
+      ActionIgnored() => null,
+    };
+
+    if (message != null) {
+      messenger.showSnackBar(SnackBar(content: Text(message)));
+    }
   }
 
   @override
@@ -130,7 +173,12 @@ class _ReportViewState extends State<_ReportView> {
               if (state.reports.isEmpty)
                 Text(l10n.reportNoRecent)
               else
-                for (final report in state.reports) _ReportTile(report),
+                for (final report in state.reports)
+                  _ReportTile(
+                    report,
+                    cancelling: state.cancelling.contains(report.localId),
+                    onCancel: () => _cancel(report),
+                  ),
             ],
           );
         },
@@ -214,11 +262,26 @@ class _ReasonGrid extends StatelessWidget {
   }
 }
 
-/// One report: the machine, the reason and time, and how far it has got.
+/// One report: the machine, the reason and time, how far it has got,
+/// and a way to cancel it while that is still possible.
 class _ReportTile extends StatelessWidget {
-  const _ReportTile(this.report);
+  const _ReportTile(
+    this.report, {
+    required this.cancelling,
+    required this.onCancel,
+  });
 
   final ReportedDowntime report;
+
+  /// A cancel for this report is on its way.
+  final bool cancelling;
+  final VoidCallback onCancel;
+
+  /// Reached the server and nobody has taken it: the server still allows a cancel.
+  bool get _canCancel =>
+      report.serverId != null &&
+      report.syncState == DowntimeSyncState.accepted &&
+      report.status == DowntimeStatus.open;
 
   @override
   Widget build(BuildContext context) {
@@ -226,9 +289,26 @@ class _ReportTile extends StatelessWidget {
     final colors = Theme.of(context).colorScheme;
     final time = MaterialLocalizations.of(context)
         .formatTimeOfDay(TimeOfDay.fromDateTime(report.openedAt.toLocal()));
-    final refused = report.syncState == DowntimeSyncState.rejected;
-    final stateColor = refused ? colors.error : colors.onSurfaceVariant;
     final rejection = report.rejection;
+
+    // A cancelled report says so; otherwise how far it got on its way.
+    final (stateIcon, stateText, stateColor) = switch (report) {
+      ReportedDowntime(status: DowntimeStatus.cancelled) => (
+        Icons.cancel_outlined,
+        l10n.reportCancelled,
+        colors.onSurfaceVariant,
+      ),
+      ReportedDowntime(syncState: DowntimeSyncState.rejected) => (
+        report.syncState.icon,
+        report.syncState.label(l10n),
+        colors.error,
+      ),
+      _ => (
+        report.syncState.icon,
+        report.syncState.label(l10n),
+        colors.onSurfaceVariant,
+      ),
+    };
 
     return ListTile(
       contentPadding: EdgeInsets.zero,
@@ -241,13 +321,10 @@ class _ReportTile extends StatelessWidget {
           const SizedBox(height: 4),
           Row(
             children: [
-              Icon(report.syncState.icon, size: 16, color: stateColor),
+              Icon(stateIcon, size: 16, color: stateColor),
               const SizedBox(width: 4),
               Flexible(
-                child: Text(
-                  report.syncState.label(l10n),
-                  style: TextStyle(color: stateColor),
-                ),
+                child: Text(stateText, style: TextStyle(color: stateColor)),
               ),
             ],
           ),
@@ -255,6 +332,14 @@ class _ReportTile extends StatelessWidget {
             Text(rejection.label(l10n), style: TextStyle(color: colors.error)),
         ],
       ),
+      trailing: !_canCancel
+          ? null
+          : cancelling
+          ? const SizedBox.square(
+              dimension: 24,
+              child: CircularProgressIndicator(strokeWidth: 2.5),
+            )
+          : TextButton(onPressed: onCancel, child: Text(l10n.reportCancel)),
     );
   }
 }

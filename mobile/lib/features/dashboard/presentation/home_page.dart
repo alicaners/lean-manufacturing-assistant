@@ -45,7 +45,13 @@ class HomePage extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               if (user != null) ...[
-                SyncBanner(userId: user.id),
+                SyncBanner(
+                  userId: user.id,
+                  // Only those who report downtimes have anything kept for later.
+                  offlineMessage: user.role.can(Permission.reportDowntime)
+                      ? null
+                      : l10n.syncOfflineNothingKept,
+                ),
                 Text(
                   l10n.homeWelcome(user.fullName),
                   style: Theme.of(context).textTheme.titleLarge,

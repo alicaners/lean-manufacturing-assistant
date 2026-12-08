@@ -622,4 +622,38 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get activeResolveConfirm => 'Close';
+
+  @override
+  String get activeOffline =>
+      'Offline. The list may be out of date; taking and closing need a connection.';
+
+  @override
+  String get syncOfflineNothingKept =>
+      'Offline. Until the connection is back, what you see may be out of date.';
+
+  @override
+  String get reportCancel => 'Cancel';
+
+  @override
+  String get reportCancelTitle => 'Cancel the report';
+
+  @override
+  String get reportCancelMessage =>
+      'Was this reported by mistake? If cancelled, it leaves the maintenance team\'s list.';
+
+  @override
+  String get reportCancelConfirm => 'Cancel it';
+
+  @override
+  String get reportCancelReason => 'Reported by mistake';
+
+  @override
+  String get reportCancelled => 'Cancelled';
+
+  @override
+  String get reportCancelDone => 'Report cancelled.';
+
+  @override
+  String get reportCancelTooLate =>
+      'This downtime can no longer be cancelled; a technician may have taken it.';
 }

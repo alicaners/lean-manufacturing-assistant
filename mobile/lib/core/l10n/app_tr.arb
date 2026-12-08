@@ -879,5 +879,16 @@
   "activeResolved": "Duruş kapatıldı. Makine çalışıyor.",
   "activeResolveTitle": "Duruşu kapat",
   "activeResolveNote": "Ne yapıldı? (isteğe bağlı)",
-  "activeResolveConfirm": "Kapat"
+  "activeResolveConfirm": "Kapat",
+  "activeOffline": "Çevrimdışı. Liste güncel olmayabilir; üstlenmek ve kapatmak için bağlantı gerekiyor.",
+  "syncOfflineNothingKept": "Çevrimdışı. Bağlantı gelene kadar bilgiler güncel olmayabilir.",
+
+  "reportCancel": "İptal et",
+  "reportCancelTitle": "Bildirimi iptal et",
+  "reportCancelMessage": "Bu bildirim yanlışlıkla mı yapıldı? İptal edilirse bakım ekibinin listesinden kalkar.",
+  "reportCancelConfirm": "İptal et",
+  "reportCancelReason": "Yanlışlıkla bildirildi",
+  "reportCancelled": "İptal edildi",
+  "reportCancelDone": "Bildirim iptal edildi.",
+  "reportCancelTooLate": "Bu duruş artık iptal edilemez; bir teknisyen üstlenmiş olabilir."
 }

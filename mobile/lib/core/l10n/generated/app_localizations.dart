@@ -1195,6 +1195,66 @@ abstract class AppLocalizations {
   /// In tr, this message translates to:
   /// **'Kapat'**
   String get activeResolveConfirm;
+
+  /// No description provided for @activeOffline.
+  ///
+  /// In tr, this message translates to:
+  /// **'Çevrimdışı. Liste güncel olmayabilir; üstlenmek ve kapatmak için bağlantı gerekiyor.'**
+  String get activeOffline;
+
+  /// No description provided for @syncOfflineNothingKept.
+  ///
+  /// In tr, this message translates to:
+  /// **'Çevrimdışı. Bağlantı gelene kadar bilgiler güncel olmayabilir.'**
+  String get syncOfflineNothingKept;
+
+  /// No description provided for @reportCancel.
+  ///
+  /// In tr, this message translates to:
+  /// **'İptal et'**
+  String get reportCancel;
+
+  /// No description provided for @reportCancelTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bildirimi iptal et'**
+  String get reportCancelTitle;
+
+  /// No description provided for @reportCancelMessage.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu bildirim yanlışlıkla mı yapıldı? İptal edilirse bakım ekibinin listesinden kalkar.'**
+  String get reportCancelMessage;
+
+  /// No description provided for @reportCancelConfirm.
+  ///
+  /// In tr, this message translates to:
+  /// **'İptal et'**
+  String get reportCancelConfirm;
+
+  /// No description provided for @reportCancelReason.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yanlışlıkla bildirildi'**
+  String get reportCancelReason;
+
+  /// No description provided for @reportCancelled.
+  ///
+  /// In tr, this message translates to:
+  /// **'İptal edildi'**
+  String get reportCancelled;
+
+  /// No description provided for @reportCancelDone.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bildirim iptal edildi.'**
+  String get reportCancelDone;
+
+  /// No description provided for @reportCancelTooLate.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu duruş artık iptal edilemez; bir teknisyen üstlenmiş olabilir.'**
+  String get reportCancelTooLate;
 }
 
 class _AppLocalizationsDelegate

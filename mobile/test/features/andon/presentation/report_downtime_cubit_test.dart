@@ -1,14 +1,19 @@
 import 'dart:async';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:lean_assistant/core/error/failure.dart';
+import 'package:lean_assistant/core/error/result.dart';
 import 'package:lean_assistant/core/forms/submit_state.dart';
 import 'package:lean_assistant/core/offline/outbox_sync.dart';
+import 'package:lean_assistant/features/andon/domain/andon_repository.dart';
+import 'package:lean_assistant/features/andon/domain/downtime.dart';
 import 'package:lean_assistant/features/andon/domain/downtime_reason.dart';
 import 'package:lean_assistant/features/andon/domain/downtime_report_repository.dart';
 import 'package:lean_assistant/features/andon/domain/downtime_status.dart';
 import 'package:lean_assistant/features/andon/domain/downtime_sync_state.dart';
 import 'package:lean_assistant/features/andon/domain/line_machine.dart';
 import 'package:lean_assistant/features/andon/domain/reported_downtime.dart';
+import 'package:lean_assistant/features/andon/presentation/active_downtimes_state.dart';
 import 'package:lean_assistant/features/andon/presentation/report_downtime_cubit.dart';
 import 'package:mocktail/mocktail.dart';
 
@@ -56,18 +61,42 @@ class _FakeReports implements DowntimeReportRepository {
 
   @override
   Stream<List<ReportedDowntime>> watchReports(String userId) => list.stream;
+
+  final Map<String, DowntimeStatus> recorded = {};
+
+  @override
+  Future<void> recordStatus(String localId, DowntimeStatus status) async {
+    recorded[localId] = status;
+  }
+}
+
+/// Answers a cancel as the test sets; nothing else is expected.
+class _FakeAndon implements AndonRepository {
+  Result<Downtime> cancelled = const Err(NetworkFailure());
+
+  @override
+  Future<Result<Downtime>> cancel(
+    String downtimeId, {
+    required String reason,
+  }) async => cancelled;
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) =>
+      throw UnimplementedError('Not expected in this test.');
 }
 
 void main() {
   late _FakeReports reports;
   late _MockOutboxSync sync;
+  late _FakeAndon andon;
   late ReportDowntimeCubit cubit;
 
   setUp(() {
     reports = _FakeReports();
     sync = _MockOutboxSync();
+    andon = _FakeAndon();
     when(() => sync.syncNow()).thenAnswer((_) async {});
-    cubit = ReportDowntimeCubit(reports, sync);
+    cubit = ReportDowntimeCubit(reports, sync, andon);
   });
 
   tearDown(() => cubit.close());
@@ -131,4 +160,69 @@ void main() {
 
     expect(cubit.state.reports.single.machineName, 'Pres 4');
   });
+
+  ReportedDowntime accepted() => ReportedDowntime(
+    localId: 'local-1',
+    serverId: 'd-1',
+    machineId: 'm-1',
+    machineName: 'Pres 4',
+    reason: DowntimeReason.mechanical,
+    status: DowntimeStatus.open,
+    syncState: DowntimeSyncState.accepted,
+    openedAt: DateTime.utc(2026, 12, 8, 14),
+  );
+
+  Downtime onServer(DowntimeStatus status) => Downtime(
+    id: 'd-1',
+    lineId: 'line-1',
+    machineId: 'm-1',
+    status: status,
+    reason: DowntimeReason.mechanical,
+    reportedById: 'user-1',
+    openedAt: DateTime.utc(2026, 12, 8, 14),
+  );
+
+  test('cancels a report and keeps that on the phone', () async {
+    andon.cancelled = Ok(onServer(DowntimeStatus.cancelled));
+
+    final outcome = await cubit.cancel(
+      accepted(),
+      reason: 'Yanlışlıkla bildirildi',
+    );
+
+    expect(outcome, isA<ActionDone>());
+    expect(reports.recorded['local-1'], DowntimeStatus.cancelled);
+    expect(cubit.state.cancelling, isEmpty);
+  });
+
+  test(
+    'learns that a technician took it when the cancel comes too late',
+    () async {
+      andon.cancelled = const Err(
+        ConflictFailure(
+          problem: {
+            'downtime': {
+              'id': 'd-1',
+              'lineId': 'line-1',
+              'machineId': 'm-1',
+              'status': 'InProgress',
+              'reason': 'Mechanical',
+              'reportedById': 'user-1',
+              'openedAt': '2026-12-08T14:00:00Z',
+              'technicianId': 'tech-1',
+              'startedAt': '2026-12-08T14:02:00Z',
+            },
+          },
+        ),
+      );
+
+      final outcome = await cubit.cancel(
+        accepted(),
+        reason: 'Yanlışlıkla bildirildi',
+      );
+
+      expect(outcome, isA<ActionNoLongerPossible>());
+      expect(reports.recorded['local-1'], DowntimeStatus.inProgress);
+    },
+  );
 }
