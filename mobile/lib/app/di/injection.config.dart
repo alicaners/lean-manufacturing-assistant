@@ -48,12 +48,16 @@ import 'package:lean_assistant/features/admin/presentation/user_detail_cubit.dar
     as _i503;
 import 'package:lean_assistant/features/admin/presentation/user_list_cubit.dart'
     as _i153;
+import 'package:lean_assistant/features/andon/data/cached_machine_catalog.dart'
+    as _i444;
 import 'package:lean_assistant/features/andon/data/downtime_outcome_recorder.dart'
     as _i896;
 import 'package:lean_assistant/features/andon/data/local_downtime_report_repository.dart'
     as _i76;
 import 'package:lean_assistant/features/andon/domain/downtime_report_repository.dart'
     as _i395;
+import 'package:lean_assistant/features/andon/domain/machine_catalog.dart'
+    as _i364;
 import 'package:lean_assistant/features/auth/data/api_auth_repository.dart'
     as _i223;
 import 'package:lean_assistant/features/auth/data/auth_interceptor.dart'
@@ -165,6 +169,12 @@ extension GetItInjectableX on _i174.GetIt {
     );
     gh.factory<_i972.OrganizationCubit>(
       () => _i972.OrganizationCubit(gh<_i188.OrganizationRepository>()),
+    );
+    gh.lazySingleton<_i364.MachineCatalog>(
+      () => _i444.CachedMachineCatalog.withSystemClock(
+        gh<_i150.ApiClient>(),
+        gh<_i362.AppDatabase>(),
+      ),
     );
     gh.lazySingleton<_i90.UserAdminRepository>(
       () => _i449.ApiUserAdminRepository(gh<_i150.ApiClient>()),
