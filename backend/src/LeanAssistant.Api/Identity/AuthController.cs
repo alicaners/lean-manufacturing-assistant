@@ -81,7 +81,13 @@ public sealed class AuthController(AuthService authService, IUserRepository user
         }
 
         return Ok(new CurrentUserResponse(
-            user.Id, user.UserName, user.FullName, user.Role.ToString(), user.MustChangePassword));
+            user.Id,
+            user.UserName,
+            user.FullName,
+            user.Role.ToString(),
+            user.MustChangePassword,
+            user.FactoryId,
+            user.LineId));
     }
 
     /// <summary>
@@ -118,5 +124,15 @@ public sealed class AuthController(AuthService authService, IUserRepository user
         Guid.TryParse(User.FindFirst(JwtRegisteredClaimNames.Sub)?.Value, out var id) ? id : null;
 }
 
+/// <summary>
+/// The signed-in user. FactoryId is empty only for a system admin; LineId is set
+/// for operators and supervisors assigned to one line.
+/// </summary>
 public sealed record CurrentUserResponse(
-    Guid Id, string UserName, string FullName, string Role, bool MustChangePassword);
+    Guid Id,
+    string UserName,
+    string FullName,
+    string Role,
+    bool MustChangePassword,
+    Guid? FactoryId,
+    Guid? LineId);

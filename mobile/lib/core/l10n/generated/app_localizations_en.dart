@@ -472,4 +472,97 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get profileSignOutPendingConfirm => 'Sign out anyway';
+
+  @override
+  String get machinePickerTitle => 'Choose a machine';
+
+  @override
+  String get machinePickerScan => 'Scan the QR label';
+
+  @override
+  String get machinePickerSearch => 'Machine name or code';
+
+  @override
+  String get machinePickerNoLine =>
+      'No line is assigned to you. Scan the machine\'s QR label.';
+
+  @override
+  String get machinePickerNoMatch => 'No machine matches the search.';
+
+  @override
+  String get machinePickerNotLabel => 'This is not a machine label.';
+
+  @override
+  String get machinePickerUnknownMachine => 'No machine has this label.';
+
+  @override
+  String get qrScannerTitle => 'Scan QR';
+
+  @override
+  String get qrScannerHint => 'Point the camera at the machine\'s QR label.';
+
+  @override
+  String get homeReportDowntime => 'Report a downtime';
+
+  @override
+  String get reportTitle => 'Report a downtime';
+
+  @override
+  String get reportChooseMachine => 'Choose the machine';
+
+  @override
+  String get reportChangeMachine => 'Change';
+
+  @override
+  String get reportReasonLabel => 'Reason';
+
+  @override
+  String get reasonMechanical => 'Mechanical';
+
+  @override
+  String get reasonElectrical => 'Electrical';
+
+  @override
+  String get reasonMaterial => 'Material';
+
+  @override
+  String get reasonQuality => 'Quality';
+
+  @override
+  String get reportDescription => 'Note (optional)';
+
+  @override
+  String get reportSubmit => 'Report the downtime';
+
+  @override
+  String get reportSaved => 'Report queued. Its result will appear below.';
+
+  @override
+  String get reportRecent => 'My recent reports';
+
+  @override
+  String get reportNoRecent => 'You have not reported a downtime yet.';
+
+  @override
+  String get syncStatePending => 'Waiting to be sent';
+
+  @override
+  String get syncStateAccepted => 'Sent to maintenance';
+
+  @override
+  String get syncStateRejected => 'Not sent';
+
+  @override
+  String get rejectionAlreadyActive =>
+      'This machine already has an open downtime.';
+
+  @override
+  String get rejectionNotAllowed =>
+      'You may not report a downtime for this machine.';
+
+  @override
+  String get rejectionMachineNotFound => 'This machine no longer exists.';
+
+  @override
+  String get rejectionInvalid => 'The report was not accepted.';
 }

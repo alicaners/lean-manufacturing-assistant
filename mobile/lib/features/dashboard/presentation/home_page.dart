@@ -53,6 +53,20 @@ class HomePage extends StatelessWidget {
                 const SizedBox(height: 4),
                 Text(l10n.homeRole(user.role.label(l10n))),
                 const SizedBox(height: 16),
+                // The first thing an operator or supervisor needs, and the biggest.
+                if (user.role.can(Permission.reportDowntime)) ...[
+                  FilledButton.icon(
+                    onPressed: () => context.push(AppRoutes.report),
+                    icon: const Icon(Icons.report_problem_outlined, size: 32),
+                    label: Text(l10n.homeReportDowntime),
+                    style: FilledButton.styleFrom(
+                      minimumSize: const Size.fromHeight(72),
+                      backgroundColor: Theme.of(context).colorScheme.error,
+                      foregroundColor: Theme.of(context).colorScheme.onError,
+                    ),
+                  ),
+                  const SizedBox(height: 16),
+                ],
                 // Only roles that may manage users see the way in.
 
                 if (user.role.can(Permission.manageUsers)) ...[

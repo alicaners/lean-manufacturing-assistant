@@ -95,6 +95,25 @@ void main() {
     verify(() => sender.sendDue('user-1')).called(1);
   });
 
+  test('the network coming back ends the wait after a failure', () async {
+    await enqueue('waiting', now);
+    final operation = (await outbox.nextDue('user-1', now))!;
+    await outbox.markFailed(
+      operation,
+      error: 'NetworkFailure',
+      retryAt: now.add(const Duration(minutes: 5)),
+    );
+    await sync.start('user-1');
+    clearInteractions(sender);
+
+    network.add(true);
+    await pumpEventQueue();
+
+    // Due now, not in five minutes, and sent.
+    expect(await outbox.nextDue('user-1', now), isNotNull);
+    verify(() => sender.sendDue('user-1')).called(1);
+  });
+
   test('after signing out nothing is sent', () async {
     await sync.start('user-1');
     await sync.stop();

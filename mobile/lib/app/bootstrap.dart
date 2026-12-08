@@ -12,6 +12,7 @@ import 'dart:async';
 
 import 'package:lean_assistant/core/offline/outbox_sync.dart';
 import 'package:lean_assistant/features/auth/presentation/auth_state.dart';
+import 'package:lean_assistant/features/andon/data/downtime_outcome_recorder.dart';
 
 /// Shared startup for every flavor.
 Future<void> bootstrap(
@@ -26,6 +27,9 @@ Future<void> bootstrap(
   }
 
   configureDependencies(config);
+
+  // Before anything is sent: the server's answers update the downtimes kept on the phone.
+  getIt<DowntimeOutcomeRecorder>().start();
 
   // Start checking the stored session right away; the splash page waits for it.
   final authBloc = getIt<AuthBloc>()..add(const AuthCheckRequested());

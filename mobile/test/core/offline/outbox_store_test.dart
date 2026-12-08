@@ -126,4 +126,22 @@ void main() {
 
     expect(await outbox.watchWaitingCount('user-1').first, 1);
   });
+
+  test('a waiting operation is due again once its wait is cleared', () async {
+    await enqueue('waiting');
+    final operation = (await outbox.nextDue('user-1', now))!;
+    await outbox.markFailed(
+      operation,
+      error: 'NetworkFailure',
+      retryAt: now.add(const Duration(minutes: 5)),
+    );
+    expect(await outbox.nextDue('user-1', now), isNull);
+
+    await outbox.clearWaits('user-1');
+
+    final due = await outbox.nextDue('user-1', now);
+    expect(due?.operationId, 'waiting');
+    // The failure is still counted: the next pause carries on from there.
+    expect(due?.attempts, 1);
+  });
 }

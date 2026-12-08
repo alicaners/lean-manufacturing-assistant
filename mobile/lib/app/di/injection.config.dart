@@ -48,6 +48,20 @@ import 'package:lean_assistant/features/admin/presentation/user_detail_cubit.dar
     as _i503;
 import 'package:lean_assistant/features/admin/presentation/user_list_cubit.dart'
     as _i153;
+import 'package:lean_assistant/features/andon/data/cached_machine_catalog.dart'
+    as _i444;
+import 'package:lean_assistant/features/andon/data/downtime_outcome_recorder.dart'
+    as _i896;
+import 'package:lean_assistant/features/andon/data/local_downtime_report_repository.dart'
+    as _i76;
+import 'package:lean_assistant/features/andon/domain/downtime_report_repository.dart'
+    as _i395;
+import 'package:lean_assistant/features/andon/domain/machine_catalog.dart'
+    as _i364;
+import 'package:lean_assistant/features/andon/presentation/machine_picker_cubit.dart'
+    as _i598;
+import 'package:lean_assistant/features/andon/presentation/report_downtime_cubit.dart'
+    as _i913;
 import 'package:lean_assistant/features/auth/data/api_auth_repository.dart'
     as _i223;
 import 'package:lean_assistant/features/auth/data/auth_interceptor.dart'
@@ -100,6 +114,12 @@ extension GetItInjectableX on _i174.GetIt {
     gh.lazySingleton<_i361.Dio>(
       () => networkModule.refreshDio(gh<_i345.AppConfig>()),
       instanceName: 'refreshDio',
+    );
+    gh.lazySingleton<_i395.DowntimeReportRepository>(
+      () => _i76.LocalDowntimeReportRepository.withSystemClock(
+        gh<_i362.AppDatabase>(),
+        gh<_i990.OutboxStore>(),
+      ),
     );
     gh.factory<_i809.SyncStatusCubit>(
       () => _i809.SyncStatusCubit(
@@ -154,6 +174,15 @@ extension GetItInjectableX on _i174.GetIt {
     gh.factory<_i972.OrganizationCubit>(
       () => _i972.OrganizationCubit(gh<_i188.OrganizationRepository>()),
     );
+    gh.lazySingleton<_i364.MachineCatalog>(
+      () => _i444.CachedMachineCatalog.withSystemClock(
+        gh<_i150.ApiClient>(),
+        gh<_i362.AppDatabase>(),
+      ),
+    );
+    gh.factory<_i598.MachinePickerCubit>(
+      () => _i598.MachinePickerCubit(gh<_i364.MachineCatalog>()),
+    );
     gh.lazySingleton<_i90.UserAdminRepository>(
       () => _i449.ApiUserAdminRepository(gh<_i150.ApiClient>()),
     );
@@ -173,6 +202,12 @@ extension GetItInjectableX on _i174.GetIt {
     gh.lazySingleton<_i583.GoRouter>(
       () => appModule.router(gh<_i348.AuthBloc>()),
     );
+    gh.lazySingleton<_i896.DowntimeOutcomeRecorder>(
+      () => _i896.DowntimeOutcomeRecorder(
+        gh<_i362.AppDatabase>(),
+        gh<_i177.OutboxSender>(),
+      ),
+    );
     gh.factory<_i501.ChangePasswordCubit>(
       () => _i501.ChangePasswordCubit(
         gh<_i924.AuthRepository>(),
@@ -181,6 +216,12 @@ extension GetItInjectableX on _i174.GetIt {
     );
     gh.factory<_i49.LoginCubit>(
       () => _i49.LoginCubit(gh<_i924.AuthRepository>(), gh<_i348.AuthBloc>()),
+    );
+    gh.factory<_i913.ReportDowntimeCubit>(
+      () => _i913.ReportDowntimeCubit(
+        gh<_i395.DowntimeReportRepository>(),
+        gh<_i1004.OutboxSync>(),
+      ),
     );
     gh.factory<_i705.CreateUserCubit>(
       () => _i705.CreateUserCubit(gh<_i90.UserAdminRepository>()),

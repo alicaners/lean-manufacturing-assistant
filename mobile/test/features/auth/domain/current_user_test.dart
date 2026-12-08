@@ -19,6 +19,24 @@ void main() {
     expect(user.mustChangePassword, isFalse);
   });
 
+  test('reads the plant and the line', () {
+    final user = CurrentUser.fromJson({
+      ..._profile(),
+      'factoryId': 'factory-1',
+      'lineId': 'line-1',
+    });
+
+    expect(user.factoryId, 'factory-1');
+    expect(user.lineId, 'line-1');
+  });
+
+  test('reads a profile kept without plant and line', () {
+    final user = CurrentUser.fromJson(_profile());
+
+    expect(user.factoryId, isNull);
+    expect(user.lineId, isNull);
+  });
+
   test('rejects an unknown role', () {
     expect(
       () => CurrentUser.fromJson(_profile(role: 'Janitor')),
@@ -39,6 +57,8 @@ void main() {
       fullName: 'Demo Teknisyen',
       role: UserRole.technician,
       mustChangePassword: true,
+      factoryId: 'factory-1',
+      lineId: 'line-1',
     );
 
     final copy = CurrentUser.fromJson(user.toJson());
@@ -48,5 +68,7 @@ void main() {
     expect(copy.fullName, user.fullName);
     expect(copy.role, user.role);
     expect(copy.mustChangePassword, user.mustChangePassword);
+    expect(copy.factoryId, user.factoryId);
+    expect(copy.lineId, user.lineId);
   });
 }
