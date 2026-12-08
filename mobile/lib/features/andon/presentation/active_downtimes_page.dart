@@ -43,10 +43,7 @@ class ActiveDowntimesPage extends StatelessWidget {
     if (factoryId == null) {
       return Scaffold(
         appBar: AppBar(title: Text(l10n.activeTitle)),
-        body: EmptyView(
-          message: l10n.activeNoPlant,
-          icon: Icons.factory_outlined,
-        ),
+        body: EmptyView(message: l10n.activeNoPlant, icon: Icons.factory_outlined),
       );
     }
 
@@ -70,6 +67,7 @@ class _ActiveView extends StatefulWidget {
 class _ActiveViewState extends State<_ActiveView> {
   DateTime _now = DateTime.now().toUtc();
   late final Timer _ticker;
+  late final AppLifecycleListener _lifecycle;
 
   @override
   void initState() {
@@ -79,10 +77,15 @@ class _ActiveViewState extends State<_ActiveView> {
       const Duration(seconds: 1),
       (_) => setState(() => _now = DateTime.now().toUtc()),
     );
+    // A phone in a pocket may have been cut off from the hub: ask again on return.
+    _lifecycle = AppLifecycleListener(
+      onResume: () => unawaited(context.read<ActiveDowntimesCubit>().refresh()),
+    );
   }
 
   @override
   void dispose() {
+    _lifecycle.dispose();
     _ticker.cancel();
     super.dispose();
   }
@@ -116,10 +119,7 @@ class _ActiveViewState extends State<_ActiveView> {
                     if (state.downtimes.isEmpty)
                       Padding(
                         padding: const EdgeInsets.only(top: 48),
-                        child: Text(
-                          l10n.activeEmpty,
-                          textAlign: TextAlign.center,
-                        ),
+                        child: Text(l10n.activeEmpty, textAlign: TextAlign.center),
                       )
                     else
                       for (final downtime in state.downtimes)
@@ -161,24 +161,14 @@ class _DowntimeCard extends StatelessWidget {
     final description = downtime.description;
 
     final (background, foreground) = switch (urgencyOf(downtime, now)) {
-      DowntimeUrgency.urgent => (
-        colors.errorContainer,
-        colors.onErrorContainer,
-      ),
-      DowntimeUrgency.warning => (
-        colors.tertiaryContainer,
-        colors.onTertiaryContainer,
-      ),
-      DowntimeUrgency.normal => (
-        colors.surfaceContainerHighest,
-        colors.onSurface,
-      ),
+      DowntimeUrgency.urgent => (colors.errorContainer, colors.onErrorContainer),
+      DowntimeUrgency.warning => (colors.tertiaryContainer, colors.onTertiaryContainer),
+      DowntimeUrgency.normal => (colors.surfaceContainerHighest, colors.onSurface),
     };
 
     final status = switch (downtime) {
       Downtime(status: DowntimeStatus.open) => l10n.activeWaiting,
-      Downtime(:final technicianId) when technicianId == userId =>
-        l10n.activeTakenByYou,
+      Downtime(:final technicianId) when technicianId == userId => l10n.activeTakenByYou,
       _ => l10n.activeTakenByOther,
     };
 
@@ -199,9 +189,7 @@ class _DowntimeCard extends StatelessWidget {
                 children: [
                   Text(
                     machine?.name ?? l10n.activeUnknownMachine,
-                    style: theme.textTheme.titleMedium?.copyWith(
-                      color: foreground,
-                    ),
+                    style: theme.textTheme.titleMedium?.copyWith(color: foreground),
                   ),
                   Text(
                     [

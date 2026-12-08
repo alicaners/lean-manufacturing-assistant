@@ -1,6 +1,9 @@
+import 'dart:async';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lean_assistant/core/error/failure.dart';
 import 'package:lean_assistant/core/error/result.dart';
+import 'package:lean_assistant/features/andon/domain/andon_live_updates.dart';
 import 'package:lean_assistant/features/andon/domain/andon_repository.dart';
 import 'package:lean_assistant/features/andon/domain/downtime.dart';
 import 'package:lean_assistant/features/andon/domain/downtime_reason.dart';
@@ -40,13 +43,23 @@ class _FakeAndon implements AndonRepository {
   ) async => machines;
 }
 
+/// Live news the test sends by hand.
+class _FakeLiveUpdates implements AndonLiveUpdates {
+  final StreamController<void> news = StreamController<void>.broadcast();
+
+  @override
+  Stream<void> get changes => news.stream;
+}
+
 void main() {
   late _FakeAndon andon;
+  late _FakeLiveUpdates live;
   late ActiveDowntimesCubit cubit;
 
   setUp(() {
     andon = _FakeAndon();
-    cubit = ActiveDowntimesCubit(andon);
+    live = _FakeLiveUpdates();
+    cubit = ActiveDowntimesCubit(andon, live);
   });
 
   tearDown(() => cubit.close());
@@ -89,6 +102,38 @@ void main() {
 
     expect(cubit.state.status, ActiveDowntimesStatus.ready);
     expect(cubit.state.downtimes, [_press]);
+    expect(cubit.state.machines['m-1']?.name, 'Pres 1');
+  });
+
+  test('refreshes the list when the hub says a downtime changed', () async {
+    await cubit.load('f-1');
+    final paint = Downtime(
+      id: 'd-2',
+      lineId: 'line-1',
+      machineId: 'm-2',
+      status: DowntimeStatus.open,
+      reason: DowntimeReason.material,
+      reportedById: 'u-2',
+      openedAt: DateTime.utc(2026, 12, 8, 10),
+    );
+    andon.downtimes = Ok([_press, paint]);
+
+    live.news.add(null);
+    await pumpEventQueue();
+
+    expect(cubit.state.downtimes, [_press, paint]);
+  });
+
+  test('loads again on news from the hub when the first load failed', () async {
+    andon.downtimes = const Err(NetworkFailure());
+    await cubit.load('f-1');
+    expect(cubit.state.status, ActiveDowntimesStatus.failed);
+
+    andon.downtimes = Ok([_press]);
+    live.news.add(null);
+    await pumpEventQueue();
+
+    expect(cubit.state.status, ActiveDowntimesStatus.ready);
     expect(cubit.state.machines['m-1']?.name, 'Pres 1');
   });
 }
