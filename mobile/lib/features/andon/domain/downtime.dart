@@ -1,5 +1,6 @@
 import 'package:lean_assistant/features/andon/domain/downtime_reason.dart';
 import 'package:lean_assistant/features/andon/domain/downtime_status.dart';
+import 'package:lean_assistant/core/error/failure.dart';
 
 /// A downtime as the server keeps it (`GET /api/downtimes`), whoever reported it.
 class Downtime {
@@ -44,6 +45,19 @@ class Downtime {
     }
 
     throw const FormatException('Unexpected downtime response.');
+  }
+
+  /// The downtime as it is now, sent along with a 409 when someone else
+  /// changed it first (backend: ConflictWithCurrent). Null for any other failure.
+  static Downtime? currentIn(Failure failure) {
+    if (failure case ConflictFailure(:final problem)) {
+      try {
+        return Downtime.fromJson(problem['downtime']);
+      } on FormatException {
+        return null;
+      }
+    }
+    return null;
   }
 
   final String id;

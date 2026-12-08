@@ -28,8 +28,16 @@ class ApiClient {
     String path, {
     required JsonParser<T> parse,
     Object? body,
+    Map<String, String>? headers,
   }) {
-    return _send(() => _dio.post<Object?>(path, data: body), parse);
+    return _send(
+      () => _dio.post<Object?>(
+        path,
+        data: body,
+        options: Options(headers: headers),
+      ),
+      parse,
+    );
   }
 
   Future<Result<T>> put<T>(

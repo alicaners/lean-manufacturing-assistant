@@ -169,11 +169,11 @@ extension GetItInjectableX on _i174.GetIt {
       ),
     );
     gh.lazySingleton<_i150.ApiClient>(() => _i150.ApiClient(gh<_i361.Dio>()));
+    gh.lazySingleton<_i463.AndonRepository>(
+      () => _i34.ApiAndonRepository.withRandomKeys(gh<_i150.ApiClient>()),
+    );
     gh.lazySingleton<_i188.OrganizationRepository>(
       () => _i321.ApiOrganizationRepository(gh<_i150.ApiClient>()),
-    );
-    gh.lazySingleton<_i463.AndonRepository>(
-      () => _i34.ApiAndonRepository(gh<_i150.ApiClient>()),
     );
     gh.lazySingleton<_i925.AuthRepository>(
       () => _i223.ApiAuthRepository(

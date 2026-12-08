@@ -41,6 +41,21 @@ class _FakeAndon implements AndonRepository {
   Future<Result<Map<String, PlantMachine>>> plantMachines(
     String factoryId,
   ) async => machines;
+
+  // The list is what these tests are about; actions come in their own tests.
+  @override
+  Future<Result<Downtime>> take(String downtimeId) =>
+      throw UnimplementedError();
+
+  @override
+  Future<Result<Downtime>> resolve(String downtimeId, {String? note}) =>
+      throw UnimplementedError();
+
+  @override
+  Future<Result<Downtime>> cancel(
+    String downtimeId, {
+    required String reason,
+  }) => throw UnimplementedError();
 }
 
 /// Live news the test sends by hand.

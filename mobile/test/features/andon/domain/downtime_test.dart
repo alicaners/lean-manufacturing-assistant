@@ -3,6 +3,7 @@ import 'package:lean_assistant/features/andon/domain/downtime.dart';
 import 'package:lean_assistant/features/andon/domain/downtime_reason.dart';
 import 'package:lean_assistant/features/andon/domain/downtime_status.dart';
 import 'package:lean_assistant/features/andon/domain/plant_machine.dart';
+import 'package:lean_assistant/core/error/failure.dart';
 
 Map<String, Object?> _openDowntime() => {
   'id': 'd-1',
@@ -68,5 +69,22 @@ void main() {
     expect(machines.keys, ['m-1', 'm-2']);
     expect(machines['m-1']?.name, 'Pres 1');
     expect(machines['m-1']?.lineName, 'Pres Hattı 1');
+  });
+
+  test('tells who took a downtime from the conflict the server answered', () {
+    final conflict = ConflictFailure(
+      problem: {
+        'title': 'Only an open downtime can be taken or cancelled.',
+        'downtime': {
+          ..._openDowntime(),
+          'status': 'InProgress',
+          'technicianId': 'tech-2',
+          'startedAt': '2026-12-08T08:31:00Z',
+        },
+      },
+    );
+
+    expect(Downtime.currentIn(conflict)?.technicianId, 'tech-2');
+    expect(Downtime.currentIn(const NetworkFailure()), isNull);
   });
 }

@@ -4,11 +4,15 @@ import 'package:lean_assistant/core/error/result.dart';
 import 'package:lean_assistant/core/network/api_client.dart';
 import 'package:lean_assistant/features/andon/data/api_andon_repository.dart';
 import 'package:lean_assistant/features/andon/domain/downtime.dart';
+import 'package:lean_assistant/features/andon/domain/downtime_status.dart';
 
-/// A server that answers the downtime list by status; a status without an
-/// answer behaves like a server that cannot be reached.
+/// A server that answers the downtime list by status and the actions by path;
+/// anything without an answer behaves like a server that cannot be reached.
 class _FakeApi implements ApiClient {
   final Map<String, Object?> byStatus = {};
+  final Map<String, Object?> byPath = {};
+  final List<({String path, Object? body, Map<String, String>? headers})>
+  posted = [];
 
   @override
   Future<Result<T>> get<T>(
@@ -20,10 +24,25 @@ class _FakeApi implements ApiClient {
     if (!byStatus.containsKey(status)) {
       return const Err(NetworkFailure());
     }
-
-    final answer = byStatus[status];
-    return answer is Failure ? Err(answer) : Ok(parse(answer));
+    return _answer(byStatus[status], parse);
   }
+
+  @override
+  Future<Result<T>> post<T>(
+    String path, {
+    required JsonParser<T> parse,
+    Object? body,
+    Map<String, String>? headers,
+  }) async {
+    posted.add((path: path, body: body, headers: headers));
+    if (!byPath.containsKey(path)) {
+      return const Err(NetworkFailure());
+    }
+    return _answer(byPath[path], parse);
+  }
+
+  static Result<T> _answer<T>(Object? answer, JsonParser<T> parse) =>
+      answer is Failure ? Err(answer) : Ok(parse(answer));
 
   @override
   dynamic noSuchMethod(Invocation invocation) =>
@@ -35,7 +54,12 @@ Map<String, Object?> _page(List<Map<String, Object?>> items) => {
   'nextCursor': null,
 };
 
-Map<String, Object?> _downtime(String id, String status, String openedAt) => {
+Map<String, Object?> _downtime(
+  String id,
+  String status,
+  String openedAt, {
+  String? technicianId,
+}) => {
   'id': id,
   'lineId': 'line-1',
   'machineId': 'm-$id',
@@ -43,6 +67,7 @@ Map<String, Object?> _downtime(String id, String status, String openedAt) => {
   'reason': 'Electrical',
   'reportedById': 'u-1',
   'openedAt': openedAt,
+  'technicianId': technicianId,
 };
 
 void main() {
@@ -51,7 +76,7 @@ void main() {
 
   setUp(() {
     api = _FakeApi();
-    repository = ApiAndonRepository(api);
+    repository = ApiAndonRepository(api, () => 'key-1');
   });
 
   test(
@@ -82,5 +107,34 @@ void main() {
     final result = await repository.activeDowntimes();
 
     expect((result as Err).failure, isA<ServerFailure>());
+  });
+
+  test('takes a downtime with its own Idempotency-Key', () async {
+    api.byPath['/api/downtimes/d-1/start'] = _downtime(
+      'd-1',
+      'InProgress',
+      '2026-12-08T09:00:00Z',
+      technicianId: 'tech-1',
+    );
+
+    final result = await repository.take('d-1');
+
+    expect((result as Ok<Downtime>).value.status, DowntimeStatus.inProgress);
+    expect(api.posted.single.headers, {'Idempotency-Key': 'key-1'});
+  });
+
+  test('sends the note with a resolve and the reason with a cancel', () async {
+    await repository.resolve('d-1', note: 'Kalıp değişti');
+    await repository.cancel('d-2', reason: 'Yanlışlıkla bildirildi');
+
+    // Compared apart: a record compares the maps inside it by identity, not content.
+    expect(api.posted.map((request) => request.path), [
+      '/api/downtimes/d-1/resolve',
+      '/api/downtimes/d-2/cancel',
+    ]);
+    expect(api.posted.map((request) => request.body), [
+      {'note': 'Kalıp değişti'},
+      {'reason': 'Yanlışlıkla bildirildi'},
+    ]);
   });
 }

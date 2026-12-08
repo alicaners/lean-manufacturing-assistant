@@ -14,6 +14,7 @@ import 'package:lean_assistant/features/andon/domain/downtime_status.dart';
 import 'package:lean_assistant/features/andon/domain/plant_machine.dart';
 import 'package:lean_assistant/features/andon/presentation/active_downtimes_cubit.dart';
 import 'package:lean_assistant/features/andon/presentation/active_downtimes_state.dart';
+import 'package:lean_assistant/features/andon/presentation/andon_colors.dart';
 import 'package:lean_assistant/features/andon/presentation/andon_labels.dart';
 import 'package:lean_assistant/features/andon/presentation/downtime_urgency.dart';
 import 'package:lean_assistant/features/auth/presentation/auth_bloc.dart';
@@ -43,7 +44,10 @@ class ActiveDowntimesPage extends StatelessWidget {
     if (factoryId == null) {
       return Scaffold(
         appBar: AppBar(title: Text(l10n.activeTitle)),
-        body: EmptyView(message: l10n.activeNoPlant, icon: Icons.factory_outlined),
+        body: EmptyView(
+          message: l10n.activeNoPlant,
+          icon: Icons.factory_outlined,
+        ),
       );
     }
 
@@ -119,7 +123,10 @@ class _ActiveViewState extends State<_ActiveView> {
                     if (state.downtimes.isEmpty)
                       Padding(
                         padding: const EdgeInsets.only(top: 48),
-                        child: Text(l10n.activeEmpty, textAlign: TextAlign.center),
+                        child: Text(
+                          l10n.activeEmpty,
+                          textAlign: TextAlign.center,
+                        ),
                       )
                     else
                       for (final downtime in state.downtimes)
@@ -161,14 +168,22 @@ class _DowntimeCard extends StatelessWidget {
     final description = downtime.description;
 
     final (background, foreground) = switch (urgencyOf(downtime, now)) {
-      DowntimeUrgency.urgent => (colors.errorContainer, colors.onErrorContainer),
-      DowntimeUrgency.warning => (colors.tertiaryContainer, colors.onTertiaryContainer),
-      DowntimeUrgency.normal => (colors.surfaceContainerHighest, colors.onSurface),
+      DowntimeUrgency.urgent => (
+        colors.errorContainer,
+        colors.onErrorContainer,
+      ),
+      // Amber, not the theme's tertiary colour: on the shop floor amber means "hurry".
+      DowntimeUrgency.warning => AndonColors.warning(theme.brightness),
+      DowntimeUrgency.normal => (
+        colors.surfaceContainerHighest,
+        colors.onSurface,
+      ),
     };
 
     final status = switch (downtime) {
       Downtime(status: DowntimeStatus.open) => l10n.activeWaiting,
-      Downtime(:final technicianId) when technicianId == userId => l10n.activeTakenByYou,
+      Downtime(:final technicianId) when technicianId == userId =>
+        l10n.activeTakenByYou,
       _ => l10n.activeTakenByOther,
     };
 
@@ -189,7 +204,9 @@ class _DowntimeCard extends StatelessWidget {
                 children: [
                   Text(
                     machine?.name ?? l10n.activeUnknownMachine,
-                    style: theme.textTheme.titleMedium?.copyWith(color: foreground),
+                    style: theme.textTheme.titleMedium?.copyWith(
+                      color: foreground,
+                    ),
                   ),
                   Text(
                     [
