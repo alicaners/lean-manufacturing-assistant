@@ -34,25 +34,32 @@ class CurrentUser {
     required this.fullName,
     required this.role,
     required this.mustChangePassword,
+    this.factoryId,
+    this.lineId,
   });
 
   /// Throws [FormatException] if a field is missing, has the wrong type,
-  /// or the role is unknown.
+  /// or the role is unknown. The plant and the line may be missing: a profile
+  /// kept by an older app version has neither.
   factory CurrentUser.fromJson(Object? json) {
-    if (json case {
-      'id': final String id,
-      'userName': final String userName,
-      'fullName': final String fullName,
-      'role': final String role,
-      'mustChangePassword': final bool mustChangePassword,
-    }) {
-      return CurrentUser(
-        id: id,
-        userName: userName,
-        fullName: fullName,
-        role: UserRole.parse(role),
-        mustChangePassword: mustChangePassword,
-      );
+    if (json case final Map<String, Object?> map) {
+      if (map case {
+        'id': final String id,
+        'userName': final String userName,
+        'fullName': final String fullName,
+        'role': final String role,
+        'mustChangePassword': final bool mustChangePassword,
+      }) {
+        return CurrentUser(
+          id: id,
+          userName: userName,
+          fullName: fullName,
+          role: UserRole.parse(role),
+          mustChangePassword: mustChangePassword,
+          factoryId: _optionalText(map['factoryId']),
+          lineId: _optionalText(map['lineId']),
+        );
+      }
     }
 
     throw const FormatException('Unexpected user response.');
@@ -64,6 +71,12 @@ class CurrentUser {
   final UserRole role;
   final bool mustChangePassword;
 
+  /// Empty only for a system admin.
+  final String? factoryId;
+
+  /// Set for operators and supervisors assigned to one line.
+  final String? lineId;
+
   /// The same shape as the API's response, so [CurrentUser.fromJson] reads both.
   Map<String, Object?> toJson() => {
     'id': id,
@@ -71,5 +84,9 @@ class CurrentUser {
     'fullName': fullName,
     'role': role.apiName,
     'mustChangePassword': mustChangePassword,
+    'factoryId': factoryId,
+    'lineId': lineId,
   };
+
+  static String? _optionalText(Object? value) => value is String ? value : null;
 }

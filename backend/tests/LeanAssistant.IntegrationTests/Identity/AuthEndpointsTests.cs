@@ -3,6 +3,8 @@ using System.Net.Http.Headers;
 using System.Net.Http.Json;
 using LeanAssistant.Api.Identity;
 using LeanAssistant.Application.Identity;
+using LeanAssistant.Domain.Identity;
+using LeanAssistant.IntegrationTests.Organization;
 
 namespace LeanAssistant.IntegrationTests.Identity;
 
@@ -10,6 +12,7 @@ namespace LeanAssistant.IntegrationTests.Identity;
 public sealed class AuthEndpointsTests(ApiFactory factory)
 {
     private readonly HttpClient _client = factory.CreateClient();
+    private readonly IdentityTestClient _api = new(factory.CreateClient());
 
     [Fact]
     public async Task Health_check_is_public()
@@ -39,8 +42,29 @@ public sealed class AuthEndpointsTests(ApiFactory factory)
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         var me = await response.Content.ReadFromJsonAsync<CurrentUserResponse>();
         Assert.NotNull(me);
-        Assert.Equal(ApiFactory.AdminUserName, me.UserName);
+               Assert.Equal(ApiFactory.AdminUserName, me.UserName);
         Assert.Equal("Admin", me.Role);
+
+        // The system admin belongs to no plant.
+        Assert.Null(me.FactoryId);
+        Assert.Null(me.LineId);
+    }
+
+    [Fact]
+    public async Task Profile_tells_an_operator_their_plant_and_line()
+    {
+        var admin = await _api.LoginAsAdminAsync();
+        var plant = await _api.CreatePlantAsync(admin);
+        var machine = await _api.CreateMachineAsync(admin, plant.Id);
+        var operatorUser = await _api.CreateSignedInUserAsync(
+            admin, Role.Operator, plant.Id, machine.LineId);
+
+        var response = await _api.SendAsync(HttpMethod.Get, "/api/auth/me", operatorUser.Tokens);
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        var me = await IdentityTestClient.ReadAsync<CurrentUserResponse>(response);
+        Assert.Equal(plant.Id, me.FactoryId);
+        Assert.Equal(machine.LineId, me.LineId);
     }
 
     [Fact]
