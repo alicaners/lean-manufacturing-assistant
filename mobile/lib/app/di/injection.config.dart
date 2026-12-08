@@ -48,12 +48,16 @@ import 'package:lean_assistant/features/admin/presentation/user_detail_cubit.dar
     as _i503;
 import 'package:lean_assistant/features/admin/presentation/user_list_cubit.dart'
     as _i153;
+import 'package:lean_assistant/features/andon/data/api_andon_repository.dart'
+    as _i34;
 import 'package:lean_assistant/features/andon/data/cached_machine_catalog.dart'
     as _i444;
 import 'package:lean_assistant/features/andon/data/downtime_outcome_recorder.dart'
     as _i896;
 import 'package:lean_assistant/features/andon/data/local_downtime_report_repository.dart'
     as _i76;
+import 'package:lean_assistant/features/andon/domain/andon_repository.dart'
+    as _i463;
 import 'package:lean_assistant/features/andon/domain/downtime_report_repository.dart'
     as _i395;
 import 'package:lean_assistant/features/andon/domain/machine_catalog.dart'
@@ -147,6 +151,9 @@ extension GetItInjectableX on _i174.GetIt {
     gh.lazySingleton<_i150.ApiClient>(() => _i150.ApiClient(gh<_i361.Dio>()));
     gh.lazySingleton<_i188.OrganizationRepository>(
       () => _i321.ApiOrganizationRepository(gh<_i150.ApiClient>()),
+    );
+    gh.lazySingleton<_i463.AndonRepository>(
+      () => _i34.ApiAndonRepository(gh<_i150.ApiClient>()),
     );
     gh.lazySingleton<_i924.AuthRepository>(
       () => _i223.ApiAuthRepository(
