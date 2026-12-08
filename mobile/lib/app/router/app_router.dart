@@ -10,6 +10,7 @@ import 'package:lean_assistant/features/admin/presentation/organization_page.dar
 import 'package:lean_assistant/features/admin/presentation/user_detail_page.dart';
 import 'package:lean_assistant/features/admin/presentation/users_page.dart';
 import 'package:lean_assistant/features/andon/presentation/machine_picker_page.dart';
+import 'package:lean_assistant/features/andon/presentation/report_downtime_page.dart';
 import 'package:lean_assistant/features/andon/presentation/qr_scanner_page.dart';
 import 'package:lean_assistant/features/auth/domain/current_user.dart';
 import 'package:lean_assistant/features/auth/domain/permission.dart';
@@ -117,6 +118,10 @@ GoRouter createRouter(AuthBloc authBloc) {
           final ManagedUser user => EditAccessPage(user: user),
           _ => const NotFoundPage(),
         },
+      ),
+      GoRoute(
+        path: AppRoutes.report,
+        builder: (context, state) => const ReportDowntimePage(),
       ),
       GoRoute(
         path: AppRoutes.reportMachine,
