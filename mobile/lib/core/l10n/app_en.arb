@@ -164,5 +164,14 @@
   "rejectionAlreadyActive": "This machine already has an open downtime.",
   "rejectionNotAllowed": "You may not report a downtime for this machine.",
   "rejectionMachineNotFound": "This machine no longer exists.",
-  "rejectionInvalid": "The report was not accepted."
+  "rejectionInvalid": "The report was not accepted.",
+  "homeActiveDowntimes": "Active downtimes",
+  "activeTitle": "Active downtimes",
+  "activeEmpty": "No active downtimes right now.",
+  "activeNoPlant": "You are not assigned to a plant.",
+  "activeWaiting": "Waiting for a technician",
+  "activeTakenByYou": "You took it",
+  "activeTakenByOther": "Taken by another technician",
+  "activeUnknownMachine": "Unknown machine",
+  "activeElapsedHours": "{hours} h {minutes} min"
 }

@@ -1087,6 +1087,60 @@ abstract class AppLocalizations {
   /// In tr, this message translates to:
   /// **'Bildirim kabul edilmedi.'**
   String get rejectionInvalid;
+
+  /// Home page button that opens the active downtimes for technicians.
+  ///
+  /// In tr, this message translates to:
+  /// **'Aktif duruşlar'**
+  String get homeActiveDowntimes;
+
+  /// No description provided for @activeTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Aktif duruşlar'**
+  String get activeTitle;
+
+  /// No description provided for @activeEmpty.
+  ///
+  /// In tr, this message translates to:
+  /// **'Şu an aktif duruş yok.'**
+  String get activeEmpty;
+
+  /// No description provided for @activeNoPlant.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bir fabrikaya atanmamışsınız.'**
+  String get activeNoPlant;
+
+  /// No description provided for @activeWaiting.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bakımcı bekleniyor'**
+  String get activeWaiting;
+
+  /// No description provided for @activeTakenByYou.
+  ///
+  /// In tr, this message translates to:
+  /// **'Siz üstlendiniz'**
+  String get activeTakenByYou;
+
+  /// No description provided for @activeTakenByOther.
+  ///
+  /// In tr, this message translates to:
+  /// **'Başka bir teknisyen üstlendi'**
+  String get activeTakenByOther;
+
+  /// No description provided for @activeUnknownMachine.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bilinmeyen makine'**
+  String get activeUnknownMachine;
+
+  /// How long a machine has been down, from one hour on.
+  ///
+  /// In tr, this message translates to:
+  /// **'{hours} sa {minutes} dk'**
+  String activeElapsedHours(int hours, int minutes);
 }
 
 class _AppLocalizationsDelegate

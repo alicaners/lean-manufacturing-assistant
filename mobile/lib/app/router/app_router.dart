@@ -9,6 +9,7 @@ import 'package:lean_assistant/features/admin/presentation/machine_page.dart';
 import 'package:lean_assistant/features/admin/presentation/organization_page.dart';
 import 'package:lean_assistant/features/admin/presentation/user_detail_page.dart';
 import 'package:lean_assistant/features/admin/presentation/users_page.dart';
+import 'package:lean_assistant/features/andon/presentation/active_downtimes_page.dart';
 import 'package:lean_assistant/features/andon/presentation/machine_picker_page.dart';
 import 'package:lean_assistant/features/andon/presentation/report_downtime_page.dart';
 import 'package:lean_assistant/features/andon/presentation/qr_scanner_page.dart';
@@ -40,6 +41,7 @@ abstract final class AppRoutes {
   static const String report = '/report';
   static const String reportMachine = '/report/machine';
   static const String scanQr = '/report/machine/scan';
+  static const String activeDowntimes = '/active-downtimes';
 
   /// The address of one machine's page.
   static String machineOf(String id) => '/organization/machines/$id';
@@ -131,6 +133,10 @@ GoRouter createRouter(AuthBloc authBloc) {
         path: AppRoutes.scanQr,
         builder: (context, state) => const QrScannerPage(),
       ),
+      GoRoute(
+        path: AppRoutes.activeDowntimes,
+        builder: (context, state) => const ActiveDowntimesPage(),
+      ),
     ],
     errorBuilder: (context, state) => const NotFoundPage(),
   );
@@ -150,6 +156,7 @@ const Map<String, Permission> _requiredPermissions = {
   AppRoutes.users: Permission.manageUsers,
   AppRoutes.organization: Permission.manageOrganization,
   AppRoutes.report: Permission.reportDowntime,
+  AppRoutes.activeDowntimes: Permission.resolveDowntime,
 };
 
 /// Where the user should be instead of [location], or null to stay there.

@@ -550,4 +550,33 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get rejectionInvalid => 'Bildirim kabul edilmedi.';
+
+  @override
+  String get homeActiveDowntimes => 'Aktif duruşlar';
+
+  @override
+  String get activeTitle => 'Aktif duruşlar';
+
+  @override
+  String get activeEmpty => 'Şu an aktif duruş yok.';
+
+  @override
+  String get activeNoPlant => 'Bir fabrikaya atanmamışsınız.';
+
+  @override
+  String get activeWaiting => 'Bakımcı bekleniyor';
+
+  @override
+  String get activeTakenByYou => 'Siz üstlendiniz';
+
+  @override
+  String get activeTakenByOther => 'Başka bir teknisyen üstlendi';
+
+  @override
+  String get activeUnknownMachine => 'Bilinmeyen makine';
+
+  @override
+  String activeElapsedHours(int hours, int minutes) {
+    return '$hours sa $minutes dk';
+  }
 }

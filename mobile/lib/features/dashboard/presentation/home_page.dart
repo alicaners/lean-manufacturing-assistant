@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'package:lean_assistant/app/di/injection.dart';
 import 'package:lean_assistant/app/router/app_router.dart';
 import 'package:lean_assistant/core/l10n/l10n.dart';
+import 'package:lean_assistant/core/offline/sync_banner.dart';
 import 'package:lean_assistant/core/widgets/empty_view.dart';
 import 'package:lean_assistant/features/auth/domain/permission.dart';
 import 'package:lean_assistant/features/auth/presentation/auth_bloc.dart';
@@ -11,7 +12,6 @@ import 'package:lean_assistant/features/auth/presentation/auth_state.dart';
 import 'package:lean_assistant/features/auth/presentation/user_role_label.dart';
 import 'package:lean_assistant/features/dashboard/presentation/server_status_card.dart';
 import 'package:lean_assistant/features/dashboard/presentation/server_status_cubit.dart';
-import 'package:lean_assistant/core/offline/sync_banner.dart';
 
 /// Temporary home page until the real dashboard is built.
 class HomePage extends StatelessWidget {
@@ -67,8 +67,19 @@ class HomePage extends StatelessWidget {
                   ),
                   const SizedBox(height: 16),
                 ],
+                // A technician's first stop: what is waiting for them.
+                if (user.role.can(Permission.resolveDowntime)) ...[
+                  FilledButton.icon(
+                    onPressed: () => context.push(AppRoutes.activeDowntimes),
+                    icon: const Icon(Icons.handyman_outlined, size: 32),
+                    label: Text(l10n.homeActiveDowntimes),
+                    style: FilledButton.styleFrom(
+                      minimumSize: const Size.fromHeight(72),
+                    ),
+                  ),
+                  const SizedBox(height: 16),
+                ],
                 // Only roles that may manage users see the way in.
-
                 if (user.role.can(Permission.manageUsers)) ...[
                   OutlinedButton.icon(
                     onPressed: () => context.push(AppRoutes.users),

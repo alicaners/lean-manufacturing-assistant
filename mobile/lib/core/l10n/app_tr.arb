@@ -841,5 +841,33 @@
   "rejectionAlreadyActive": "Bu makinede zaten açık bir duruş var.",
   "rejectionNotAllowed": "Bu makine için duruş bildirme yetkiniz yok.",
   "rejectionMachineNotFound": "Bu makine artık tanımlı değil.",
-  "rejectionInvalid": "Bildirim kabul edilmedi."
+  "rejectionInvalid": "Bildirim kabul edilmedi.",
+
+  "homeActiveDowntimes": "Aktif duruşlar",
+  "@homeActiveDowntimes": {
+    "description": "Home page button that opens the active downtimes for technicians."
+  },
+
+  "activeTitle": "Aktif duruşlar",
+  "activeEmpty": "Şu an aktif duruş yok.",
+  "activeNoPlant": "Bir fabrikaya atanmamışsınız.",
+  "activeWaiting": "Bakımcı bekleniyor",
+  "activeTakenByYou": "Siz üstlendiniz",
+  "activeTakenByOther": "Başka bir teknisyen üstlendi",
+  "activeUnknownMachine": "Bilinmeyen makine",
+
+  "activeElapsedHours": "{hours} sa {minutes} dk",
+  "@activeElapsedHours": {
+    "description": "How long a machine has been down, from one hour on.",
+    "placeholders": {
+      "hours": {
+        "type": "int",
+        "example": "1"
+      },
+      "minutes": {
+        "type": "int",
+        "example": "12"
+      }
+    }
+  }
 }

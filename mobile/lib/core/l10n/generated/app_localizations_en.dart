@@ -565,4 +565,33 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get rejectionInvalid => 'The report was not accepted.';
+
+  @override
+  String get homeActiveDowntimes => 'Active downtimes';
+
+  @override
+  String get activeTitle => 'Active downtimes';
+
+  @override
+  String get activeEmpty => 'No active downtimes right now.';
+
+  @override
+  String get activeNoPlant => 'You are not assigned to a plant.';
+
+  @override
+  String get activeWaiting => 'Waiting for a technician';
+
+  @override
+  String get activeTakenByYou => 'You took it';
+
+  @override
+  String get activeTakenByOther => 'Taken by another technician';
+
+  @override
+  String get activeUnknownMachine => 'Unknown machine';
+
+  @override
+  String activeElapsedHours(int hours, int minutes) {
+    return '$hours h $minutes min';
+  }
 }
