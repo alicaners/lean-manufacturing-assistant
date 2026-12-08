@@ -500,4 +500,69 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get qrScannerHint => 'Point the camera at the machine\'s QR label.';
+
+  @override
+  String get homeReportDowntime => 'Report a downtime';
+
+  @override
+  String get reportTitle => 'Report a downtime';
+
+  @override
+  String get reportChooseMachine => 'Choose the machine';
+
+  @override
+  String get reportChangeMachine => 'Change';
+
+  @override
+  String get reportReasonLabel => 'Reason';
+
+  @override
+  String get reasonMechanical => 'Mechanical';
+
+  @override
+  String get reasonElectrical => 'Electrical';
+
+  @override
+  String get reasonMaterial => 'Material';
+
+  @override
+  String get reasonQuality => 'Quality';
+
+  @override
+  String get reportDescription => 'Note (optional)';
+
+  @override
+  String get reportSubmit => 'Report the downtime';
+
+  @override
+  String get reportSaved => 'Downtime saved. Follow its state below.';
+
+  @override
+  String get reportRecent => 'My recent reports';
+
+  @override
+  String get reportNoRecent => 'You have not reported a downtime yet.';
+
+  @override
+  String get syncStatePending => 'Kept on this phone';
+
+  @override
+  String get syncStateAccepted => 'Received by the server';
+
+  @override
+  String get syncStateRejected => 'Refused';
+
+  @override
+  String get rejectionAlreadyActive =>
+      'This machine already has an open downtime.';
+
+  @override
+  String get rejectionNotAllowed =>
+      'You may not report a downtime for this machine.';
+
+  @override
+  String get rejectionMachineNotFound => 'This machine no longer exists.';
+
+  @override
+  String get rejectionInvalid => 'The server did not accept the report.';
 }

@@ -60,6 +60,8 @@ import 'package:lean_assistant/features/andon/domain/machine_catalog.dart'
     as _i364;
 import 'package:lean_assistant/features/andon/presentation/machine_picker_cubit.dart'
     as _i598;
+import 'package:lean_assistant/features/andon/presentation/report_downtime_cubit.dart'
+    as _i913;
 import 'package:lean_assistant/features/auth/data/api_auth_repository.dart'
     as _i223;
 import 'package:lean_assistant/features/auth/data/auth_interceptor.dart'
@@ -214,6 +216,12 @@ extension GetItInjectableX on _i174.GetIt {
     );
     gh.factory<_i49.LoginCubit>(
       () => _i49.LoginCubit(gh<_i924.AuthRepository>(), gh<_i348.AuthBloc>()),
+    );
+    gh.factory<_i913.ReportDowntimeCubit>(
+      () => _i913.ReportDowntimeCubit(
+        gh<_i395.DowntimeReportRepository>(),
+        gh<_i1004.OutboxSync>(),
+      ),
     );
     gh.factory<_i705.CreateUserCubit>(
       () => _i705.CreateUserCubit(gh<_i90.UserAdminRepository>()),

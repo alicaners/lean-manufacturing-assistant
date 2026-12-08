@@ -774,8 +774,72 @@
     "description": "Title of the camera page."
   },
 
-  "qrScannerHint": "Kamerayı makinenin QR etiketine tutun.",
+   "qrScannerHint": "Kamerayı makinenin QR etiketine tutun.",
   "@qrScannerHint": {
     "description": "Hint shown over the camera picture."
-  }
-} 
+  },
+
+  "homeReportDowntime": "Duruş bildir",
+  "@homeReportDowntime": {
+    "description": "Home page button that opens the downtime report page."
+  },
+
+  "reportTitle": "Duruş bildir",
+  "@reportTitle": {
+    "description": "Title of the downtime report page."
+  },
+
+  "reportChooseMachine": "Makine seç",
+  "@reportChooseMachine": {
+    "description": "Big button that opens the machine picker."
+  },
+
+  "reportChangeMachine": "Değiştir",
+  "@reportChangeMachine": {
+    "description": "Button next to the chosen machine to choose another one."
+  },
+
+  "reportReasonLabel": "Duruş sebebi",
+  "@reportReasonLabel": {
+    "description": "Heading above the reason buttons."
+  },
+
+  "reasonMechanical": "Mekanik",
+  "reasonElectrical": "Elektrik",
+  "reasonMaterial": "Malzeme",
+  "reasonQuality": "Kalite",
+
+  "reportDescription": "Açıklama (isteğe bağlı)",
+  "@reportDescription": {
+    "description": "Optional note about the downtime."
+  },
+
+  "reportSubmit": "Duruşu bildir",
+  "@reportSubmit": {
+    "description": "Button that saves and sends the report."
+  },
+
+  "reportSaved": "Duruş kaydedildi. Durumunu aşağıdan izleyebilirsiniz.",
+  "@reportSaved": {
+    "description": "Snackbar after a downtime was saved on the phone."
+  },
+
+  "reportRecent": "Son bildirdiklerim",
+  "@reportRecent": {
+    "description": "Heading of the user's latest reports."
+  },
+
+  "reportNoRecent": "Henüz duruş bildirmediniz.",
+  "@reportNoRecent": {
+    "description": "Shown instead of the list when the user has no reports on this phone."
+  },
+
+  "syncStatePending": "Cihazda kayıtlı",
+  "syncStateAccepted": "Sunucuya iletildi",
+  "syncStateRejected": "Reddedildi",
+
+  "rejectionAlreadyActive": "Bu makinede zaten açık bir duruş var.",
+  "rejectionNotAllowed": "Bu makine için duruş bildirme yetkiniz yok.",
+  "rejectionMachineNotFound": "Bu makine artık tanımlı değil.",
+  "rejectionInvalid": "Bildirim sunucu tarafından kabul edilmedi."
+}

@@ -961,6 +961,132 @@ abstract class AppLocalizations {
   /// In tr, this message translates to:
   /// **'Kamerayı makinenin QR etiketine tutun.'**
   String get qrScannerHint;
+
+  /// Home page button that opens the downtime report page.
+  ///
+  /// In tr, this message translates to:
+  /// **'Duruş bildir'**
+  String get homeReportDowntime;
+
+  /// Title of the downtime report page.
+  ///
+  /// In tr, this message translates to:
+  /// **'Duruş bildir'**
+  String get reportTitle;
+
+  /// Big button that opens the machine picker.
+  ///
+  /// In tr, this message translates to:
+  /// **'Makine seç'**
+  String get reportChooseMachine;
+
+  /// Button next to the chosen machine to choose another one.
+  ///
+  /// In tr, this message translates to:
+  /// **'Değiştir'**
+  String get reportChangeMachine;
+
+  /// Heading above the reason buttons.
+  ///
+  /// In tr, this message translates to:
+  /// **'Duruş sebebi'**
+  String get reportReasonLabel;
+
+  /// No description provided for @reasonMechanical.
+  ///
+  /// In tr, this message translates to:
+  /// **'Mekanik'**
+  String get reasonMechanical;
+
+  /// No description provided for @reasonElectrical.
+  ///
+  /// In tr, this message translates to:
+  /// **'Elektrik'**
+  String get reasonElectrical;
+
+  /// No description provided for @reasonMaterial.
+  ///
+  /// In tr, this message translates to:
+  /// **'Malzeme'**
+  String get reasonMaterial;
+
+  /// No description provided for @reasonQuality.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kalite'**
+  String get reasonQuality;
+
+  /// Optional note about the downtime.
+  ///
+  /// In tr, this message translates to:
+  /// **'Açıklama (isteğe bağlı)'**
+  String get reportDescription;
+
+  /// Button that saves and sends the report.
+  ///
+  /// In tr, this message translates to:
+  /// **'Duruşu bildir'**
+  String get reportSubmit;
+
+  /// Snackbar after a downtime was saved on the phone.
+  ///
+  /// In tr, this message translates to:
+  /// **'Duruş kaydedildi. Durumunu aşağıdan izleyebilirsiniz.'**
+  String get reportSaved;
+
+  /// Heading of the user's latest reports.
+  ///
+  /// In tr, this message translates to:
+  /// **'Son bildirdiklerim'**
+  String get reportRecent;
+
+  /// Shown instead of the list when the user has no reports on this phone.
+  ///
+  /// In tr, this message translates to:
+  /// **'Henüz duruş bildirmediniz.'**
+  String get reportNoRecent;
+
+  /// No description provided for @syncStatePending.
+  ///
+  /// In tr, this message translates to:
+  /// **'Cihazda kayıtlı'**
+  String get syncStatePending;
+
+  /// No description provided for @syncStateAccepted.
+  ///
+  /// In tr, this message translates to:
+  /// **'Sunucuya iletildi'**
+  String get syncStateAccepted;
+
+  /// No description provided for @syncStateRejected.
+  ///
+  /// In tr, this message translates to:
+  /// **'Reddedildi'**
+  String get syncStateRejected;
+
+  /// No description provided for @rejectionAlreadyActive.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu makinede zaten açık bir duruş var.'**
+  String get rejectionAlreadyActive;
+
+  /// No description provided for @rejectionNotAllowed.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu makine için duruş bildirme yetkiniz yok.'**
+  String get rejectionNotAllowed;
+
+  /// No description provided for @rejectionMachineNotFound.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu makine artık tanımlı değil.'**
+  String get rejectionMachineNotFound;
+
+  /// No description provided for @rejectionInvalid.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bildirim sunucu tarafından kabul edilmedi.'**
+  String get rejectionInvalid;
 }
 
 class _AppLocalizationsDelegate

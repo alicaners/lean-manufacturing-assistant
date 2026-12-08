@@ -486,4 +486,69 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get qrScannerHint => 'Kamerayı makinenin QR etiketine tutun.';
+
+  @override
+  String get homeReportDowntime => 'Duruş bildir';
+
+  @override
+  String get reportTitle => 'Duruş bildir';
+
+  @override
+  String get reportChooseMachine => 'Makine seç';
+
+  @override
+  String get reportChangeMachine => 'Değiştir';
+
+  @override
+  String get reportReasonLabel => 'Duruş sebebi';
+
+  @override
+  String get reasonMechanical => 'Mekanik';
+
+  @override
+  String get reasonElectrical => 'Elektrik';
+
+  @override
+  String get reasonMaterial => 'Malzeme';
+
+  @override
+  String get reasonQuality => 'Kalite';
+
+  @override
+  String get reportDescription => 'Açıklama (isteğe bağlı)';
+
+  @override
+  String get reportSubmit => 'Duruşu bildir';
+
+  @override
+  String get reportSaved =>
+      'Duruş kaydedildi. Durumunu aşağıdan izleyebilirsiniz.';
+
+  @override
+  String get reportRecent => 'Son bildirdiklerim';
+
+  @override
+  String get reportNoRecent => 'Henüz duruş bildirmediniz.';
+
+  @override
+  String get syncStatePending => 'Cihazda kayıtlı';
+
+  @override
+  String get syncStateAccepted => 'Sunucuya iletildi';
+
+  @override
+  String get syncStateRejected => 'Reddedildi';
+
+  @override
+  String get rejectionAlreadyActive => 'Bu makinede zaten açık bir duruş var.';
+
+  @override
+  String get rejectionNotAllowed =>
+      'Bu makine için duruş bildirme yetkiniz yok.';
+
+  @override
+  String get rejectionMachineNotFound => 'Bu makine artık tanımlı değil.';
+
+  @override
+  String get rejectionInvalid => 'Bildirim sunucu tarafından kabul edilmedi.';
 }
