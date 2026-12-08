@@ -134,5 +134,14 @@
   "syncSending": "Sending {count} change(s)…",
   "profileSignOutPendingTitle": "Changes not sent yet",
   "profileSignOutPendingMessage": "{count} of your changes have not reached the server yet. If you sign out, they will not be sent until you sign in with this account again.",
-  "profileSignOutPendingConfirm": "Sign out anyway"
+   "profileSignOutPendingConfirm": "Sign out anyway",
+  "machinePickerTitle": "Choose a machine",
+  "machinePickerScan": "Scan the QR label",
+  "machinePickerSearch": "Machine name or code",
+  "machinePickerNoLine": "No line is assigned to you. Scan the machine's QR label.",
+  "machinePickerNoMatch": "No machine matches the search.",
+  "machinePickerNotLabel": "This is not a machine label.",
+  "machinePickerUnknownMachine": "No machine has this label.",
+  "qrScannerTitle": "Scan QR",
+  "qrScannerHint": "Point the camera at the machine's QR label."
 }

@@ -458,4 +458,32 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get profileSignOutPendingConfirm => 'Yine de çık';
+
+  @override
+  String get machinePickerTitle => 'Makine seç';
+
+  @override
+  String get machinePickerScan => 'QR etiketini okut';
+
+  @override
+  String get machinePickerSearch => 'Makine adı veya kodu';
+
+  @override
+  String get machinePickerNoLine =>
+      'Size bir hat atanmamış. Makinenin QR etiketini okutun.';
+
+  @override
+  String get machinePickerNoMatch => 'Aramayla eşleşen makine yok.';
+
+  @override
+  String get machinePickerNotLabel => 'Bu bir makine etiketi değil.';
+
+  @override
+  String get machinePickerUnknownMachine => 'Bu etiketin makinesi bulunamadı.';
+
+  @override
+  String get qrScannerTitle => 'QR okut';
+
+  @override
+  String get qrScannerHint => 'Kamerayı makinenin QR etiketine tutun.';
 }

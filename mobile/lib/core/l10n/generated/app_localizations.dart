@@ -907,6 +907,60 @@ abstract class AppLocalizations {
   /// In tr, this message translates to:
   /// **'Yine de çık'**
   String get profileSignOutPendingConfirm;
+
+  /// Title of the page where the machine of a downtime is chosen.
+  ///
+  /// In tr, this message translates to:
+  /// **'Makine seç'**
+  String get machinePickerTitle;
+
+  /// Big button that opens the camera to read a machine label.
+  ///
+  /// In tr, this message translates to:
+  /// **'QR etiketini okut'**
+  String get machinePickerScan;
+
+  /// Search box above the machines of the user's line.
+  ///
+  /// In tr, this message translates to:
+  /// **'Makine adı veya kodu'**
+  String get machinePickerSearch;
+
+  /// Shown instead of the machine list to a user without a line.
+  ///
+  /// In tr, this message translates to:
+  /// **'Size bir hat atanmamış. Makinenin QR etiketini okutun.'**
+  String get machinePickerNoLine;
+
+  /// Shown when no machine matches the search.
+  ///
+  /// In tr, this message translates to:
+  /// **'Aramayla eşleşen makine yok.'**
+  String get machinePickerNoMatch;
+
+  /// Snackbar when the scanned QR code is not one of our machine labels.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu bir makine etiketi değil.'**
+  String get machinePickerNotLabel;
+
+  /// Snackbar when no machine has the scanned label, e.g. after a new label was made.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu etiketin makinesi bulunamadı.'**
+  String get machinePickerUnknownMachine;
+
+  /// Title of the camera page.
+  ///
+  /// In tr, this message translates to:
+  /// **'QR okut'**
+  String get qrScannerTitle;
+
+  /// Hint shown over the camera picture.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kamerayı makinenin QR etiketine tutun.'**
+  String get qrScannerHint;
 }
 
 class _AppLocalizationsDelegate

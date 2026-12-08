@@ -58,6 +58,8 @@ import 'package:lean_assistant/features/andon/domain/downtime_report_repository.
     as _i395;
 import 'package:lean_assistant/features/andon/domain/machine_catalog.dart'
     as _i364;
+import 'package:lean_assistant/features/andon/presentation/machine_picker_cubit.dart'
+    as _i598;
 import 'package:lean_assistant/features/auth/data/api_auth_repository.dart'
     as _i223;
 import 'package:lean_assistant/features/auth/data/auth_interceptor.dart'
@@ -175,6 +177,9 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i150.ApiClient>(),
         gh<_i362.AppDatabase>(),
       ),
+    );
+    gh.factory<_i598.MachinePickerCubit>(
+      () => _i598.MachinePickerCubit(gh<_i364.MachineCatalog>()),
     );
     gh.lazySingleton<_i90.UserAdminRepository>(
       () => _i449.ApiUserAdminRepository(gh<_i150.ApiClient>()),

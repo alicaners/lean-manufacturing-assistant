@@ -729,8 +729,53 @@
     }
   },
 
-  "profileSignOutPendingConfirm": "Yine de çık",
+    "profileSignOutPendingConfirm": "Yine de çık",
   "@profileSignOutPendingConfirm": {
     "description": "Button that signs out although writes are still waiting."
+  },
+
+  "machinePickerTitle": "Makine seç",
+  "@machinePickerTitle": {
+    "description": "Title of the page where the machine of a downtime is chosen."
+  },
+
+  "machinePickerScan": "QR etiketini okut",
+  "@machinePickerScan": {
+    "description": "Big button that opens the camera to read a machine label."
+  },
+
+  "machinePickerSearch": "Makine adı veya kodu",
+  "@machinePickerSearch": {
+    "description": "Search box above the machines of the user's line."
+  },
+
+  "machinePickerNoLine": "Size bir hat atanmamış. Makinenin QR etiketini okutun.",
+  "@machinePickerNoLine": {
+    "description": "Shown instead of the machine list to a user without a line."
+  },
+
+  "machinePickerNoMatch": "Aramayla eşleşen makine yok.",
+  "@machinePickerNoMatch": {
+    "description": "Shown when no machine matches the search."
+  },
+
+  "machinePickerNotLabel": "Bu bir makine etiketi değil.",
+  "@machinePickerNotLabel": {
+    "description": "Snackbar when the scanned QR code is not one of our machine labels."
+  },
+
+  "machinePickerUnknownMachine": "Bu etiketin makinesi bulunamadı.",
+  "@machinePickerUnknownMachine": {
+    "description": "Snackbar when no machine has the scanned label, e.g. after a new label was made."
+  },
+
+  "qrScannerTitle": "QR okut",
+  "@qrScannerTitle": {
+    "description": "Title of the camera page."
+  },
+
+  "qrScannerHint": "Kamerayı makinenin QR etiketine tutun.",
+  "@qrScannerHint": {
+    "description": "Hint shown over the camera picture."
   }
 } 

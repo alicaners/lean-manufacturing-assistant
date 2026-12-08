@@ -472,4 +472,32 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get profileSignOutPendingConfirm => 'Sign out anyway';
+
+  @override
+  String get machinePickerTitle => 'Choose a machine';
+
+  @override
+  String get machinePickerScan => 'Scan the QR label';
+
+  @override
+  String get machinePickerSearch => 'Machine name or code';
+
+  @override
+  String get machinePickerNoLine =>
+      'No line is assigned to you. Scan the machine\'s QR label.';
+
+  @override
+  String get machinePickerNoMatch => 'No machine matches the search.';
+
+  @override
+  String get machinePickerNotLabel => 'This is not a machine label.';
+
+  @override
+  String get machinePickerUnknownMachine => 'No machine has this label.';
+
+  @override
+  String get qrScannerTitle => 'Scan QR';
+
+  @override
+  String get qrScannerHint => 'Point the camera at the machine\'s QR label.';
 }

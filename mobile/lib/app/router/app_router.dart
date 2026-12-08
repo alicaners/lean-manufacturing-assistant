@@ -9,6 +9,8 @@ import 'package:lean_assistant/features/admin/presentation/machine_page.dart';
 import 'package:lean_assistant/features/admin/presentation/organization_page.dart';
 import 'package:lean_assistant/features/admin/presentation/user_detail_page.dart';
 import 'package:lean_assistant/features/admin/presentation/users_page.dart';
+import 'package:lean_assistant/features/andon/presentation/machine_picker_page.dart';
+import 'package:lean_assistant/features/andon/presentation/qr_scanner_page.dart';
 import 'package:lean_assistant/features/auth/domain/current_user.dart';
 import 'package:lean_assistant/features/auth/domain/permission.dart';
 import 'package:lean_assistant/features/auth/presentation/auth_bloc.dart';
@@ -34,6 +36,9 @@ abstract final class AppRoutes {
   static const String newUser = '/users/new';
   static const String userDetail = '/users/:id';
   static const String editAccess = '/users/:id/access';
+  static const String report = '/report';
+  static const String reportMachine = '/report/machine';
+  static const String scanQr = '/report/machine/scan';
 
   /// The address of one machine's page.
   static String machineOf(String id) => '/organization/machines/$id';
@@ -113,6 +118,14 @@ GoRouter createRouter(AuthBloc authBloc) {
           _ => const NotFoundPage(),
         },
       ),
+      GoRoute(
+        path: AppRoutes.reportMachine,
+        builder: (context, state) => const MachinePickerPage(),
+      ),
+      GoRoute(
+        path: AppRoutes.scanQr,
+        builder: (context, state) => const QrScannerPage(),
+      ),
     ],
     errorBuilder: (context, state) => const NotFoundPage(),
   );
@@ -131,6 +144,7 @@ const Set<String> _entryPages = {
 const Map<String, Permission> _requiredPermissions = {
   AppRoutes.users: Permission.manageUsers,
   AppRoutes.organization: Permission.manageOrganization,
+  AppRoutes.report: Permission.reportDowntime,
 };
 
 /// Where the user should be instead of [location], or null to stay there.
