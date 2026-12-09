@@ -2,6 +2,8 @@
     <uses-permission android:name="android.permission.INTERNET" />
         <!-- Reading machine QR labels when a downtime is reported. -->
     <uses-permission android:name="android.permission.CAMERA" />
+        <!-- Android 13+: asked once at sign-in; downtimes are pushed to technicians. -->
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <application
         android:label="@string/app_name"
         android:name="${applicationName}"
@@ -29,6 +31,10 @@
                 <category android:name="android.intent.category.LAUNCHER"/>
             </intent-filter>
         </activity>
+                <!-- Firebase puts pushes without a channel of their own on the Andon channel (MainActivity). -->
+        <meta-data
+            android:name="com.google.firebase.messaging.default_notification_channel_id"
+            android:value="andon" />
         <!-- Don't delete the meta-data below.
              This is used by the Flutter tool to generate GeneratedPluginRegistrant.java -->
         <meta-data

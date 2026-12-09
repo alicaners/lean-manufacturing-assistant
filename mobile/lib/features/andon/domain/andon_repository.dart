@@ -8,6 +8,9 @@ abstract interface class AndonRepository {
   /// the one that has waited longest needs help first.
   Future<Result<List<Downtime>>> activeDowntimes();
 
+  /// One downtime as it stands on the server now.
+  Future<Result<Downtime>> downtime(String downtimeId);
+
   /// The plant's machines by id, with the names of their lines.
   Future<Result<Map<String, PlantMachine>>> plantMachines(String factoryId);
 

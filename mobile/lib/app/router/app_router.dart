@@ -43,6 +43,10 @@ abstract final class AppRoutes {
   static const String scanQr = '/report/machine/scan';
   static const String activeDowntimes = '/active-downtimes';
 
+  /// Query parameter naming the downtime a page should point out,
+  /// e.g. `/active-downtimes?highlight=<id>` after a notification is tapped.
+  static const String highlight = 'highlight';
+
   /// The address of one machine's page.
   static String machineOf(String id) => '/organization/machines/$id';
 
@@ -123,7 +127,9 @@ GoRouter createRouter(AuthBloc authBloc) {
       ),
       GoRoute(
         path: AppRoutes.report,
-        builder: (context, state) => const ReportDowntimePage(),
+        builder: (context, state) => ReportDowntimePage(
+          highlightId: state.uri.queryParameters[AppRoutes.highlight],
+        ),
       ),
       GoRoute(
         path: AppRoutes.reportMachine,
@@ -135,7 +141,9 @@ GoRouter createRouter(AuthBloc authBloc) {
       ),
       GoRoute(
         path: AppRoutes.activeDowntimes,
-        builder: (context, state) => const ActiveDowntimesPage(),
+        builder: (context, state) => ActiveDowntimesPage(
+          highlightId: state.uri.queryParameters[AppRoutes.highlight],
+        ),
       ),
     ],
     errorBuilder: (context, state) => const NotFoundPage(),
@@ -149,14 +157,18 @@ const Set<String> _entryPages = {
   AppRoutes.changePassword,
 };
 
-/// Pages (and the pages under them) that only some roles may open.
-/// The server checks every request as well; this only keeps users
-/// away from screens that would fail for them.
-const Map<String, Permission> _requiredPermissions = {
-  AppRoutes.users: Permission.manageUsers,
-  AppRoutes.organization: Permission.manageOrganization,
-  AppRoutes.report: Permission.reportDowntime,
-  AppRoutes.activeDowntimes: Permission.resolveDowntime,
+/// Pages (and the pages under them) that only some roles may open: a role
+/// needs one of the listed permissions. The server checks every request
+/// as well; this only keeps users away from screens that would fail for them.
+const Map<String, Set<Permission>> _requiredPermissions = {
+  AppRoutes.users: {Permission.manageUsers},
+  AppRoutes.organization: {Permission.manageOrganization},
+  AppRoutes.report: {Permission.reportDowntime},
+  // Technicians work on them; supervisors and managers follow them.
+  AppRoutes.activeDowntimes: {
+    Permission.resolveDowntime,
+    Permission.viewDashboard,
+  },
 };
 
 /// Where the user should be instead of [location], or null to stay there.
@@ -180,19 +192,23 @@ String? authRedirect(AuthState auth, String location) {
 String? _signedInRedirect(CurrentUser user, String location) {
   if (_entryPages.contains(location)) return AppRoutes.home;
 
-  final required = _requiredPermission(location);
-  if (required != null && !user.role.can(required)) {
+  final required = _requiredPermissionsOf(location);
+  if (required != null && !required.any(user.role.can)) {
     return AppRoutes.forbidden;
   }
 
   return null;
 }
 
-/// The permission [location] needs, also for pages under it
+/// The permissions [location] needs one of, also for pages under it
 /// (e.g. `/users/42` needs the same permission as `/users`).
-Permission? _requiredPermission(String location) {
+Set<Permission>? _requiredPermissionsOf(String location) {
   for (final MapEntry(:key, :value) in _requiredPermissions.entries) {
     if (location == key || location.startsWith('$key/')) return value;
   }
   return null;
 }
+
+/// Whether [user] may open [location]: the router would not send them elsewhere.
+bool canOpen(CurrentUser user, String location) =>
+    authRedirect(AuthSignedIn(user), location) == null;

@@ -9,6 +9,7 @@ import 'package:lean_assistant/core/offline/sync_banner.dart';
 import 'package:lean_assistant/core/widgets/empty_view.dart';
 import 'package:lean_assistant/core/widgets/error_view.dart';
 import 'package:lean_assistant/core/widgets/loading_view.dart';
+import 'package:lean_assistant/core/widgets/scroll_into_view.dart';
 import 'package:lean_assistant/features/andon/domain/downtime.dart';
 import 'package:lean_assistant/features/andon/domain/downtime_status.dart';
 import 'package:lean_assistant/features/andon/domain/plant_machine.dart';
@@ -17,12 +18,18 @@ import 'package:lean_assistant/features/andon/presentation/active_downtimes_stat
 import 'package:lean_assistant/features/andon/presentation/andon_colors.dart';
 import 'package:lean_assistant/features/andon/presentation/andon_labels.dart';
 import 'package:lean_assistant/features/andon/presentation/downtime_urgency.dart';
+import 'package:lean_assistant/features/auth/domain/permission.dart';
 import 'package:lean_assistant/features/auth/presentation/auth_bloc.dart';
 import 'package:lean_assistant/features/auth/presentation/auth_state.dart';
 
 /// The plant's active downtimes, the one waiting longest first.
+/// Technicians take and resolve them here; supervisors and managers only
+/// follow them.
 class ActiveDowntimesPage extends StatelessWidget {
-  const ActiveDowntimesPage({super.key});
+  const ActiveDowntimesPage({super.key, this.highlightId});
+
+  /// The downtime a tapped notification was about: its card stands out.
+  final String? highlightId;
 
   @override
   Widget build(BuildContext context) {
@@ -53,16 +60,32 @@ class ActiveDowntimesPage extends StatelessWidget {
 
     return BlocProvider<ActiveDowntimesCubit>(
       create: (_) => getIt<ActiveDowntimesCubit>()..load(factoryId),
-      child: _ActiveView(userId: user.id, factoryId: factoryId),
+      child: _ActiveView(
+        userId: user.id,
+        factoryId: factoryId,
+        canAct: user.role.can(Permission.resolveDowntime),
+        highlightId: highlightId,
+      ),
     );
   }
 }
 
 class _ActiveView extends StatefulWidget {
-  const _ActiveView({required this.userId, required this.factoryId});
+  const _ActiveView({
+    required this.userId,
+    required this.factoryId,
+    required this.canAct,
+    this.highlightId,
+  });
 
   final String userId;
   final String factoryId;
+
+  /// Whether this user takes and resolves downtimes, or only follows them.
+  final bool canAct;
+
+  /// The downtime a tapped notification was about.
+  final String? highlightId;
 
   @override
   State<_ActiveView> createState() => _ActiveViewState();
@@ -174,7 +197,9 @@ class _ActiveViewState extends State<_ActiveView> {
                     SyncBanner(
                       userId: widget.userId,
                       // Taking and closing are not kept for later: say so.
-                      offlineMessage: l10n.activeOffline,
+                      offlineMessage: widget.canAct
+                          ? l10n.activeOffline
+                          : l10n.syncOfflineNothingKept,
                     ),
                     if (state.downtimes.isEmpty)
                       Padding(
@@ -191,6 +216,8 @@ class _ActiveViewState extends State<_ActiveView> {
                           machine: state.machines[downtime.machineId],
                           now: _now,
                           userId: widget.userId,
+                          canAct: widget.canAct,
+                          highlighted: downtime.id == widget.highlightId,
                           busy: state.busy.contains(downtime.id),
                           onTake: () => unawaited(_take(downtime)),
                           onResolve: () => unawaited(_resolve(downtime)),
@@ -211,6 +238,8 @@ class _DowntimeCard extends StatelessWidget {
     required this.machine,
     required this.now,
     required this.userId,
+    required this.canAct,
+    required this.highlighted,
     required this.busy,
     required this.onTake,
     required this.onResolve,
@@ -220,6 +249,12 @@ class _DowntimeCard extends StatelessWidget {
   final PlantMachine? machine;
   final DateTime now;
   final String userId;
+
+  /// Whether this user takes and resolves downtimes, or only follows them.
+  final bool canAct;
+
+  /// The downtime a tapped notification was about: a thick outline.
+  final bool highlighted;
 
   /// A take or resolve for this downtime is on its way.
   final bool busy;
@@ -255,7 +290,9 @@ class _DowntimeCard extends StatelessWidget {
     };
 
     // What this technician can do with it: take an open one, resolve their own.
+    // Supervisors and managers only follow the list: no buttons.
     final action = switch (downtime.status) {
+      _ when !canAct => null,
       DowntimeStatus.open => (l10n.activeTake, Icons.pan_tool_outlined, onTake),
       DowntimeStatus.inProgress when takenByMe => (
         l10n.activeResolve,
@@ -267,9 +304,15 @@ class _DowntimeCard extends StatelessWidget {
 
     final textStyle = TextStyle(color: foreground);
 
-    return Card(
+    final card = Card(
       color: background,
       margin: const EdgeInsets.only(bottom: 12),
+      shape: highlighted
+          ? RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(12),
+              side: BorderSide(color: colors.primary, width: 3),
+            )
+          : null,
       child: Padding(
         padding: const EdgeInsets.all(16),
         child: Column(
@@ -341,6 +384,9 @@ class _DowntimeCard extends StatelessWidget {
         ),
       ),
     );
+
+    // The card a notification pointed at: scrolled to, in case the list is long.
+    return highlighted ? ScrollIntoView(child: card) : card;
   }
 }
 

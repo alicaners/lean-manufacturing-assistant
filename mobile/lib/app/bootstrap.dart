@@ -13,6 +13,9 @@ import 'dart:async';
 import 'package:lean_assistant/core/offline/outbox_sync.dart';
 import 'package:lean_assistant/features/auth/presentation/auth_state.dart';
 import 'package:lean_assistant/features/andon/data/downtime_outcome_recorder.dart';
+import 'package:lean_assistant/core/push/device_registration.dart';
+import 'package:lean_assistant/core/push/push_messaging.dart';
+import 'package:lean_assistant/app/push/notification_taps.dart';
 
 /// Shared startup for every flavor.
 Future<void> bootstrap(
@@ -36,10 +39,13 @@ Future<void> bootstrap(
 
   // The outbox sends for whoever is signed in; with nobody signed in, nothing is sent.
   final outboxSync = getIt<OutboxSync>();
+  final devices = getIt<DeviceRegistration>();
   authBloc.stream.listen((state) {
     switch (state) {
       case AuthSignedIn(:final user):
         unawaited(outboxSync.start(user.id));
+        // This phone gets the user's push notifications.
+        unawaited(devices.start());
       case AuthSignedOut():
         unawaited(outboxSync.stop());
       case AuthUnknown() || AuthUnavailable():
@@ -48,9 +54,17 @@ Future<void> bootstrap(
     }
   });
 
+  // A tapped notification opens the page it is about.
+  final router = getIt<GoRouter>();
+  final push = getIt<PushMessaging>();
+  final taps = NotificationTaps(push, authBloc, openOnTop(router));
+  unawaited(taps.start());
+
   final Widget app = LeanAssistantApp(
-    router: getIt<GoRouter>(),
+    router: router,
     authBloc: authBloc,
+    notices: push.foregroundNotices,
+    openerFor: taps.openerFor,
   );
 
   runApp(

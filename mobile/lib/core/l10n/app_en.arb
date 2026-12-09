@@ -192,5 +192,10 @@
   "reportCancelReason": "Reported by mistake",
   "reportCancelled": "Cancelled",
   "reportCancelDone": "Report cancelled.",
-  "reportCancelTooLate": "This downtime can no longer be cancelled; a technician may have taken it."
+  "reportCancelTooLate": "This downtime can no longer be cancelled; a technician may have taken it.",
+
+  "pushOpen": "Open",
+
+  "reportInProgress": "A technician is working on it",
+  "reportResolved": "Resolved, the machine is running"
 }

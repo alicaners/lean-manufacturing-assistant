@@ -33,6 +33,14 @@ const _technician = CurrentUser(
   factoryId: 'f-1',
 );
 
+const _supervisor = CurrentUser(
+  id: 'sup-1',
+  userName: 'demo.supervisor',
+  fullName: 'Demo Süpervizör',
+  role: UserRole.supervisor,
+  mustChangePassword: false,
+  factoryId: 'f-1',
+);
 Downtime _downtime(
   String id,
   String machineId,
@@ -64,7 +72,12 @@ void main() {
 
   tearDown(getIt.reset);
 
-  Future<void> pumpPage(WidgetTester tester, ActiveDowntimesState state) async {
+  Future<void> pumpPage(
+    WidgetTester tester,
+    ActiveDowntimesState state, {
+    CurrentUser user = _technician,
+    String? highlightId,
+  }) async {
     tester.view
       ..physicalSize = const Size(1080, 2400)
       ..devicePixelRatio = 2;
@@ -73,8 +86,8 @@ void main() {
     when(() => cubit.state).thenReturn(state);
     await tester.pumpApp(
       BlocProvider<AuthBloc>.value(
-        value: authBlocIn(const AuthSignedIn(_technician)),
-        child: const ActiveDowntimesPage(),
+        value: authBlocIn(AuthSignedIn(user)),
+        child: ActiveDowntimesPage(highlightId: highlightId),
       ),
     );
   }
@@ -155,5 +168,70 @@ void main() {
 
     verify(() => cubit.take('d-1', userId: 'tech-1')).called(1);
     expect(find.text('Duruş size atandı.'), findsOneWidget);
+  });
+
+  testWidgets('lets a supervisor follow the list without acting on it', (
+    tester,
+  ) async {
+    await pumpPage(
+      tester,
+      ActiveDowntimesState(
+        status: ActiveDowntimesStatus.ready,
+        downtimes: [
+          _downtime('d-1', 'm-1', DowntimeStatus.open),
+          _downtime(
+            'd-2',
+            'm-2',
+            DowntimeStatus.inProgress,
+            technicianId: 'tech-1',
+          ),
+        ],
+      ),
+      user: _supervisor,
+    );
+
+    expect(find.text('Bakımcı bekleniyor'), findsOneWidget);
+    expect(find.text('Başka bir teknisyen üstlendi'), findsOneWidget);
+    // Taking and resolving are for technicians.
+    expect(find.text('Üstlen'), findsNothing);
+    expect(find.text('Çözüldü'), findsNothing);
+  });
+
+  testWidgets('outlines the downtime a notification was about', (tester) async {
+    await pumpPage(
+      tester,
+      ActiveDowntimesState(
+        status: ActiveDowntimesStatus.ready,
+        downtimes: [
+          _downtime('d-1', 'm-1', DowntimeStatus.open),
+          _downtime('d-2', 'm-2', DowntimeStatus.open),
+        ],
+        machines: const {
+          'm-1': PlantMachine(
+            id: 'm-1',
+            name: 'Pres 1',
+            code: 'PRS-01',
+            lineName: 'Pres Hattı 1',
+          ),
+          'm-2': PlantMachine(
+            id: 'm-2',
+            name: 'Pres 2',
+            code: 'PRS-02',
+            lineName: 'Pres Hattı 1',
+          ),
+        },
+      ),
+      highlightId: 'd-2',
+    );
+    // Let the scroll to it finish.
+    await tester.pump(const Duration(milliseconds: 400));
+
+    Card cardOf(String machine) => tester.widget<Card>(
+      find.ancestor(of: find.text(machine), matching: find.byType(Card)),
+    );
+
+    expect(cardOf('Pres 1').shape, isNull);
+    final outline = cardOf('Pres 2').shape! as RoundedRectangleBorder;
+    expect(outline.side.width, 3);
   });
 }

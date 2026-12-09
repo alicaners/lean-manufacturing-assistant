@@ -6,8 +6,9 @@ import 'package:lean_assistant/features/andon/data/api_andon_repository.dart';
 import 'package:lean_assistant/features/andon/domain/downtime.dart';
 import 'package:lean_assistant/features/andon/domain/downtime_status.dart';
 
-/// A server that answers the downtime list by status and the actions by path;
-/// anything without an answer behaves like a server that cannot be reached.
+/// A server that answers the downtime list by status, and one downtime and
+/// the actions by path; anything without an answer behaves like a server
+/// that cannot be reached.
 class _FakeApi implements ApiClient {
   final Map<String, Object?> byStatus = {};
   final Map<String, Object?> byPath = {};
@@ -20,6 +21,8 @@ class _FakeApi implements ApiClient {
     required JsonParser<T> parse,
     Map<String, Object?>? query,
   }) async {
+    if (byPath.containsKey(path)) return _answer(byPath[path], parse);
+
     final status = query?['status'];
     if (!byStatus.containsKey(status)) {
       return const Err(NetworkFailure());
@@ -136,5 +139,18 @@ void main() {
       {'note': 'Kalıp değişti'},
       {'reason': 'Yanlışlıkla bildirildi'},
     ]);
+  });
+
+  test('reads one downtime as it stands now', () async {
+    api.byPath['/api/downtimes/d-1'] = _downtime(
+      'd-1',
+      'Resolved',
+      '2026-12-08T09:00:00Z',
+      technicianId: 'tech-1',
+    );
+
+    final result = await repository.downtime('d-1');
+
+    expect((result as Ok<Downtime>).value.status, DowntimeStatus.resolved);
   });
 }

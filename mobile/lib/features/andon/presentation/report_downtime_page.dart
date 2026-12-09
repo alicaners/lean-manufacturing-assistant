@@ -9,6 +9,7 @@ import 'package:lean_assistant/core/l10n/l10n.dart';
 import 'package:lean_assistant/core/offline/sync_banner.dart';
 import 'package:lean_assistant/core/widgets/loading_view.dart';
 import 'package:lean_assistant/core/widgets/primary_button.dart';
+import 'package:lean_assistant/core/widgets/scroll_into_view.dart';
 import 'package:lean_assistant/features/andon/domain/downtime_reason.dart';
 import 'package:lean_assistant/features/andon/domain/downtime_status.dart';
 import 'package:lean_assistant/features/andon/domain/downtime_sync_state.dart';
@@ -25,7 +26,11 @@ import 'package:lean_assistant/features/auth/presentation/auth_state.dart';
 /// Reporting a downtime: the machine, the reason, an optional note.
 /// Below the form, the user's latest reports and how far each has got.
 class ReportDowntimePage extends StatelessWidget {
-  const ReportDowntimePage({super.key});
+  const ReportDowntimePage({super.key, this.highlightId});
+
+  /// The server's id of the downtime a tapped notification was about:
+  /// its report stands out.
+  final String? highlightId;
 
   @override
   Widget build(BuildContext context) {
@@ -44,15 +49,18 @@ class ReportDowntimePage extends StatelessWidget {
 
     return BlocProvider<ReportDowntimeCubit>(
       create: (_) => getIt<ReportDowntimeCubit>()..watch(userId),
-      child: _ReportView(userId: userId),
+      child: _ReportView(userId: userId, highlightId: highlightId),
     );
   }
 }
 
 class _ReportView extends StatefulWidget {
-  const _ReportView({required this.userId});
+  const _ReportView({required this.userId, this.highlightId});
 
   final String userId;
+
+  /// The server's id of the downtime a tapped notification was about.
+  final String? highlightId;
 
   @override
   State<_ReportView> createState() => _ReportViewState();
@@ -176,6 +184,9 @@ class _ReportViewState extends State<_ReportView> {
                 for (final report in state.reports)
                   _ReportTile(
                     report,
+                    highlighted:
+                        report.serverId != null &&
+                        report.serverId == widget.highlightId,
                     cancelling: state.cancelling.contains(report.localId),
                     onCancel: () => _cancel(report),
                   ),
@@ -269,9 +280,13 @@ class _ReportTile extends StatelessWidget {
     this.report, {
     required this.cancelling,
     required this.onCancel,
+    this.highlighted = false,
   });
 
   final ReportedDowntime report;
+
+  /// The report a tapped notification was about: a tinted background.
+  final bool highlighted;
 
   /// A cancel for this report is on its way.
   final bool cancelling;
@@ -291,12 +306,23 @@ class _ReportTile extends StatelessWidget {
         .formatTimeOfDay(TimeOfDay.fromDateTime(report.openedAt.toLocal()));
     final rejection = report.rejection;
 
-    // A cancelled report says so; otherwise how far it got on its way.
+    // Where the downtime stands once the server has it; before that,
+    // how far the report got on its way.
     final (stateIcon, stateText, stateColor) = switch (report) {
       ReportedDowntime(status: DowntimeStatus.cancelled) => (
         Icons.cancel_outlined,
         l10n.reportCancelled,
         colors.onSurfaceVariant,
+      ),
+      ReportedDowntime(status: DowntimeStatus.inProgress) => (
+        Icons.engineering_outlined,
+        l10n.reportInProgress,
+        colors.onSurfaceVariant,
+      ),
+      ReportedDowntime(status: DowntimeStatus.resolved) => (
+        Icons.check_circle_outline,
+        l10n.reportResolved,
+        colors.primary,
       ),
       ReportedDowntime(syncState: DowntimeSyncState.rejected) => (
         report.syncState.icon,
@@ -310,8 +336,13 @@ class _ReportTile extends StatelessWidget {
       ),
     };
 
-    return ListTile(
-      contentPadding: EdgeInsets.zero,
+    final tile = ListTile(
+      selected: highlighted,
+      selectedTileColor: colors.primaryContainer,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+      contentPadding: highlighted
+          ? const EdgeInsets.symmetric(horizontal: 12)
+          : EdgeInsets.zero,
       leading: Icon(report.reason.icon),
       title: Text(report.machineName),
       subtitle: Column(
@@ -341,5 +372,8 @@ class _ReportTile extends StatelessWidget {
             )
           : TextButton(onPressed: onCancel, child: Text(l10n.reportCancel)),
     );
+
+    // Below the form: scrolled to, so the user sees the report it was about.
+    return highlighted ? ScrollIntoView(child: tile) : tile;
   }
 }

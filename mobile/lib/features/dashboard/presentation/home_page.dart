@@ -74,7 +74,8 @@ class HomePage extends StatelessWidget {
                   const SizedBox(height: 16),
                 ],
                 // A technician's first stop: what is waiting for them.
-                if (user.role.can(Permission.resolveDowntime)) ...[
+                // Supervisors and managers follow the same list.
+                if (canOpen(user, AppRoutes.activeDowntimes)) ...[
                   FilledButton.icon(
                     onPressed: () => context.push(AppRoutes.activeDowntimes),
                     icon: const Icon(Icons.handyman_outlined, size: 32),

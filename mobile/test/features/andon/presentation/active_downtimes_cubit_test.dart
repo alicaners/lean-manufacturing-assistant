@@ -42,6 +42,10 @@ class _FakeAndon implements AndonRepository {
     String factoryId,
   ) async => machines;
 
+  @override
+  Future<Result<Downtime>> downtime(String downtimeId) =>
+      throw UnimplementedError();
+
   /// What the server answers to a take and a resolve.
   Result<Downtime> taken = const Err(NetworkFailure());
   Result<Downtime> resolved = const Err(NetworkFailure());

@@ -10,6 +10,8 @@ import 'package:lean_assistant/features/andon/domain/andon_repository.dart';
 import 'package:lean_assistant/features/andon/domain/downtime.dart';
 import 'package:lean_assistant/features/andon/domain/downtime_reason.dart';
 import 'package:lean_assistant/features/andon/domain/downtime_report_repository.dart';
+import 'package:lean_assistant/features/andon/domain/downtime_status.dart';
+import 'package:lean_assistant/features/andon/domain/downtime_sync_state.dart';
 import 'package:lean_assistant/features/andon/domain/line_machine.dart';
 import 'package:lean_assistant/features/andon/domain/reported_downtime.dart';
 import 'package:lean_assistant/features/andon/presentation/active_downtimes_state.dart';
@@ -27,11 +29,49 @@ class ReportDowntimeCubit extends Cubit<ReportDowntimeState> {
   final AndonRepository _andon;
   StreamSubscription<List<ReportedDowntime>>? _subscription;
 
+  /// Whether the server has been asked about the reports since the page opened.
+  bool _refreshed = false;
+
   /// Follows the user's reports: the list changes as they reach the server.
+  /// The first time, it also asks the server where the unfinished ones stand:
+  /// a technician may have taken or resolved them since.
   void watch(String userId) {
     _subscription ??= _reports.watchReports(userId).listen((reports) {
-      if (!isClosed) emit(_with(reports: reports));
+      if (isClosed) return;
+      emit(_with(reports: reports));
+
+      if (!_refreshed) {
+        _refreshed = true;
+        unawaited(_refreshStatuses(reports));
+      }
     });
+  }
+
+  /// Asks the server about every report it accepted that is not finished yet,
+  /// all at once. One that cannot be asked (e.g. no network) stays as it is.
+  Future<void> _refreshStatuses(List<ReportedDowntime> reports) async {
+    await Future.wait([
+      for (final report in reports)
+        if (_mayHaveMoved(report)) _refreshStatus(report),
+    ]);
+  }
+
+  /// On the server, and nobody has finished with it yet.
+  static bool _mayHaveMoved(ReportedDowntime report) =>
+      report.serverId != null &&
+      report.syncState == DowntimeSyncState.accepted &&
+      (report.status == DowntimeStatus.open ||
+          report.status == DowntimeStatus.inProgress);
+
+  Future<void> _refreshStatus(ReportedDowntime report) async {
+    final serverId = report.serverId;
+    if (serverId == null) return;
+
+    final result = await _andon.downtime(serverId);
+    // The phone's copy changes, and the list with it, through watchReports.
+    if (result case Ok(:final value) when value.status != report.status) {
+      await _reports.recordStatus(report.localId, value.status);
+    }
   }
 
   void chooseMachine(LineMachine machine) =>

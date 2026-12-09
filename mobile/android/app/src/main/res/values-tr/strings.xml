@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="andon_channel_name">Duruşlar</string>
+    <string name="andon_channel_description">Bir makine durdu ya da bildirdiğiniz duruş çözüldü.</string>
+</resources>

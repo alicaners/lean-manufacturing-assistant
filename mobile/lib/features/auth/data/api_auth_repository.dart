@@ -1,6 +1,7 @@
 import 'package:injectable/injectable.dart';
 import 'package:lean_assistant/core/error/result.dart';
 import 'package:lean_assistant/core/network/api_client.dart';
+import 'package:lean_assistant/core/push/device_registration.dart';
 import 'package:lean_assistant/features/auth/data/session_refresher.dart';
 import 'package:lean_assistant/features/auth/data/session_store.dart';
 import 'package:lean_assistant/features/auth/domain/auth_repository.dart';
@@ -11,12 +12,19 @@ import 'package:lean_assistant/features/auth/data/user_cache.dart';
 /// [AuthRepository] backed by the API's `/api/auth` endpoints.
 @LazySingleton(as: AuthRepository)
 class ApiAuthRepository implements AuthRepository {
-  ApiAuthRepository(this._api, this._store, this._refresher, this._userCache);
+  ApiAuthRepository(
+    this._api,
+    this._store,
+    this._refresher,
+    this._userCache,
+    this._devices,
+  );
 
   final ApiClient _api;
   final SessionStore _store;
   final SessionRefresher _refresher;
   final UserCache _userCache;
+  final DeviceRegistration _devices;
 
   @override
   Future<Result<AuthSession>> signIn({
@@ -83,6 +91,9 @@ class ApiAuthRepository implements AuthRepository {
 
   @override
   Future<void> signOut() async {
+    // First, while the session still works: the server must know who asks.
+    await _devices.stop();
+
     final session = await _store.read();
 
     // Forget it on the device first, so signing out works even offline.

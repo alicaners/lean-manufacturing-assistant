@@ -70,15 +70,26 @@ class _FakeReports implements DowntimeReportRepository {
   }
 }
 
-/// Answers a cancel as the test sets; nothing else is expected.
+/// Answers a cancel and the questions about one downtime as the test sets;
+/// nothing else is expected.
 class _FakeAndon implements AndonRepository {
   Result<Downtime> cancelled = const Err(NetworkFailure());
+
+  /// What the server says about each downtime; others cannot be reached.
+  final Map<String, Result<Downtime>> onServer = {};
+  final List<String> asked = [];
 
   @override
   Future<Result<Downtime>> cancel(
     String downtimeId, {
     required String reason,
   }) async => cancelled;
+
+  @override
+  Future<Result<Downtime>> downtime(String downtimeId) async {
+    asked.add(downtimeId);
+    return onServer[downtimeId] ?? const Err(NetworkFailure());
+  }
 
   @override
   dynamic noSuchMethod(Invocation invocation) =>
@@ -225,4 +236,37 @@ void main() {
       expect(reports.recorded['local-1'], DowntimeStatus.inProgress);
     },
   );
+
+  test('asks the server where the unfinished reports stand', () async {
+    andon.onServer['d-1'] = Ok(onServer(DowntimeStatus.resolved));
+    final waiting = ReportedDowntime(
+      localId: 'local-2',
+      machineId: 'm-1',
+      machineName: 'Pres 4',
+      reason: DowntimeReason.mechanical,
+      status: DowntimeStatus.open,
+      syncState: DowntimeSyncState.pending,
+      openedAt: DateTime.utc(2026, 12, 8, 15),
+    );
+
+    cubit.watch('user-1');
+    reports.list.add([accepted(), waiting]);
+    await pumpEventQueue();
+
+    // Only the one the server has: the other is still on its way.
+    expect(andon.asked, ['d-1']);
+    expect(reports.recorded, {'local-1': DowntimeStatus.resolved});
+  });
+
+  test('asks only once while the page is open', () async {
+    cubit.watch('user-1');
+    reports.list
+      ..add([accepted()])
+      ..add([accepted()]);
+    await pumpEventQueue();
+
+    expect(andon.asked, ['d-1']);
+    // Not reachable: the phone's copy stays as it was.
+    expect(reports.recorded, isEmpty);
+  });
 }
