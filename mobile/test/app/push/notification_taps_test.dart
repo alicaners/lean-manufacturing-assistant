@@ -17,6 +17,11 @@ const opened = {
   'status': 'Open',
 };
 
+/// Where a tap on [opened] takes a technician.
+const pointedAt =
+    '${AppRoutes.activeDowntimes}?${AppRoutes.highlight}='
+    '01a20849-dcda-7c39-b403-0662bf5fe2bd';
+
 void main() {
   late FakePushMessaging push;
   late StreamController<AuthState> authStates;
@@ -48,7 +53,7 @@ void main() {
     push.taps.add(opened);
     await pumpEventQueue();
 
-    expect(openedPages, [AppRoutes.activeDowntimes]);
+    expect(openedPages, [pointedAt]);
   });
 
   test('waits for the session check when the tap started the app', () async {
@@ -60,7 +65,7 @@ void main() {
     authStates.add(const AuthSignedIn(testTechnician));
     await pumpEventQueue();
 
-    expect(openedPages, [AppRoutes.activeDowntimes]);
+    expect(openedPages, [pointedAt]);
   });
 
   test('opens nothing when the session has ended', () async {
@@ -89,6 +94,6 @@ void main() {
 
     expect(withoutPage, isNull);
     withPage!();
-    expect(openedPages, [AppRoutes.activeDowntimes]);
+    expect(openedPages, [pointedAt]);
   });
 }

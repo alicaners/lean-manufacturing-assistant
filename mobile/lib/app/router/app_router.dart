@@ -43,6 +43,10 @@ abstract final class AppRoutes {
   static const String scanQr = '/report/machine/scan';
   static const String activeDowntimes = '/active-downtimes';
 
+  /// Query parameter naming the downtime a page should point out,
+  /// e.g. `/active-downtimes?highlight=<id>` after a notification is tapped.
+  static const String highlight = 'highlight';
+
   /// The address of one machine's page.
   static String machineOf(String id) => '/organization/machines/$id';
 
@@ -123,7 +127,9 @@ GoRouter createRouter(AuthBloc authBloc) {
       ),
       GoRoute(
         path: AppRoutes.report,
-        builder: (context, state) => const ReportDowntimePage(),
+        builder: (context, state) => ReportDowntimePage(
+          highlightId: state.uri.queryParameters[AppRoutes.highlight],
+        ),
       ),
       GoRoute(
         path: AppRoutes.reportMachine,
@@ -135,7 +141,9 @@ GoRouter createRouter(AuthBloc authBloc) {
       ),
       GoRoute(
         path: AppRoutes.activeDowntimes,
-        builder: (context, state) => const ActiveDowntimesPage(),
+        builder: (context, state) => ActiveDowntimesPage(
+          highlightId: state.uri.queryParameters[AppRoutes.highlight],
+        ),
       ),
     ],
     errorBuilder: (context, state) => const NotFoundPage(),

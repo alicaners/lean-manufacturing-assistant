@@ -1,8 +1,9 @@
 import 'package:lean_assistant/app/router/app_router.dart';
 import 'package:lean_assistant/features/auth/domain/current_user.dart';
 
-/// The page a tapped notification should open for [user], or null to just
-/// open the app. [data] is what the server put in the notification.
+/// The page a tapped notification should open for [user], pointing out the
+/// downtime it is about, or null to just open the app. [data] is what the
+/// server put in the notification.
 String? notificationRoute(CurrentUser user, Map<String, String> data) {
   if (data['type'] != 'downtime') return null;
 
@@ -13,5 +14,13 @@ String? notificationRoute(CurrentUser user, Map<String, String> data) {
       : AppRoutes.activeDowntimes;
 
   // Never open a page the router would turn this user away from.
-  return canOpen(user, route) ? route : null;
+  if (!canOpen(user, route)) return null;
+
+  final downtimeId = data['downtimeId'];
+  return Uri(
+    path: route,
+    queryParameters: downtimeId == null
+        ? null
+        : {AppRoutes.highlight: downtimeId},
+  ).toString();
 }

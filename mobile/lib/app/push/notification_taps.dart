@@ -79,6 +79,8 @@ class NotificationTaps {
 }
 
 /// Opens [location] on top of the page on screen, so Back returns to it.
+/// When that page is already on screen, it is opened again in its place,
+/// to point out the new notification's downtime.
 /// Waits a frame first: right after signing in, the router is still moving
 /// from the splash page to the home page.
 void Function(String location) openOnTop(GoRouter router) {
@@ -86,9 +88,11 @@ void Function(String location) openOnTop(GoRouter router) {
     WidgetsBinding.instance
       ..addPostFrameCallback((_) {
         final current = router.routerDelegate.currentConfiguration.uri.path;
-        // Already there: the page refreshes itself when the app comes back.
-        if (current == location) return;
-        unawaited(router.push(location));
+        if (current == Uri.parse(location).path) {
+          unawaited(router.pushReplacement(location));
+        } else {
+          unawaited(router.push(location));
+        }
       })
       // A frame may not be on its way while the app is waking up.
       ..scheduleFrame();

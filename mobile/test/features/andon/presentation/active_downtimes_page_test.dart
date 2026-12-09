@@ -76,6 +76,7 @@ void main() {
     WidgetTester tester,
     ActiveDowntimesState state, {
     CurrentUser user = _technician,
+    String? highlightId,
   }) async {
     tester.view
       ..physicalSize = const Size(1080, 2400)
@@ -86,7 +87,7 @@ void main() {
     await tester.pumpApp(
       BlocProvider<AuthBloc>.value(
         value: authBlocIn(AuthSignedIn(user)),
-        child: const ActiveDowntimesPage(),
+        child: ActiveDowntimesPage(highlightId: highlightId),
       ),
     );
   }
@@ -194,5 +195,43 @@ void main() {
     // Taking and resolving are for technicians.
     expect(find.text('Üstlen'), findsNothing);
     expect(find.text('Çözüldü'), findsNothing);
+  });
+
+  testWidgets('outlines the downtime a notification was about', (tester) async {
+    await pumpPage(
+      tester,
+      ActiveDowntimesState(
+        status: ActiveDowntimesStatus.ready,
+        downtimes: [
+          _downtime('d-1', 'm-1', DowntimeStatus.open),
+          _downtime('d-2', 'm-2', DowntimeStatus.open),
+        ],
+        machines: const {
+          'm-1': PlantMachine(
+            id: 'm-1',
+            name: 'Pres 1',
+            code: 'PRS-01',
+            lineName: 'Pres Hattı 1',
+          ),
+          'm-2': PlantMachine(
+            id: 'm-2',
+            name: 'Pres 2',
+            code: 'PRS-02',
+            lineName: 'Pres Hattı 1',
+          ),
+        },
+      ),
+      highlightId: 'd-2',
+    );
+    // Let the scroll to it finish.
+    await tester.pump(const Duration(milliseconds: 400));
+
+    Card cardOf(String machine) => tester.widget<Card>(
+      find.ancestor(of: find.text(machine), matching: find.byType(Card)),
+    );
+
+    expect(cardOf('Pres 1').shape, isNull);
+    final outline = cardOf('Pres 2').shape! as RoundedRectangleBorder;
+    expect(outline.side.width, 3);
   });
 }

@@ -38,8 +38,10 @@ ReportedDowntime _report(
   String machineName,
   DowntimeSyncState syncState, {
   DowntimeRejection? rejection,
+  String? serverId,
 }) => ReportedDowntime(
   localId: machineName,
+  serverId: serverId,
   machineId: 'm-1',
   machineName: machineName,
   reason: DowntimeReason.mechanical,
@@ -69,7 +71,11 @@ void main() {
 
   tearDown(getIt.reset);
 
-  Future<void> pumpPage(WidgetTester tester, ReportDowntimeState state) async {
+  Future<void> pumpPage(
+    WidgetTester tester,
+    ReportDowntimeState state, {
+    String? highlightId,
+  }) async {
     // A phone-sized screen, so the whole page is laid out.
     tester.view
       ..physicalSize = const Size(1080, 2400)
@@ -80,7 +86,7 @@ void main() {
     await tester.pumpApp(
       BlocProvider<AuthBloc>.value(
         value: authBlocIn(const AuthSignedIn(testUser)),
-        child: const ReportDowntimePage(),
+        child: ReportDowntimePage(highlightId: highlightId),
       ),
     );
   }
@@ -165,4 +171,26 @@ void main() {
       expect(find.text('İptal et'), findsOneWidget);
     },
   );
+
+  testWidgets('points out the report a notification was about', (tester) async {
+    await pumpPage(
+      tester,
+      ReportDowntimeState(
+        reports: [
+          _report('Pres 2', DowntimeSyncState.accepted, serverId: 'd-2'),
+          _report('Pres 3', DowntimeSyncState.accepted, serverId: 'd-3'),
+        ],
+      ),
+      highlightId: 'd-3',
+    );
+    // Let the scroll to it finish.
+    await tester.pump(const Duration(milliseconds: 400));
+
+    ListTile tileOf(String machine) => tester.widget<ListTile>(
+      find.ancestor(of: find.text(machine), matching: find.byType(ListTile)),
+    );
+
+    expect(tileOf('Pres 2').selected, isFalse);
+    expect(tileOf('Pres 3').selected, isTrue);
+  });
 }
