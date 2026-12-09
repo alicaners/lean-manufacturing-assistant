@@ -43,6 +43,11 @@ class ApiAndonRepository implements AndonRepository {
   }
 
   @override
+  Future<Result<Downtime>> downtime(String downtimeId) {
+    return _api.get('/api/downtimes/$downtimeId', parse: Downtime.fromJson);
+  }
+
+  @override
   Future<Result<Map<String, PlantMachine>>> plantMachines(String factoryId) {
     return _api.get(
       '/api/factories/$factoryId/tree',

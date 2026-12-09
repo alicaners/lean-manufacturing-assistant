@@ -39,13 +39,14 @@ ReportedDowntime _report(
   DowntimeSyncState syncState, {
   DowntimeRejection? rejection,
   String? serverId,
+  DowntimeStatus status = DowntimeStatus.open,
 }) => ReportedDowntime(
   localId: machineName,
   serverId: serverId,
   machineId: 'm-1',
   machineName: machineName,
   reason: DowntimeReason.mechanical,
-  status: DowntimeStatus.open,
+  status: status,
   syncState: syncState,
   openedAt: DateTime.utc(2026, 12, 8, 11),
   rejection: rejection,
@@ -192,5 +193,34 @@ void main() {
 
     expect(tileOf('Pres 2').selected, isFalse);
     expect(tileOf('Pres 3').selected, isTrue);
+  });
+
+  testWidgets('says where an accepted report stands on the server', (
+    tester,
+  ) async {
+    await pumpPage(
+      tester,
+      ReportDowntimeState(
+        reports: [
+          _report(
+            'Pres 2',
+            DowntimeSyncState.accepted,
+            serverId: 'd-2',
+            status: DowntimeStatus.inProgress,
+          ),
+          _report(
+            'Pres 3',
+            DowntimeSyncState.accepted,
+            serverId: 'd-3',
+            status: DowntimeStatus.resolved,
+          ),
+        ],
+      ),
+    );
+
+    expect(find.text('Bakım teknisyeni müdahale ediyor'), findsOneWidget);
+    expect(find.text('Çözüldü, makine çalışıyor'), findsOneWidget);
+    // Neither is open any more: nothing left to cancel.
+    expect(find.text('İptal et'), findsNothing);
   });
 }

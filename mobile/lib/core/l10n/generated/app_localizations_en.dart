@@ -659,4 +659,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get pushOpen => 'Open';
+
+  @override
+  String get reportInProgress => 'A technician is working on it';
+
+  @override
+  String get reportResolved => 'Resolved, the machine is running';
 }

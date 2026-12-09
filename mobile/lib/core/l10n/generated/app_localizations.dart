@@ -1261,6 +1261,18 @@ abstract class AppLocalizations {
   /// In tr, this message translates to:
   /// **'Aç'**
   String get pushOpen;
+
+  /// No description provided for @reportInProgress.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bakım teknisyeni müdahale ediyor'**
+  String get reportInProgress;
+
+  /// No description provided for @reportResolved.
+  ///
+  /// In tr, this message translates to:
+  /// **'Çözüldü, makine çalışıyor'**
+  String get reportResolved;
 }
 
 class _AppLocalizationsDelegate

@@ -306,12 +306,23 @@ class _ReportTile extends StatelessWidget {
         .formatTimeOfDay(TimeOfDay.fromDateTime(report.openedAt.toLocal()));
     final rejection = report.rejection;
 
-    // A cancelled report says so; otherwise how far it got on its way.
+    // Where the downtime stands once the server has it; before that,
+    // how far the report got on its way.
     final (stateIcon, stateText, stateColor) = switch (report) {
       ReportedDowntime(status: DowntimeStatus.cancelled) => (
         Icons.cancel_outlined,
         l10n.reportCancelled,
         colors.onSurfaceVariant,
+      ),
+      ReportedDowntime(status: DowntimeStatus.inProgress) => (
+        Icons.engineering_outlined,
+        l10n.reportInProgress,
+        colors.onSurfaceVariant,
+      ),
+      ReportedDowntime(status: DowntimeStatus.resolved) => (
+        Icons.check_circle_outline,
+        l10n.reportResolved,
+        colors.primary,
       ),
       ReportedDowntime(syncState: DowntimeSyncState.rejected) => (
         report.syncState.icon,

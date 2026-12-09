@@ -194,5 +194,8 @@
   "reportCancelDone": "Report cancelled.",
   "reportCancelTooLate": "This downtime can no longer be cancelled; a technician may have taken it.",
 
-  "pushOpen": "Open"
+  "pushOpen": "Open",
+
+  "reportInProgress": "A technician is working on it",
+  "reportResolved": "Resolved, the machine is running"
 }

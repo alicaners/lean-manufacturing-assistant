@@ -644,4 +644,10 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get pushOpen => 'Aç';
+
+  @override
+  String get reportInProgress => 'Bakım teknisyeni müdahale ediyor';
+
+  @override
+  String get reportResolved => 'Çözüldü, makine çalışıyor';
 }
