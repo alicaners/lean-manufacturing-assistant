@@ -1,5 +1,6 @@
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:injectable/injectable.dart';
+import 'package:lean_assistant/core/push/push_notice.dart';
 
 /// What the app needs from Firebase Cloud Messaging, behind an interface
 /// so the code that uses it can be tested without Firebase.
@@ -15,6 +16,10 @@ abstract interface class PushMessaging {
 
   /// Drops this phone's token: pushes sent to it no longer arrive.
   Future<void> deleteToken();
+
+  /// Notifications that arrive while the app is open. Android shows the
+  /// others itself, but not these.
+  Stream<PushNotice> get foregroundNotices;
 }
 
 /// [PushMessaging] on the firebase_messaging plugin.
@@ -38,4 +43,25 @@ class FirebasePushMessaging implements PushMessaging {
 
   @override
   Future<void> deleteToken() => _messaging.deleteToken();
+
+  @override
+  Stream<PushNotice> get foregroundNotices => FirebaseMessaging.onMessage
+      .map(_noticeOf)
+      .where((notice) => notice != null)
+      .cast<PushNotice>();
+
+  /// Null for a data-only message: there is nothing to show.
+  static PushNotice? _noticeOf(RemoteMessage message) {
+    final notification = message.notification;
+    if (notification == null) return null;
+
+    return PushNotice(
+      title: notification.title ?? '',
+      body: notification.body ?? '',
+      data: {
+        for (final MapEntry(:key, :value) in message.data.entries)
+          key: '$value',
+      },
+    );
+  }
 }

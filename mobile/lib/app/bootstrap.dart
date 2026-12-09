@@ -14,6 +14,7 @@ import 'package:lean_assistant/core/offline/outbox_sync.dart';
 import 'package:lean_assistant/features/auth/presentation/auth_state.dart';
 import 'package:lean_assistant/features/andon/data/downtime_outcome_recorder.dart';
 import 'package:lean_assistant/core/push/device_registration.dart';
+import 'package:lean_assistant/core/push/push_messaging.dart';
 
 /// Shared startup for every flavor.
 Future<void> bootstrap(
@@ -55,6 +56,7 @@ Future<void> bootstrap(
   final Widget app = LeanAssistantApp(
     router: getIt<GoRouter>(),
     authBloc: authBloc,
+    notices: getIt<PushMessaging>().foregroundNotices,
   );
 
   runApp(

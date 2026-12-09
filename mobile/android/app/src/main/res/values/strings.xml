@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The notification channel downtimes arrive on, as Android's settings show it. -->
+    <string name="andon_channel_name">Downtimes</string>
+    <string name="andon_channel_description">A machine stopped, or a downtime you reported was resolved.</string>
+</resources>

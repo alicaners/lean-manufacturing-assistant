@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:lean_assistant/core/push/push_messaging.dart';
+import 'package:lean_assistant/core/push/push_notice.dart';
 
 /// Firebase as the test sets it up: one token, renewed by hand.
 class FakePushMessaging implements PushMessaging {
@@ -11,6 +12,8 @@ class FakePushMessaging implements PushMessaging {
   bool tokenDeleted = false;
   final StreamController<String> renewals =
       StreamController<String>.broadcast();
+  final StreamController<PushNotice> notices =
+      StreamController<PushNotice>.broadcast();
 
   @override
   Future<bool> requestPermission() async {
@@ -29,4 +32,7 @@ class FakePushMessaging implements PushMessaging {
     tokenDeleted = true;
     currentToken = null;
   }
+
+  @override
+  Stream<PushNotice> get foregroundNotices => notices.stream;
 }
