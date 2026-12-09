@@ -13,6 +13,7 @@ import 'dart:async';
 import 'package:lean_assistant/core/offline/outbox_sync.dart';
 import 'package:lean_assistant/features/auth/presentation/auth_state.dart';
 import 'package:lean_assistant/features/andon/data/downtime_outcome_recorder.dart';
+import 'package:lean_assistant/core/push/device_registration.dart';
 
 /// Shared startup for every flavor.
 Future<void> bootstrap(
@@ -36,10 +37,13 @@ Future<void> bootstrap(
 
   // The outbox sends for whoever is signed in; with nobody signed in, nothing is sent.
   final outboxSync = getIt<OutboxSync>();
+  final devices = getIt<DeviceRegistration>();
   authBloc.stream.listen((state) {
     switch (state) {
       case AuthSignedIn(:final user):
         unawaited(outboxSync.start(user.id));
+        // This phone gets the user's push notifications.
+        unawaited(devices.start());
       case AuthSignedOut():
         unawaited(outboxSync.stop());
       case AuthUnknown() || AuthUnavailable():

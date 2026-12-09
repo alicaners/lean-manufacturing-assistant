@@ -5,14 +5,15 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:lean_assistant/core/error/failure.dart';
 import 'package:lean_assistant/core/error/result.dart';
 import 'package:lean_assistant/core/network/api_client.dart';
+import 'package:lean_assistant/core/push/device_registration.dart';
 import 'package:lean_assistant/features/auth/data/api_auth_repository.dart';
 import 'package:lean_assistant/features/auth/data/session_refresher.dart';
 import 'package:lean_assistant/features/auth/domain/auth_session.dart';
+import 'package:lean_assistant/features/auth/domain/current_user.dart';
 
 import '../../../helpers/fake_auth_server.dart';
+import '../../../helpers/fake_push_messaging.dart';
 import '../../../helpers/fake_session_store.dart';
-
-import 'package:lean_assistant/features/auth/domain/current_user.dart';
 
 /// Answers every request with the status and body chosen by the test.
 class _FakeServer implements HttpClientAdapter {
@@ -46,14 +47,17 @@ ApiAuthRepository _repository(
   _FakeServer server,
   FakeSessionStore store, [
   FakeUserCache? userCache,
+  DeviceRegistration? devices,
 ]) {
   final dio = Dio(BaseOptions(baseUrl: 'http://test'))
     ..httpClientAdapter = server;
+  final api = ApiClient(dio);
   return ApiAuthRepository(
-    ApiClient(dio),
+    api,
     store,
     SessionRefresher(dio, store),
     userCache ?? FakeUserCache(),
+    devices ?? DeviceRegistration(FakePushMessaging(), api),
   );
 }
 
@@ -118,6 +122,23 @@ void main() {
     expect(store.session, isNull);
     expect(server.requests.single.path, '/api/auth/logout');
     expect(server.requests.single.data, {'refreshToken': 'refresh-1'});
+  });
+
+  test('signOut takes this phone back before ending the session', () async {
+    final server = _FakeServer(200);
+    final store = FakeSessionStore(expiredSession());
+    final dio = Dio(BaseOptions(baseUrl: 'http://test'))
+      ..httpClientAdapter = server;
+    final devices = DeviceRegistration(FakePushMessaging(), ApiClient(dio));
+    await devices.start();
+
+    await _repository(server, store, null, devices).signOut();
+
+    expect(server.requests.map((request) => request.path), [
+      '/api/devices',
+      '/api/devices/token-1',
+      '/api/auth/logout',
+    ]);
   });
 
   group('profile kept for offline start', () {

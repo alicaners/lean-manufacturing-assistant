@@ -25,6 +25,8 @@ import 'package:lean_assistant/core/offline/outbox_sender.dart' as _i177;
 import 'package:lean_assistant/core/offline/outbox_store.dart' as _i990;
 import 'package:lean_assistant/core/offline/outbox_sync.dart' as _i1004;
 import 'package:lean_assistant/core/offline/sync_status_cubit.dart' as _i809;
+import 'package:lean_assistant/core/push/device_registration.dart' as _i186;
+import 'package:lean_assistant/core/push/push_messaging.dart' as _i930;
 import 'package:lean_assistant/core/storage/storage_module.dart' as _i743;
 import 'package:lean_assistant/features/admin/data/api_organization_repository.dart'
     as _i321;
@@ -111,6 +113,7 @@ extension GetItInjectableX on _i174.GetIt {
       () => storageModule.secureStorage,
     );
     gh.lazySingleton<_i362.AppDatabase>(() => storageModule.database);
+    gh.lazySingleton<_i930.PushMessaging>(() => _i930.FirebasePushMessaging());
     gh.lazySingleton<_i542.ConnectivityStatus>(
       () => _i542.PlatformConnectivityStatus(),
     );
@@ -169,11 +172,11 @@ extension GetItInjectableX on _i174.GetIt {
       ),
     );
     gh.lazySingleton<_i150.ApiClient>(() => _i150.ApiClient(gh<_i361.Dio>()));
-    gh.lazySingleton<_i463.AndonRepository>(
-      () => _i34.ApiAndonRepository.withRandomKeys(gh<_i150.ApiClient>()),
-    );
-    gh.lazySingleton<_i188.OrganizationRepository>(
-      () => _i321.ApiOrganizationRepository(gh<_i150.ApiClient>()),
+    gh.lazySingleton<_i186.DeviceRegistration>(
+      () => _i186.DeviceRegistration(
+        gh<_i930.PushMessaging>(),
+        gh<_i150.ApiClient>(),
+      ),
     );
     gh.lazySingleton<_i925.AuthRepository>(
       () => _i223.ApiAuthRepository(
@@ -181,7 +184,14 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i274.SessionStore>(),
         gh<_i387.SessionRefresher>(),
         gh<_i1049.UserCache>(),
+        gh<_i186.DeviceRegistration>(),
       ),
+    );
+    gh.lazySingleton<_i463.AndonRepository>(
+      () => _i34.ApiAndonRepository.withRandomKeys(gh<_i150.ApiClient>()),
+    );
+    gh.lazySingleton<_i188.OrganizationRepository>(
+      () => _i321.ApiOrganizationRepository(gh<_i150.ApiClient>()),
     );
     gh.lazySingleton<_i177.OutboxSender>(
       () => _i177.OutboxSender.withSystemClock(
