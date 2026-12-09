@@ -1255,6 +1255,12 @@ abstract class AppLocalizations {
   /// In tr, this message translates to:
   /// **'Bu duruş artık iptal edilemez; bir teknisyen üstlenmiş olabilir.'**
   String get reportCancelTooLate;
+
+  /// No description provided for @pushOpen.
+  ///
+  /// In tr, this message translates to:
+  /// **'Aç'**
+  String get pushOpen;
 }
 
 class _AppLocalizationsDelegate

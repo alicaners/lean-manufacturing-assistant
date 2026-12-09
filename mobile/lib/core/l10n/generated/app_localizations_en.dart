@@ -656,4 +656,7 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get reportCancelTooLate =>
       'This downtime can no longer be cancelled; a technician may have taken it.';
+
+  @override
+  String get pushOpen => 'Open';
 }

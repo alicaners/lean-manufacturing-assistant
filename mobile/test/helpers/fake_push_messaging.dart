@@ -14,6 +14,11 @@ class FakePushMessaging implements PushMessaging {
       StreamController<String>.broadcast();
   final StreamController<PushNotice> notices =
       StreamController<PushNotice>.broadcast();
+  final StreamController<Map<String, String>> taps =
+      StreamController<Map<String, String>>.broadcast();
+
+  /// What the notification that started the app was about, if one did.
+  Map<String, String>? startedBy;
 
   @override
   Future<bool> requestPermission() async {
@@ -35,4 +40,10 @@ class FakePushMessaging implements PushMessaging {
 
   @override
   Stream<PushNotice> get foregroundNotices => notices.stream;
+
+  @override
+  Stream<Map<String, String>> get openedNotices => taps.stream;
+
+  @override
+  Future<Map<String, String>?> initialNotice() async => startedBy;
 }

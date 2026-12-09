@@ -32,6 +32,15 @@ const testAdmin = CurrentUser(
   mustChangePassword: false,
 );
 
+/// A technician of the demo plant: takes and resolves downtimes.
+const testTechnician = CurrentUser(
+  id: '01a177de-2504-7c0a-a458-d380e5314fbd',
+  userName: 'demo.technician',
+  fullName: 'Demo Teknisyen',
+  role: UserRole.technician,
+  mustChangePassword: false,
+);
+
 /// An AuthBloc that stays in [state].
 MockAuthBloc authBlocIn(AuthState state) {
   final bloc = MockAuthBloc();

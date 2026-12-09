@@ -890,5 +890,7 @@
   "reportCancelReason": "Yanlışlıkla bildirildi",
   "reportCancelled": "İptal edildi",
   "reportCancelDone": "Bildirim iptal edildi.",
-  "reportCancelTooLate": "Bu duruş artık iptal edilemez; bir teknisyen üstlenmiş olabilir."
+  "reportCancelTooLate": "Bu duruş artık iptal edilemez; bir teknisyen üstlenmiş olabilir.",
+
+  "pushOpen": "Aç"
 }

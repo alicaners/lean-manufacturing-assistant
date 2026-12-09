@@ -15,6 +15,7 @@ import 'package:lean_assistant/features/auth/presentation/auth_state.dart';
 import 'package:lean_assistant/features/andon/data/downtime_outcome_recorder.dart';
 import 'package:lean_assistant/core/push/device_registration.dart';
 import 'package:lean_assistant/core/push/push_messaging.dart';
+import 'package:lean_assistant/app/push/notification_taps.dart';
 
 /// Shared startup for every flavor.
 Future<void> bootstrap(
@@ -53,10 +54,17 @@ Future<void> bootstrap(
     }
   });
 
+  // A tapped notification opens the page it is about.
+  final router = getIt<GoRouter>();
+  final push = getIt<PushMessaging>();
+  final taps = NotificationTaps(push, authBloc, openOnTop(router));
+  unawaited(taps.start());
+
   final Widget app = LeanAssistantApp(
-    router: getIt<GoRouter>(),
+    router: router,
     authBloc: authBloc,
-    notices: getIt<PushMessaging>().foregroundNotices,
+    notices: push.foregroundNotices,
+    openerFor: taps.openerFor,
   );
 
   runApp(

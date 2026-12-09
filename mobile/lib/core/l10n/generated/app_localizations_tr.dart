@@ -641,4 +641,7 @@ class AppLocalizationsTr extends AppLocalizations {
   @override
   String get reportCancelTooLate =>
       'Bu duruş artık iptal edilemez; bir teknisyen üstlenmiş olabilir.';
+
+  @override
+  String get pushOpen => 'Aç';
 }

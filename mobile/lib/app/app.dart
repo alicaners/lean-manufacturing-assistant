@@ -14,6 +14,7 @@ class LeanAssistantApp extends StatelessWidget {
     required this.router,
     required this.authBloc,
     this.notices = const Stream.empty(),
+    this.openerFor,
   });
 
   final GoRouter router;
@@ -21,6 +22,9 @@ class LeanAssistantApp extends StatelessWidget {
 
   /// Push notifications that arrive while the app is open.
   final Stream<PushNotice> notices;
+
+  /// What the "open" button of such a notification does, or null for none.
+  final VoidCallback? Function(PushNotice notice)? openerFor;
 
   @override
   Widget build(BuildContext context) {
@@ -39,6 +43,7 @@ class LeanAssistantApp extends StatelessWidget {
         // Above every page, so a notification shows whichever page is open.
         builder: (context, child) => PushNoticeListener(
           notices: notices,
+          openerFor: openerFor,
           child: child ?? const SizedBox.shrink(),
         ),
       ),

@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:lean_assistant/core/l10n/l10n.dart';
 import 'package:lean_assistant/core/push/push_notice.dart';
 
 /// Shows a notification that arrives while the app is open, at the bottom
@@ -10,10 +11,14 @@ class PushNoticeListener extends StatefulWidget {
     super.key,
     required this.notices,
     required this.child,
+    this.openerFor,
   });
 
   final Stream<PushNotice> notices;
   final Widget child;
+
+  /// What the "open" button does for a notice, or null for no button.
+  final VoidCallback? Function(PushNotice notice)? openerFor;
 
   @override
   State<PushNoticeListener> createState() => _PushNoticeListenerState();
@@ -37,6 +42,8 @@ class _PushNoticeListenerState extends State<PushNoticeListener> {
   void _show(PushNotice notice) {
     if (!mounted) return;
 
+    final open = widget.openerFor?.call(notice);
+
     ScaffoldMessenger.of(context)
       // A newer notification replaces the one on screen instead of queueing behind it.
       ..hideCurrentSnackBar()
@@ -44,6 +51,9 @@ class _PushNoticeListenerState extends State<PushNoticeListener> {
         SnackBar(
           behavior: SnackBarBehavior.floating,
           duration: const Duration(seconds: 8),
+          action: open == null
+              ? null
+              : SnackBarAction(label: context.l10n.pushOpen, onPressed: open),
           content: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,

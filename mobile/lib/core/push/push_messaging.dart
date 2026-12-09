@@ -20,6 +20,14 @@ abstract interface class PushMessaging {
   /// Notifications that arrive while the app is open. Android shows the
   /// others itself, but not these.
   Stream<PushNotice> get foregroundNotices;
+
+  /// What a notification was about, when it is tapped while the app is in
+  /// the background.
+  Stream<Map<String, String>> get openedNotices;
+
+  /// What the notification that started a closed app was about, or null
+  /// when the app was started some other way.
+  Future<Map<String, String>?> initialNotice();
 }
 
 /// [PushMessaging] on the firebase_messaging plugin.
@@ -50,6 +58,16 @@ class FirebasePushMessaging implements PushMessaging {
       .where((notice) => notice != null)
       .cast<PushNotice>();
 
+  @override
+  Stream<Map<String, String>> get openedNotices =>
+      FirebaseMessaging.onMessageOpenedApp.map(_dataOf);
+
+  @override
+  Future<Map<String, String>?> initialNotice() async {
+    final message = await _messaging.getInitialMessage();
+    return message == null ? null : _dataOf(message);
+  }
+
   /// Null for a data-only message: there is nothing to show.
   static PushNotice? _noticeOf(RemoteMessage message) {
     final notification = message.notification;
@@ -58,10 +76,12 @@ class FirebasePushMessaging implements PushMessaging {
     return PushNotice(
       title: notification.title ?? '',
       body: notification.body ?? '',
-      data: {
-        for (final MapEntry(:key, :value) in message.data.entries)
-          key: '$value',
-      },
+      data: _dataOf(message),
     );
   }
+
+  /// The message's data as text: Firebase types its values loosely.
+  static Map<String, String> _dataOf(RemoteMessage message) => {
+    for (final MapEntry(:key, :value) in message.data.entries) key: '$value',
+  };
 }
