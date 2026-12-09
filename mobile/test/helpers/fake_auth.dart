@@ -41,6 +41,24 @@ const testTechnician = CurrentUser(
   mustChangePassword: false,
 );
 
+/// A supervisor: reports downtimes and follows the active ones.
+const testSupervisor = CurrentUser(
+  id: '01a177de-2504-7c0a-a458-d380e5314fbe',
+  userName: 'demo.supervisor',
+  fullName: 'Demo Süpervizör',
+  role: UserRole.supervisor,
+  mustChangePassword: false,
+);
+
+/// A manager: follows the plant, reports nothing.
+const testManager = CurrentUser(
+  id: '01a177de-2504-7c0a-a458-d380e5314fbf',
+  userName: 'demo.manager',
+  fullName: 'Demo Müdür',
+  role: UserRole.manager,
+  mustChangePassword: false,
+);
+
 /// An AuthBloc that stays in [state].
 MockAuthBloc authBlocIn(AuthState state) {
   final bloc = MockAuthBloc();

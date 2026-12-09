@@ -73,4 +73,22 @@ void main() {
       isNull,
     );
   });
+
+  test('lets technicians, supervisors and managers see active downtimes', () {
+    for (final user in [testTechnician, testSupervisor, testManager]) {
+      expect(
+        authRedirect(AuthSignedIn(user), AppRoutes.activeDowntimes),
+        isNull,
+      );
+    }
+    expect(
+      authRedirect(signedIn, AppRoutes.activeDowntimes),
+      AppRoutes.forbidden,
+    );
+  });
+
+  test('tells whether a user may open a page', () {
+    expect(canOpen(testSupervisor, AppRoutes.activeDowntimes), isTrue);
+    expect(canOpen(testManager, AppRoutes.report), isFalse);
+  });
 }

@@ -17,10 +17,13 @@ import 'package:lean_assistant/features/andon/presentation/active_downtimes_stat
 import 'package:lean_assistant/features/andon/presentation/andon_colors.dart';
 import 'package:lean_assistant/features/andon/presentation/andon_labels.dart';
 import 'package:lean_assistant/features/andon/presentation/downtime_urgency.dart';
+import 'package:lean_assistant/features/auth/domain/permission.dart';
 import 'package:lean_assistant/features/auth/presentation/auth_bloc.dart';
 import 'package:lean_assistant/features/auth/presentation/auth_state.dart';
 
 /// The plant's active downtimes, the one waiting longest first.
+/// Technicians take and resolve them here; supervisors and managers only
+/// follow them.
 class ActiveDowntimesPage extends StatelessWidget {
   const ActiveDowntimesPage({super.key});
 
@@ -53,16 +56,27 @@ class ActiveDowntimesPage extends StatelessWidget {
 
     return BlocProvider<ActiveDowntimesCubit>(
       create: (_) => getIt<ActiveDowntimesCubit>()..load(factoryId),
-      child: _ActiveView(userId: user.id, factoryId: factoryId),
+      child: _ActiveView(
+        userId: user.id,
+        factoryId: factoryId,
+        canAct: user.role.can(Permission.resolveDowntime),
+      ),
     );
   }
 }
 
 class _ActiveView extends StatefulWidget {
-  const _ActiveView({required this.userId, required this.factoryId});
+  const _ActiveView({
+    required this.userId,
+    required this.factoryId,
+    required this.canAct,
+  });
 
   final String userId;
   final String factoryId;
+
+  /// Whether this user takes and resolves downtimes, or only follows them.
+  final bool canAct;
 
   @override
   State<_ActiveView> createState() => _ActiveViewState();
@@ -174,7 +188,9 @@ class _ActiveViewState extends State<_ActiveView> {
                     SyncBanner(
                       userId: widget.userId,
                       // Taking and closing are not kept for later: say so.
-                      offlineMessage: l10n.activeOffline,
+                      offlineMessage: widget.canAct
+                          ? l10n.activeOffline
+                          : l10n.syncOfflineNothingKept,
                     ),
                     if (state.downtimes.isEmpty)
                       Padding(
@@ -191,6 +207,7 @@ class _ActiveViewState extends State<_ActiveView> {
                           machine: state.machines[downtime.machineId],
                           now: _now,
                           userId: widget.userId,
+                          canAct: widget.canAct,
                           busy: state.busy.contains(downtime.id),
                           onTake: () => unawaited(_take(downtime)),
                           onResolve: () => unawaited(_resolve(downtime)),
@@ -211,6 +228,7 @@ class _DowntimeCard extends StatelessWidget {
     required this.machine,
     required this.now,
     required this.userId,
+    required this.canAct,
     required this.busy,
     required this.onTake,
     required this.onResolve,
@@ -220,6 +238,9 @@ class _DowntimeCard extends StatelessWidget {
   final PlantMachine? machine;
   final DateTime now;
   final String userId;
+
+  /// Whether this user takes and resolves downtimes, or only follows them.
+  final bool canAct;
 
   /// A take or resolve for this downtime is on its way.
   final bool busy;
@@ -255,7 +276,9 @@ class _DowntimeCard extends StatelessWidget {
     };
 
     // What this technician can do with it: take an open one, resolve their own.
+    // Supervisors and managers only follow the list: no buttons.
     final action = switch (downtime.status) {
+      _ when !canAct => null,
       DowntimeStatus.open => (l10n.activeTake, Icons.pan_tool_outlined, onTake),
       DowntimeStatus.inProgress when takenByMe => (
         l10n.activeResolve,

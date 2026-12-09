@@ -33,6 +33,14 @@ const _technician = CurrentUser(
   factoryId: 'f-1',
 );
 
+const _supervisor = CurrentUser(
+  id: 'sup-1',
+  userName: 'demo.supervisor',
+  fullName: 'Demo Süpervizör',
+  role: UserRole.supervisor,
+  mustChangePassword: false,
+  factoryId: 'f-1',
+);
 Downtime _downtime(
   String id,
   String machineId,
@@ -64,7 +72,11 @@ void main() {
 
   tearDown(getIt.reset);
 
-  Future<void> pumpPage(WidgetTester tester, ActiveDowntimesState state) async {
+  Future<void> pumpPage(
+    WidgetTester tester,
+    ActiveDowntimesState state, {
+    CurrentUser user = _technician,
+  }) async {
     tester.view
       ..physicalSize = const Size(1080, 2400)
       ..devicePixelRatio = 2;
@@ -73,7 +85,7 @@ void main() {
     when(() => cubit.state).thenReturn(state);
     await tester.pumpApp(
       BlocProvider<AuthBloc>.value(
-        value: authBlocIn(const AuthSignedIn(_technician)),
+        value: authBlocIn(AuthSignedIn(user)),
         child: const ActiveDowntimesPage(),
       ),
     );
@@ -155,5 +167,32 @@ void main() {
 
     verify(() => cubit.take('d-1', userId: 'tech-1')).called(1);
     expect(find.text('Duruş size atandı.'), findsOneWidget);
+  });
+
+  testWidgets('lets a supervisor follow the list without acting on it', (
+    tester,
+  ) async {
+    await pumpPage(
+      tester,
+      ActiveDowntimesState(
+        status: ActiveDowntimesStatus.ready,
+        downtimes: [
+          _downtime('d-1', 'm-1', DowntimeStatus.open),
+          _downtime(
+            'd-2',
+            'm-2',
+            DowntimeStatus.inProgress,
+            technicianId: 'tech-1',
+          ),
+        ],
+      ),
+      user: _supervisor,
+    );
+
+    expect(find.text('Bakımcı bekleniyor'), findsOneWidget);
+    expect(find.text('Başka bir teknisyen üstlendi'), findsOneWidget);
+    // Taking and resolving are for technicians.
+    expect(find.text('Üstlen'), findsNothing);
+    expect(find.text('Çözüldü'), findsNothing);
   });
 }

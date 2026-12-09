@@ -1,6 +1,5 @@
 import 'package:lean_assistant/app/router/app_router.dart';
 import 'package:lean_assistant/features/auth/domain/current_user.dart';
-import 'package:lean_assistant/features/auth/presentation/auth_state.dart';
 
 /// The page a tapped notification should open for [user], or null to just
 /// open the app. [data] is what the server put in the notification.
@@ -14,5 +13,5 @@ String? notificationRoute(CurrentUser user, Map<String, String> data) {
       : AppRoutes.activeDowntimes;
 
   // Never open a page the router would turn this user away from.
-  return authRedirect(AuthSignedIn(user), route) == null ? route : null;
+  return canOpen(user, route) ? route : null;
 }
