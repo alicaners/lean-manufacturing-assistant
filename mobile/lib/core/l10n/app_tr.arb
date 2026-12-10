@@ -895,5 +895,60 @@
   "pushOpen": "Aç",
 
   "reportInProgress": "Bakım teknisyeni müdahale ediyor",
-  "reportResolved": "Çözüldü, makine çalışıyor"
+  "reportResolved": "Çözüldü, makine çalışıyor",
+
+  "homeDowntimeHistory": "Duruş geçmişi",
+  "historyTitle": "Duruş geçmişi",
+  "historyLastWeek": "Son 7 gün",
+  "historyLastMonth": "Son 30 gün",
+  "historyAllStates": "Tüm durumlar",
+  "historyResolved": "Çözüldü",
+  "historyCancelled": "İptal edildi",
+  "historyInProgress": "Müdahalede",
+  "historyAllMachines": "Tüm makineler",
+  "historyEmpty": "Bu filtrelere uyan duruş yok.",
+  "historyWaiting": "Bekliyor",
+  "historyOnlyResolved": "Çözülenler",
+  "historyOnlyCancelled": "İptal edilenler",
+  "historyPeriodTitle": "Dönem",
+  "historyStatusTitle": "Durum",
+  "historyMachineTitle": "Makine seç",
+  "historyMachineSearch": "Makine ara",
+  "historyNoMachine": "Bu adla makine yok.",
+  "historyToday": "Bugün",
+  "historyYesterday": "Dün",
+  "historySeconds": "{seconds} sn",
+  "@historySeconds": {
+    "description": "How long a resolved downtime lasted, under a minute.",
+    "placeholders": {
+      "seconds": {
+        "type": "int",
+        "example": "45"
+      }
+    }
+  },
+  "historyMinutesSeconds": "{minutes} dk {seconds} sn",
+  "@historyMinutesSeconds": {
+    "description": "How long a resolved downtime lasted, under an hour.",
+    "placeholders": {
+      "minutes": {
+        "type": "int",
+        "example": "3"
+      },
+      "seconds": {
+        "type": "int",
+        "example": "21"
+      }
+    }
+  },
+  "historyMinutes": "{minutes} dk",
+  "@historyMinutes": {
+    "description": "How long a resolved downtime lasted, in whole minutes.",
+    "placeholders": {
+      "minutes": {
+        "type": "int",
+        "example": "3"
+      }
+    }
+  }
 }

@@ -10,6 +10,7 @@ import 'package:lean_assistant/features/admin/presentation/organization_page.dar
 import 'package:lean_assistant/features/admin/presentation/user_detail_page.dart';
 import 'package:lean_assistant/features/admin/presentation/users_page.dart';
 import 'package:lean_assistant/features/andon/presentation/active_downtimes_page.dart';
+import 'package:lean_assistant/features/andon/presentation/downtime_history_page.dart';
 import 'package:lean_assistant/features/andon/presentation/machine_picker_page.dart';
 import 'package:lean_assistant/features/andon/presentation/report_downtime_page.dart';
 import 'package:lean_assistant/features/andon/presentation/qr_scanner_page.dart';
@@ -42,6 +43,7 @@ abstract final class AppRoutes {
   static const String reportMachine = '/report/machine';
   static const String scanQr = '/report/machine/scan';
   static const String activeDowntimes = '/active-downtimes';
+  static const String history = '/history';
 
   /// Query parameter naming the downtime a page should point out,
   /// e.g. `/active-downtimes?highlight=<id>` after a notification is tapped.
@@ -145,6 +147,10 @@ GoRouter createRouter(AuthBloc authBloc) {
           highlightId: state.uri.queryParameters[AppRoutes.highlight],
         ),
       ),
+      GoRoute(
+        path: AppRoutes.history,
+        builder: (context, state) => const DowntimeHistoryPage(),
+      ),
     ],
     errorBuilder: (context, state) => const NotFoundPage(),
   );
@@ -169,6 +175,8 @@ const Map<String, Set<Permission>> _requiredPermissions = {
     Permission.resolveDowntime,
     Permission.viewDashboard,
   },
+  // The same people look back at how the downtimes went.
+  AppRoutes.history: {Permission.resolveDowntime, Permission.viewDashboard},
 };
 
 /// Where the user should be instead of [location], or null to stay there.

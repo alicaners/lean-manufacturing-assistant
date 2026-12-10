@@ -86,6 +86,14 @@ class HomePage extends StatelessWidget {
                   ),
                   const SizedBox(height: 16),
                 ],
+                if (canOpen(user, AppRoutes.history)) ...[
+                  OutlinedButton.icon(
+                    onPressed: () => context.push(AppRoutes.history),
+                    icon: const Icon(Icons.history),
+                    label: Text(l10n.homeDowntimeHistory),
+                  ),
+                  const SizedBox(height: 16),
+                ],
                 // Only roles that may manage users see the way in.
                 if (user.role.can(Permission.manageUsers)) ...[
                   OutlinedButton.icon(

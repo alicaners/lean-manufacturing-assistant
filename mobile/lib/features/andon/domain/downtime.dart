@@ -77,8 +77,9 @@ class Downtime {
   /// When the technician took it; empty while it is open.
   final DateTime? startedAt;
 
-  /// How long the machine stood, from the report until it was resolved or
-  /// cancelled; empty while the downtime is still active.
+  /// How long the machine stood, from the report until it was resolved;
+  /// empty while the downtime is still active, and for a cancelled one
+  /// (reported by mistake, so the machine did not stand for it).
   final Duration? totalDowntime;
 
   static String? _optionalText(Object? value) => value is String ? value : null;
