@@ -676,9 +676,6 @@ class AppLocalizationsTr extends AppLocalizations {
   String get historyInProgress => 'Müdahalede';
 
   @override
-  String get historyAllMachines => 'Tüm makineler';
-
-  @override
   String get historyEmpty => 'Bu filtrelere uyan duruş yok.';
 
   @override
@@ -725,4 +722,18 @@ class AppLocalizationsTr extends AppLocalizations {
   String historyMinutes(int minutes) {
     return '$minutes dk';
   }
+
+  @override
+  String get machineMttr => 'Ortalama onarım süresi (MTTR)';
+
+  @override
+  String machineMttrBasis(int count) {
+    return '$count çözülen duruş';
+  }
+
+  @override
+  String get machineMttrNone => 'Bu dönemde çözülen duruş yok.';
+
+  @override
+  String get machineMttrFailed => 'Onarım süresi yüklenemedi.';
 }

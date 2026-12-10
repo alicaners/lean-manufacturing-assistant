@@ -11,6 +11,7 @@ import 'package:lean_assistant/features/admin/presentation/user_detail_page.dart
 import 'package:lean_assistant/features/admin/presentation/users_page.dart';
 import 'package:lean_assistant/features/andon/presentation/active_downtimes_page.dart';
 import 'package:lean_assistant/features/andon/presentation/downtime_history_page.dart';
+import 'package:lean_assistant/features/andon/presentation/machine_detail_page.dart';
 import 'package:lean_assistant/features/andon/presentation/machine_picker_page.dart';
 import 'package:lean_assistant/features/andon/presentation/report_downtime_page.dart';
 import 'package:lean_assistant/features/andon/presentation/qr_scanner_page.dart';
@@ -44,6 +45,8 @@ abstract final class AppRoutes {
   static const String scanQr = '/report/machine/scan';
   static const String activeDowntimes = '/active-downtimes';
   static const String history = '/history';
+  static const String machines = '/machines';
+  static const String machineDetail = '/machines/:id';
 
   /// Query parameter naming the downtime a page should point out,
   /// e.g. `/active-downtimes?highlight=<id>` after a notification is tapped.
@@ -51,6 +54,9 @@ abstract final class AppRoutes {
 
   /// The address of one machine's page.
   static String machineOf(String id) => '/organization/machines/$id';
+
+  /// The address of one machine's downtimes and MTTR.
+  static String machineDetailOf(String id) => '/machines/$id';
 
   /// The address of one user's detail page.
   static String userDetailOf(String id) => '/users/$id';
@@ -151,6 +157,11 @@ GoRouter createRouter(AuthBloc authBloc) {
         path: AppRoutes.history,
         builder: (context, state) => const DowntimeHistoryPage(),
       ),
+      GoRoute(
+        path: AppRoutes.machineDetail,
+        builder: (context, state) =>
+            MachineDetailPage(machineId: state.pathParameters['id']!),
+      ),
     ],
     errorBuilder: (context, state) => const NotFoundPage(),
   );
@@ -177,6 +188,8 @@ const Map<String, Set<Permission>> _requiredPermissions = {
   },
   // The same people look back at how the downtimes went.
   AppRoutes.history: {Permission.resolveDowntime, Permission.viewDashboard},
+  // A machine's page is the history of that one machine.
+  AppRoutes.machines: {Permission.resolveDowntime, Permission.viewDashboard},
 };
 
 /// Where the user should be instead of [location], or null to stay there.

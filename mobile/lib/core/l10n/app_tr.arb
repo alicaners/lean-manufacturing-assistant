@@ -905,7 +905,6 @@
   "historyResolved": "Çözüldü",
   "historyCancelled": "İptal edildi",
   "historyInProgress": "Müdahalede",
-  "historyAllMachines": "Tüm makineler",
   "historyEmpty": "Bu filtrelere uyan duruş yok.",
   "historyWaiting": "Bekliyor",
   "historyOnlyResolved": "Çözülenler",
@@ -941,7 +940,7 @@
       }
     }
   },
-  "historyMinutes": "{minutes} dk",
+    "historyMinutes": "{minutes} dk",
   "@historyMinutes": {
     "description": "How long a resolved downtime lasted, in whole minutes.",
     "placeholders": {
@@ -950,5 +949,20 @@
         "example": "3"
       }
     }
-  }
+  },
+
+  "machineTitle": "Makine",
+  "machineMttr": "Ortalama onarım süresi (MTTR)",
+  "machineMttrBasis": "{count} çözülen duruş",
+  "@machineMttrBasis": {
+    "description": "How many resolved downtimes the MTTR is based on.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "4"
+      }
+    }
+  },
+  "machineMttrNone": "Bu dönemde çözülen duruş yok.",
+  "machineMttrFailed": "Onarım süresi yüklenemedi."
 }

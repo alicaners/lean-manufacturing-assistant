@@ -207,7 +207,6 @@
   "historyResolved": "Resolved",
   "historyCancelled": "Cancelled",
   "historyInProgress": "Being repaired",
-  "historyAllMachines": "All machines",
   "historyEmpty": "No downtimes match these filters.",
   "historyWaiting": "Waiting",
   "historyOnlyResolved": "Resolved ones",
@@ -221,5 +220,11 @@
   "historyYesterday": "Yesterday",
   "historySeconds": "{seconds} s",
   "historyMinutesSeconds": "{minutes} min {seconds} s",
-  "historyMinutes": "{minutes} min"
+  "historyMinutes": "{minutes} min",
+
+  "machineTitle": "Machine",
+  "machineMttr": "Mean time to repair (MTTR)",
+  "machineMttrBasis": "{count, plural, =1{1 resolved downtime} other{{count} resolved downtimes}}",
+  "machineMttrNone": "Nothing was resolved in this period.",
+  "machineMttrFailed": "Couldn't load the repair time."
 }

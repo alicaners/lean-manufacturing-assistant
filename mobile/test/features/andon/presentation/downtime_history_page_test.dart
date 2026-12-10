@@ -2,8 +2,11 @@ import 'package:bloc_test/bloc_test.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
 import 'package:lean_assistant/app/di/injection.dart';
+import 'package:lean_assistant/app/router/app_router.dart';
 import 'package:lean_assistant/core/l10n/l10n.dart';
+import 'package:lean_assistant/core/theme/app_theme.dart';
 import 'package:lean_assistant/features/andon/domain/downtime.dart';
 import 'package:lean_assistant/features/andon/domain/downtime_history_filter.dart';
 import 'package:lean_assistant/features/andon/domain/downtime_reason.dart';
@@ -172,18 +175,48 @@ void main() {
     verify(() => cubit.periodChanged(HistoryPeriod.lastMonth)).called(1);
   });
 
-  testWidgets('finds a machine by name and keeps the list to it', (
+  testWidgets("finds a machine by name and opens that machine's page", (
     tester,
   ) async {
-    await pumpPage(
-      tester,
+    tester.view
+      ..physicalSize = const Size(1080, 2400)
+      ..devicePixelRatio = 2;
+    addTearDown(tester.view.reset);
+    when(() => cubit.state).thenReturn(
       const DowntimeHistoryState(
         status: DowntimeHistoryStatus.ready,
         machines: _machines,
       ),
     );
+    // Just the two pages: the history and, behind it, a machine's address.
+    final router = GoRouter(
+      routes: [
+        GoRoute(
+          path: '/',
+          builder: (context, state) => BlocProvider<AuthBloc>.value(
+            value: authBlocIn(const AuthSignedIn(_technician)),
+            child: const DowntimeHistoryPage(),
+          ),
+        ),
+        GoRoute(
+          path: AppRoutes.machineDetail,
+          builder: (context, state) =>
+              Text('machine ${state.pathParameters['id']}'),
+        ),
+      ],
+    );
+    addTearDown(router.dispose);
+    await tester.pumpWidget(
+      MaterialApp.router(
+        routerConfig: router,
+        theme: AppTheme.light(),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        locale: const Locale('tr'),
+      ),
+    );
 
-    await tester.tap(find.text('Tüm makineler'));
+    await tester.tap(find.text('Makine seç'));
     await tester.pumpAndSettle();
     await tester.enterText(find.byType(TextField), 'pres 2');
     await tester.pumpAndSettle();
@@ -192,7 +225,8 @@ void main() {
     await tester.tap(find.text('Pres 2'));
     await tester.pumpAndSettle();
 
-    verify(() => cubit.machineChanged('m-2')).called(1);
+    expect(find.text('machine m-2'), findsOneWidget);
+    verifyNever(() => cubit.machineChanged(any()));
   });
 
   testWidgets('asks for the next page at the end of the list', (tester) async {

@@ -691,9 +691,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get historyInProgress => 'Being repaired';
 
   @override
-  String get historyAllMachines => 'All machines';
-
-  @override
   String get historyEmpty => 'No downtimes match these filters.';
 
   @override
@@ -740,4 +737,24 @@ class AppLocalizationsEn extends AppLocalizations {
   String historyMinutes(int minutes) {
     return '$minutes min';
   }
+
+  @override
+  String get machineMttr => 'Mean time to repair (MTTR)';
+
+  @override
+  String machineMttrBasis(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count resolved downtimes',
+      one: '1 resolved downtime',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get machineMttrNone => 'Nothing was resolved in this period.';
+
+  @override
+  String get machineMttrFailed => 'Couldn\'t load the repair time.';
 }

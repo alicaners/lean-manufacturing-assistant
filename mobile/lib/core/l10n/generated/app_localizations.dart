@@ -1322,12 +1322,6 @@ abstract class AppLocalizations {
   /// **'Müdahalede'**
   String get historyInProgress;
 
-  /// No description provided for @historyAllMachines.
-  ///
-  /// In tr, this message translates to:
-  /// **'Tüm makineler'**
-  String get historyAllMachines;
-
   /// No description provided for @historyEmpty.
   ///
   /// In tr, this message translates to:
@@ -1411,6 +1405,30 @@ abstract class AppLocalizations {
   /// In tr, this message translates to:
   /// **'{minutes} dk'**
   String historyMinutes(int minutes);
+
+  /// No description provided for @machineMttr.
+  ///
+  /// In tr, this message translates to:
+  /// **'Ortalama onarım süresi (MTTR)'**
+  String get machineMttr;
+
+  /// How many resolved downtimes the MTTR is based on.
+  ///
+  /// In tr, this message translates to:
+  /// **'{count} çözülen duruş'**
+  String machineMttrBasis(int count);
+
+  /// No description provided for @machineMttrNone.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu dönemde çözülen duruş yok.'**
+  String get machineMttrNone;
+
+  /// No description provided for @machineMttrFailed.
+  ///
+  /// In tr, this message translates to:
+  /// **'Onarım süresi yüklenemedi.'**
+  String get machineMttrFailed;
 }
 
 class _AppLocalizationsDelegate

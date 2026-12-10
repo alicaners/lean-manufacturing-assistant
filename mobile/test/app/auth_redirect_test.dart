@@ -99,4 +99,12 @@ void main() {
     // The operator has their own reports on the report page.
     expect(canOpen(testUser, AppRoutes.history), isFalse);
   });
+
+  test("opens a machine's page for the same roles", () {
+    final page = AppRoutes.machineDetailOf('m-1');
+
+    expect(canOpen(testTechnician, page), isTrue);
+    expect(canOpen(testManager, page), isTrue);
+    expect(canOpen(testUser, page), isFalse);
+  });
 }

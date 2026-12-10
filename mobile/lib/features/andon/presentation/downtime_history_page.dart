@@ -1,6 +1,10 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:go_router/go_router.dart';
 import 'package:lean_assistant/app/di/injection.dart';
+import 'package:lean_assistant/app/router/app_router.dart';
 import 'package:lean_assistant/core/error/failure_message.dart';
 import 'package:lean_assistant/core/l10n/l10n.dart';
 import 'package:lean_assistant/core/widgets/empty_view.dart';
@@ -17,7 +21,8 @@ import 'package:lean_assistant/features/auth/presentation/auth_bloc.dart';
 import 'package:lean_assistant/features/auth/presentation/auth_state.dart';
 
 /// The plant's downtimes, the newest first and grouped by day, narrowed down
-/// by period, state and machine; scrolling down loads the older ones.
+/// by period and state; scrolling down loads the older ones. A machine is
+/// looked at on its own page.
 class DowntimeHistoryPage extends StatelessWidget {
   const DowntimeHistoryPage({super.key});
 
@@ -45,7 +50,7 @@ class DowntimeHistoryPage extends StatelessWidget {
         appBar: AppBar(title: Text(l10n.historyTitle)),
         body: const Column(
           children: [
-            _FilterBar(),
+            DowntimeHistoryFilterBar(),
             Divider(height: 1),
             Expanded(child: DowntimeHistoryList()),
           ],
@@ -55,9 +60,12 @@ class DowntimeHistoryPage extends StatelessWidget {
   }
 }
 
-/// The three filters side by side; each opens its choices from the bottom.
-class _FilterBar extends StatelessWidget {
-  const _FilterBar();
+/// The filters side by side; each opens its choices from the bottom.
+/// A machine's own page leaves out the machine filter.
+class DowntimeHistoryFilterBar extends StatelessWidget {
+  const DowntimeHistoryFilterBar({super.key, this.showMachine = true});
+
+  final bool showMachine;
 
   @override
   Widget build(BuildContext context) {
@@ -119,24 +127,22 @@ class _FilterBar extends StatelessWidget {
               }
             },
           ),
-          // Only when the names arrived: a list of ids helps nobody.
-          if (machines.isNotEmpty)
+          // Only when the names arrived: a list of ids helps nobody. Picking
+          // a machine opens its own page rather than narrowing this list.
+          if (showMachine && machines.isNotEmpty)
             _FilterButton(
-              label:
-                  machines[filter.machineId]?.name ?? l10n.historyAllMachines,
-              active: filter.machineId != null,
+              label: l10n.historyMachineTitle,
+              active: false,
               onPressed: () async {
-                final machine = await showModalBottomSheet<(String?,)>(
+                final machineId = await showModalBottomSheet<String>(
                   context: context,
                   isScrollControlled: true,
                   showDragHandle: true,
-                  builder: (_) => _MachineSheet(
-                    machines: machines.values.toList(),
-                    selectedId: filter.machineId,
-                  ),
+                  builder: (_) =>
+                      _MachineSheet(machines: machines.values.toList()),
                 );
-                if (machine case (final chosen,)) {
-                  await cubit.machineChanged(chosen);
+                if (machineId != null && context.mounted) {
+                  unawaited(context.push(AppRoutes.machineDetailOf(machineId)));
                 }
               },
             ),
@@ -239,10 +245,9 @@ class _SheetTitle extends StatelessWidget {
 /// Every machine of the plant, grouped by line, with a search on top:
 /// a plant may have a hundred of them.
 class _MachineSheet extends StatefulWidget {
-  const _MachineSheet({required this.machines, required this.selectedId});
+  const _MachineSheet({required this.machines});
 
   final List<PlantMachine> machines;
-  final String? selectedId;
 
   @override
   State<_MachineSheet> createState() => _MachineSheetState();
@@ -274,12 +279,11 @@ class _MachineSheetState extends State<_MachineSheet> {
           );
 
     // Machines sit a step in from their line's heading.
-    Widget choice(String? id, String name) => ListTile(
-      contentPadding: EdgeInsets.only(left: id == null ? 16 : 32, right: 16),
-      title: Text(name),
-      selected: id == widget.selectedId,
-      trailing: id == widget.selectedId ? const Icon(Icons.check) : null,
-      onTap: () => Navigator.of(context).pop((id,)),
+    Widget choice(PlantMachine machine) => ListTile(
+      contentPadding: const EdgeInsets.only(left: 32, right: 16),
+      title: Text(machine.name),
+      trailing: const Icon(Icons.chevron_right),
+      onTap: () => Navigator.of(context).pop(machine.id),
     );
 
     return DraggableScrollableSheet(
@@ -304,7 +308,6 @@ class _MachineSheetState extends State<_MachineSheet> {
             child: ListView(
               controller: scrollController,
               children: [
-                if (search.isEmpty) choice(null, l10n.historyAllMachines),
                 if (shown.isEmpty)
                   Padding(
                     padding: const EdgeInsets.all(24),
@@ -347,7 +350,7 @@ class _MachineSheetState extends State<_MachineSheet> {
                         ),
                       ),
                     ),
-                  choice(machine.id, machine.name),
+                  choice(machine),
                 ],
               ],
             ),
@@ -359,9 +362,12 @@ class _MachineSheetState extends State<_MachineSheet> {
 }
 
 /// The downtimes of the [DowntimeHistoryCubit] above it, page by page,
-/// with a heading where a new day starts.
+/// with a heading where a new day starts. A row opens its machine's page,
+/// except on that page itself.
 class DowntimeHistoryList extends StatelessWidget {
-  const DowntimeHistoryList({super.key});
+  const DowntimeHistoryList({super.key, this.opensMachine = true});
+
+  final bool opensMachine;
 
   @override
   Widget build(BuildContext context) {
@@ -408,6 +414,11 @@ class DowntimeHistoryList extends StatelessWidget {
                       final Downtime downtime => _HistoryTile(
                         downtime,
                         machine: state.machines[downtime.machineId],
+                        onTap: opensMachine
+                            ? () => context.push(
+                                AppRoutes.machineDetailOf(downtime.machineId),
+                              )
+                            : null,
                       ),
                       _ => const SizedBox.shrink(),
                     };
@@ -470,10 +481,11 @@ class _DayHeading extends StatelessWidget {
 /// One downtime: the machine; the time, line and reason; how it ended and,
 /// once resolved, how long the machine stood.
 class _HistoryTile extends StatelessWidget {
-  const _HistoryTile(this.downtime, {required this.machine});
+  const _HistoryTile(this.downtime, {required this.machine, this.onTap});
 
   final Downtime downtime;
   final PlantMachine? machine;
+  final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
@@ -511,6 +523,7 @@ class _HistoryTile extends StatelessWidget {
     };
 
     return ListTile(
+      onTap: onTap,
       leading: Icon(downtime.reason.icon),
       title: Text(machine?.name ?? l10n.activeUnknownMachine),
       subtitle: Text(
