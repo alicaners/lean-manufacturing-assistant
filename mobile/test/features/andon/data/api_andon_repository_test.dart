@@ -2,9 +2,12 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:lean_assistant/core/error/failure.dart';
 import 'package:lean_assistant/core/error/result.dart';
 import 'package:lean_assistant/core/network/api_client.dart';
+import 'package:lean_assistant/core/network/cursor_page.dart';
 import 'package:lean_assistant/features/andon/data/api_andon_repository.dart';
 import 'package:lean_assistant/features/andon/domain/downtime.dart';
+import 'package:lean_assistant/features/andon/domain/downtime_history_filter.dart';
 import 'package:lean_assistant/features/andon/domain/downtime_status.dart';
+import 'package:lean_assistant/features/andon/domain/repair_time_summary.dart';
 
 /// A server that answers the downtime list by status, and one downtime and
 /// the actions by path; anything without an answer behaves like a server
@@ -14,6 +17,7 @@ class _FakeApi implements ApiClient {
   final Map<String, Object?> byPath = {};
   final List<({String path, Object? body, Map<String, String>? headers})>
   posted = [];
+  final List<Map<String, Object?>?> queries = [];
 
   @override
   Future<Result<T>> get<T>(
@@ -21,6 +25,7 @@ class _FakeApi implements ApiClient {
     required JsonParser<T> parse,
     Map<String, Object?>? query,
   }) async {
+    queries.add(query);
     if (byPath.containsKey(path)) return _answer(byPath[path], parse);
 
     final status = query?['status'];
@@ -152,5 +157,77 @@ void main() {
     final result = await repository.downtime('d-1');
 
     expect((result as Ok<Downtime>).value.status, DowntimeStatus.resolved);
+  });
+
+  test('asks for one page of the history with the filters set', () async {
+    api.byStatus['Resolved'] = {
+      'items': [_downtime('d-1', 'Resolved', '2026-12-08T09:00:00Z')],
+      'nextCursor': 'next',
+    };
+
+    final result = await repository.history(
+      const DowntimeHistoryFilter(
+        status: DowntimeStatus.resolved,
+        machineId: 'm-1',
+      ),
+      since: DateTime.utc(2026, 12, 1),
+      cursor: 'page-2',
+    );
+
+    final page = (result as Ok<CursorPage<Downtime>>).value;
+    expect(page.items.single.id, 'd-1');
+    expect(page.nextCursor, 'next');
+    expect(api.queries.single, {
+      'status': 'Resolved',
+      'machineId': 'm-1',
+      'from': '2026-12-01T00:00:00.000Z',
+      'cursor': 'page-2',
+      'limit': ApiAndonRepository.historyPageSize,
+    });
+  });
+
+  test('leaves out the filters that are not set', () async {
+    await repository.history(
+      const DowntimeHistoryFilter(),
+      since: DateTime.utc(2026, 12, 1),
+    );
+
+    expect(api.queries.single?.keys, ['from', 'limit']);
+  });
+
+  test('reads the MTTR of a machine for a period', () async {
+    api.byPath['/api/downtimes/mttr'] = {
+      'meanTimeToRepairSeconds': 900,
+      'resolvedCount': 4,
+    };
+
+    final result = await repository.repairTimes(
+      from: DateTime.utc(2026, 11, 10),
+      to: DateTime.utc(2026, 12, 10),
+      machineId: 'm-1',
+    );
+
+    final summary = (result as Ok<RepairTimeSummary>).value;
+    expect(summary.meanTimeToRepair, const Duration(minutes: 15));
+    expect(summary.resolvedCount, 4);
+    expect(api.queries.single, {
+      'from': '2026-11-10T00:00:00.000Z',
+      'to': '2026-12-10T00:00:00.000Z',
+      'machineId': 'm-1',
+    });
+  });
+
+  test('has no MTTR when nothing was resolved', () async {
+    api.byPath['/api/downtimes/mttr'] = {
+      'meanTimeToRepairSeconds': null,
+      'resolvedCount': 0,
+    };
+
+    final result = await repository.repairTimes(
+      from: DateTime.utc(2026, 11, 10),
+      to: DateTime.utc(2026, 12, 10),
+    );
+
+    expect((result as Ok<RepairTimeSummary>).value.meanTimeToRepair, isNull);
   });
 }

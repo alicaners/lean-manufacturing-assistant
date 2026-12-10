@@ -5,8 +5,10 @@ import 'package:lean_assistant/core/network/cursor_page.dart';
 import 'package:lean_assistant/core/offline/outbox_sender.dart';
 import 'package:lean_assistant/features/andon/domain/andon_repository.dart';
 import 'package:lean_assistant/features/andon/domain/downtime.dart';
+import 'package:lean_assistant/features/andon/domain/downtime_history_filter.dart';
 import 'package:lean_assistant/features/andon/domain/downtime_status.dart';
 import 'package:lean_assistant/features/andon/domain/plant_machine.dart';
+import 'package:lean_assistant/features/andon/domain/repair_time_summary.dart';
 import 'package:uuid/uuid.dart';
 
 /// [AndonRepository] on the downtime and organization endpoints.
@@ -45,6 +47,46 @@ class ApiAndonRepository implements AndonRepository {
   @override
   Future<Result<Downtime>> downtime(String downtimeId) {
     return _api.get('/api/downtimes/$downtimeId', parse: Downtime.fromJson);
+  }
+
+  /// How many downtimes a page of the history holds.
+  static const int historyPageSize = 20;
+
+  @override
+  Future<Result<CursorPage<Downtime>>> history(
+    DowntimeHistoryFilter filter, {
+    required DateTime since,
+    String? cursor,
+  }) {
+    return _api.get(
+      '/api/downtimes',
+      // Only the filters that are set; the API treats a missing one as "any".
+      query: {
+        'status': ?filter.status?.apiName,
+        'machineId': ?filter.machineId,
+        'from': since.toUtc().toIso8601String(),
+        'cursor': ?cursor,
+        'limit': historyPageSize,
+      },
+      parse: (json) => CursorPage.fromJson(json, Downtime.fromJson),
+    );
+  }
+
+  @override
+  Future<Result<RepairTimeSummary>> repairTimes({
+    required DateTime from,
+    required DateTime to,
+    String? machineId,
+  }) {
+    return _api.get(
+      '/api/downtimes/mttr',
+      query: {
+        'from': from.toUtc().toIso8601String(),
+        'to': to.toUtc().toIso8601String(),
+        'machineId': ?machineId,
+      },
+      parse: RepairTimeSummary.fromJson,
+    );
   }
 
   @override

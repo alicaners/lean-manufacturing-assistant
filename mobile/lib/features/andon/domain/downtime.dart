@@ -15,6 +15,7 @@ class Downtime {
     this.description,
     this.technicianId,
     this.startedAt,
+    this.totalDowntime,
   });
 
   /// Throws [FormatException] if a required field is missing or has the wrong type.
@@ -40,6 +41,7 @@ class Downtime {
           description: _optionalText(map['description']),
           technicianId: _optionalText(map['technicianId']),
           startedAt: _optionalTime(map['startedAt']),
+          totalDowntime: _optionalSeconds(map['totalDowntimeSeconds']),
         );
       }
     }
@@ -75,8 +77,15 @@ class Downtime {
   /// When the technician took it; empty while it is open.
   final DateTime? startedAt;
 
+  /// How long the machine stood, from the report until it was resolved or
+  /// cancelled; empty while the downtime is still active.
+  final Duration? totalDowntime;
+
   static String? _optionalText(Object? value) => value is String ? value : null;
 
   static DateTime? _optionalTime(Object? value) =>
       value is String ? DateTime.parse(value).toUtc() : null;
+
+  static Duration? _optionalSeconds(Object? value) =>
+      value is int ? Duration(seconds: value) : null;
 }

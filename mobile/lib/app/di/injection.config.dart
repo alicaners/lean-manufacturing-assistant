@@ -70,6 +70,8 @@ import 'package:lean_assistant/features/andon/domain/machine_catalog.dart'
     as _i364;
 import 'package:lean_assistant/features/andon/presentation/active_downtimes_cubit.dart'
     as _i157;
+import 'package:lean_assistant/features/andon/presentation/downtime_history_cubit.dart'
+    as _i782;
 import 'package:lean_assistant/features/andon/presentation/machine_picker_cubit.dart'
     as _i598;
 import 'package:lean_assistant/features/andon/presentation/report_downtime_cubit.dart'
@@ -241,6 +243,9 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i177.OutboxSender>(),
         gh<_i542.ConnectivityStatus>(),
       ),
+    );
+    gh.factory<_i782.DowntimeHistoryCubit>(
+      () => _i782.DowntimeHistoryCubit(gh<_i463.AndonRepository>()),
     );
     gh.lazySingleton<_i583.GoRouter>(
       () => appModule.router(gh<_i348.AuthBloc>()),
