@@ -3,12 +3,15 @@ import 'dart:async';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lean_assistant/core/error/failure.dart';
 import 'package:lean_assistant/core/error/result.dart';
+import 'package:lean_assistant/core/network/cursor_page.dart';
 import 'package:lean_assistant/features/andon/domain/andon_live_updates.dart';
 import 'package:lean_assistant/features/andon/domain/andon_repository.dart';
 import 'package:lean_assistant/features/andon/domain/downtime.dart';
+import 'package:lean_assistant/features/andon/domain/downtime_history_filter.dart';
 import 'package:lean_assistant/features/andon/domain/downtime_reason.dart';
 import 'package:lean_assistant/features/andon/domain/downtime_status.dart';
 import 'package:lean_assistant/features/andon/domain/plant_machine.dart';
+import 'package:lean_assistant/features/andon/domain/repair_time_summary.dart';
 import 'package:lean_assistant/features/andon/presentation/active_downtimes_cubit.dart';
 import 'package:lean_assistant/features/andon/presentation/active_downtimes_state.dart';
 
@@ -45,6 +48,20 @@ class _FakeAndon implements AndonRepository {
   @override
   Future<Result<Downtime>> downtime(String downtimeId) =>
       throw UnimplementedError();
+
+  @override
+  Future<Result<CursorPage<Downtime>>> history(
+    DowntimeHistoryFilter filter, {
+    required DateTime since,
+    String? cursor,
+  }) => throw UnimplementedError();
+
+  @override
+  Future<Result<RepairTimeSummary>> repairTimes({
+    required DateTime from,
+    required DateTime to,
+    String? machineId,
+  }) => throw UnimplementedError();
 
   /// What the server answers to a take and a resolve.
   Result<Downtime> taken = const Err(NetworkFailure());

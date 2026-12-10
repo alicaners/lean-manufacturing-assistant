@@ -1273,6 +1273,162 @@ abstract class AppLocalizations {
   /// In tr, this message translates to:
   /// **'Çözüldü, makine çalışıyor'**
   String get reportResolved;
+
+  /// No description provided for @homeDowntimeHistory.
+  ///
+  /// In tr, this message translates to:
+  /// **'Duruş geçmişi'**
+  String get homeDowntimeHistory;
+
+  /// No description provided for @historyTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Duruş geçmişi'**
+  String get historyTitle;
+
+  /// No description provided for @historyLastWeek.
+  ///
+  /// In tr, this message translates to:
+  /// **'Son 7 gün'**
+  String get historyLastWeek;
+
+  /// No description provided for @historyLastMonth.
+  ///
+  /// In tr, this message translates to:
+  /// **'Son 30 gün'**
+  String get historyLastMonth;
+
+  /// No description provided for @historyAllStates.
+  ///
+  /// In tr, this message translates to:
+  /// **'Tüm durumlar'**
+  String get historyAllStates;
+
+  /// No description provided for @historyResolved.
+  ///
+  /// In tr, this message translates to:
+  /// **'Çözüldü'**
+  String get historyResolved;
+
+  /// No description provided for @historyCancelled.
+  ///
+  /// In tr, this message translates to:
+  /// **'İptal edildi'**
+  String get historyCancelled;
+
+  /// No description provided for @historyInProgress.
+  ///
+  /// In tr, this message translates to:
+  /// **'Müdahalede'**
+  String get historyInProgress;
+
+  /// No description provided for @historyEmpty.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu filtrelere uyan duruş yok.'**
+  String get historyEmpty;
+
+  /// No description provided for @historyWaiting.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bekliyor'**
+  String get historyWaiting;
+
+  /// No description provided for @historyOnlyResolved.
+  ///
+  /// In tr, this message translates to:
+  /// **'Çözülenler'**
+  String get historyOnlyResolved;
+
+  /// No description provided for @historyOnlyCancelled.
+  ///
+  /// In tr, this message translates to:
+  /// **'İptal edilenler'**
+  String get historyOnlyCancelled;
+
+  /// No description provided for @historyPeriodTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Dönem'**
+  String get historyPeriodTitle;
+
+  /// No description provided for @historyStatusTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Durum'**
+  String get historyStatusTitle;
+
+  /// No description provided for @historyMachineTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Makine seç'**
+  String get historyMachineTitle;
+
+  /// No description provided for @historyMachineSearch.
+  ///
+  /// In tr, this message translates to:
+  /// **'Makine ara'**
+  String get historyMachineSearch;
+
+  /// No description provided for @historyNoMachine.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu adla makine yok.'**
+  String get historyNoMachine;
+
+  /// No description provided for @historyToday.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bugün'**
+  String get historyToday;
+
+  /// No description provided for @historyYesterday.
+  ///
+  /// In tr, this message translates to:
+  /// **'Dün'**
+  String get historyYesterday;
+
+  /// How long a resolved downtime lasted, under a minute.
+  ///
+  /// In tr, this message translates to:
+  /// **'{seconds} sn'**
+  String historySeconds(int seconds);
+
+  /// How long a resolved downtime lasted, under an hour.
+  ///
+  /// In tr, this message translates to:
+  /// **'{minutes} dk {seconds} sn'**
+  String historyMinutesSeconds(int minutes, int seconds);
+
+  /// How long a resolved downtime lasted, in whole minutes.
+  ///
+  /// In tr, this message translates to:
+  /// **'{minutes} dk'**
+  String historyMinutes(int minutes);
+
+  /// No description provided for @machineMttr.
+  ///
+  /// In tr, this message translates to:
+  /// **'Ortalama onarım süresi (MTTR)'**
+  String get machineMttr;
+
+  /// How many resolved downtimes the MTTR is based on.
+  ///
+  /// In tr, this message translates to:
+  /// **'{count} çözülen duruş'**
+  String machineMttrBasis(int count);
+
+  /// No description provided for @machineMttrNone.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu dönemde çözülen duruş yok.'**
+  String get machineMttrNone;
+
+  /// No description provided for @machineMttrFailed.
+  ///
+  /// In tr, this message translates to:
+  /// **'Onarım süresi yüklenemedi.'**
+  String get machineMttrFailed;
 }
 
 class _AppLocalizationsDelegate

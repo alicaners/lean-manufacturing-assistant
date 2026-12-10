@@ -43,6 +43,17 @@ void main() {
     expect(downtime.startedAt, DateTime.utc(2026, 12, 8, 8, 31));
   });
 
+  test('reads how long a finished downtime lasted', () {
+    final downtime = Downtime.fromJson({
+      ..._openDowntime(),
+      'status': 'Resolved',
+      'totalDowntimeSeconds': 754,
+    });
+
+    expect(downtime.totalDowntime, const Duration(minutes: 12, seconds: 34));
+    // Still going: the server has no total yet.
+    expect(Downtime.fromJson(_openDowntime()).totalDowntime, isNull);
+  });
   test('names every machine of the plant with its line', () {
     final machines = PlantMachine.mapFromTree({
       'id': 'f-1',

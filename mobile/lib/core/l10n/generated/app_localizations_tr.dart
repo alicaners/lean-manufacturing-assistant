@@ -650,4 +650,90 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get reportResolved => 'Çözüldü, makine çalışıyor';
+
+  @override
+  String get homeDowntimeHistory => 'Duruş geçmişi';
+
+  @override
+  String get historyTitle => 'Duruş geçmişi';
+
+  @override
+  String get historyLastWeek => 'Son 7 gün';
+
+  @override
+  String get historyLastMonth => 'Son 30 gün';
+
+  @override
+  String get historyAllStates => 'Tüm durumlar';
+
+  @override
+  String get historyResolved => 'Çözüldü';
+
+  @override
+  String get historyCancelled => 'İptal edildi';
+
+  @override
+  String get historyInProgress => 'Müdahalede';
+
+  @override
+  String get historyEmpty => 'Bu filtrelere uyan duruş yok.';
+
+  @override
+  String get historyWaiting => 'Bekliyor';
+
+  @override
+  String get historyOnlyResolved => 'Çözülenler';
+
+  @override
+  String get historyOnlyCancelled => 'İptal edilenler';
+
+  @override
+  String get historyPeriodTitle => 'Dönem';
+
+  @override
+  String get historyStatusTitle => 'Durum';
+
+  @override
+  String get historyMachineTitle => 'Makine seç';
+
+  @override
+  String get historyMachineSearch => 'Makine ara';
+
+  @override
+  String get historyNoMachine => 'Bu adla makine yok.';
+
+  @override
+  String get historyToday => 'Bugün';
+
+  @override
+  String get historyYesterday => 'Dün';
+
+  @override
+  String historySeconds(int seconds) {
+    return '$seconds sn';
+  }
+
+  @override
+  String historyMinutesSeconds(int minutes, int seconds) {
+    return '$minutes dk $seconds sn';
+  }
+
+  @override
+  String historyMinutes(int minutes) {
+    return '$minutes dk';
+  }
+
+  @override
+  String get machineMttr => 'Ortalama onarım süresi (MTTR)';
+
+  @override
+  String machineMttrBasis(int count) {
+    return '$count çözülen duruş';
+  }
+
+  @override
+  String get machineMttrNone => 'Bu dönemde çözülen duruş yok.';
+
+  @override
+  String get machineMttrFailed => 'Onarım süresi yüklenemedi.';
 }

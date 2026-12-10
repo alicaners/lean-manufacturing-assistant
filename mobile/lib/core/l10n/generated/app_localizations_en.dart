@@ -665,4 +665,96 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get reportResolved => 'Resolved, the machine is running';
+
+  @override
+  String get homeDowntimeHistory => 'Downtime history';
+
+  @override
+  String get historyTitle => 'Downtime history';
+
+  @override
+  String get historyLastWeek => 'Last 7 days';
+
+  @override
+  String get historyLastMonth => 'Last 30 days';
+
+  @override
+  String get historyAllStates => 'All states';
+
+  @override
+  String get historyResolved => 'Resolved';
+
+  @override
+  String get historyCancelled => 'Cancelled';
+
+  @override
+  String get historyInProgress => 'Being repaired';
+
+  @override
+  String get historyEmpty => 'No downtimes match these filters.';
+
+  @override
+  String get historyWaiting => 'Waiting';
+
+  @override
+  String get historyOnlyResolved => 'Resolved ones';
+
+  @override
+  String get historyOnlyCancelled => 'Cancelled ones';
+
+  @override
+  String get historyPeriodTitle => 'Period';
+
+  @override
+  String get historyStatusTitle => 'State';
+
+  @override
+  String get historyMachineTitle => 'Choose a machine';
+
+  @override
+  String get historyMachineSearch => 'Search machines';
+
+  @override
+  String get historyNoMachine => 'No machine by that name.';
+
+  @override
+  String get historyToday => 'Today';
+
+  @override
+  String get historyYesterday => 'Yesterday';
+
+  @override
+  String historySeconds(int seconds) {
+    return '$seconds s';
+  }
+
+  @override
+  String historyMinutesSeconds(int minutes, int seconds) {
+    return '$minutes min $seconds s';
+  }
+
+  @override
+  String historyMinutes(int minutes) {
+    return '$minutes min';
+  }
+
+  @override
+  String get machineMttr => 'Mean time to repair (MTTR)';
+
+  @override
+  String machineMttrBasis(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count resolved downtimes',
+      one: '1 resolved downtime',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get machineMttrNone => 'Nothing was resolved in this period.';
+
+  @override
+  String get machineMttrFailed => 'Couldn\'t load the repair time.';
 }

@@ -197,5 +197,34 @@
   "pushOpen": "Open",
 
   "reportInProgress": "A technician is working on it",
-  "reportResolved": "Resolved, the machine is running"
+  "reportResolved": "Resolved, the machine is running",
+
+  "homeDowntimeHistory": "Downtime history",
+  "historyTitle": "Downtime history",
+  "historyLastWeek": "Last 7 days",
+  "historyLastMonth": "Last 30 days",
+  "historyAllStates": "All states",
+  "historyResolved": "Resolved",
+  "historyCancelled": "Cancelled",
+  "historyInProgress": "Being repaired",
+  "historyEmpty": "No downtimes match these filters.",
+  "historyWaiting": "Waiting",
+  "historyOnlyResolved": "Resolved ones",
+  "historyOnlyCancelled": "Cancelled ones",
+  "historyPeriodTitle": "Period",
+  "historyStatusTitle": "State",
+  "historyMachineTitle": "Choose a machine",
+  "historyMachineSearch": "Search machines",
+  "historyNoMachine": "No machine by that name.",
+  "historyToday": "Today",
+  "historyYesterday": "Yesterday",
+  "historySeconds": "{seconds} s",
+  "historyMinutesSeconds": "{minutes} min {seconds} s",
+  "historyMinutes": "{minutes} min",
+
+  "machineTitle": "Machine",
+  "machineMttr": "Mean time to repair (MTTR)",
+  "machineMttrBasis": "{count, plural, =1{1 resolved downtime} other{{count} resolved downtimes}}",
+  "machineMttrNone": "Nothing was resolved in this period.",
+  "machineMttrFailed": "Couldn't load the repair time."
 }

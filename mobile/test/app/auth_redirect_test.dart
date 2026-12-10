@@ -91,4 +91,20 @@ void main() {
     expect(canOpen(testSupervisor, AppRoutes.activeDowntimes), isTrue);
     expect(canOpen(testManager, AppRoutes.report), isFalse);
   });
+
+  test('lets the same roles look back at the downtime history', () {
+    for (final user in [testTechnician, testSupervisor, testManager]) {
+      expect(canOpen(user, AppRoutes.history), isTrue);
+    }
+    // The operator has their own reports on the report page.
+    expect(canOpen(testUser, AppRoutes.history), isFalse);
+  });
+
+  test("opens a machine's page for the same roles", () {
+    final page = AppRoutes.machineDetailOf('m-1');
+
+    expect(canOpen(testTechnician, page), isTrue);
+    expect(canOpen(testManager, page), isTrue);
+    expect(canOpen(testUser, page), isFalse);
+  });
 }
