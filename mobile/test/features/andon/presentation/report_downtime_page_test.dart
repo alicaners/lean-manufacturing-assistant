@@ -147,6 +147,21 @@ void main() {
   });
 
   testWidgets(
+    'does not say a report reached the team before the server took it',
+    (tester) async {
+      await pumpPage(
+        tester,
+        ReportDowntimeState(
+          reports: [_report('Pres 3', DowntimeSyncState.pending)],
+        ),
+      );
+
+      expect(find.text('Gönderilmeyi bekliyor'), findsOneWidget);
+      expect(find.text('Bakım ekibine iletildi'), findsNothing);
+    },
+  );
+
+  testWidgets(
     'offers to cancel only a report that reached the server and waits',
     (tester) async {
       await pumpPage(

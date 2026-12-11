@@ -1,3 +1,4 @@
+import 'package:bloc_test/bloc_test.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lean_assistant/core/error/failure.dart';
 import 'package:lean_assistant/core/error/result.dart';
@@ -26,10 +27,13 @@ const _paint = LineMachine(
 );
 
 /// A catalog with the two machines above, answering every QR code it knows.
+/// The test may make the line's machines fail to load.
 class _FakeCatalog implements MachineCatalog {
+  Result<List<LineMachine>> machines = const Ok([_press, _paint]);
+
   @override
   Future<Result<List<LineMachine>>> lineMachines(String lineId) async =>
-      const Ok([_press, _paint]);
+      machines;
 
   @override
   Future<Result<LineMachine>> findByQrCode(String qrCode) async =>
@@ -40,33 +44,82 @@ class _FakeCatalog implements MachineCatalog {
 }
 
 void main() {
-  late MachinePickerCubit cubit;
+  late _FakeCatalog catalog;
 
-  setUp(() => cubit = MachinePickerCubit(_FakeCatalog()));
+  setUp(() => catalog = _FakeCatalog());
 
-  tearDown(() => cubit.close());
-
-  test('loads the machines of the line', () async {
-    await cubit.load('line-1');
-
-    expect(cubit.state.status, MachinePickerStatus.ready);
-    expect(cubit.state.shown, [_press, _paint]);
-  });
-
-  test(
-    'shows only the machines that match the search, by name or code',
-    () async {
-      await cubit.load('line-1');
-
-      cubit.search('pres');
-      expect(cubit.state.shown, [_press]);
-
-      cubit.search('by-0');
-      expect(cubit.state.shown, [_paint]);
-    },
+  blocTest<MachinePickerCubit, MachinePickerState>(
+    'loads the machines of the line',
+    build: () => MachinePickerCubit(catalog),
+    act: (cubit) => cubit.load('line-1'),
+    // The page opens in "loading" already, so the first state is the answer.
+    expect: () => [
+      isA<MachinePickerState>()
+          .having((state) => state.status, 'status', MachinePickerStatus.ready)
+          .having((state) => state.machines, 'machines', [_press, _paint]),
+    ],
   );
 
+  blocTest<MachinePickerCubit, MachinePickerState>(
+    'tells why the machines could not be loaded',
+    setUp: () => catalog.machines = const Err(NetworkFailure()),
+    build: () => MachinePickerCubit(catalog),
+    act: (cubit) => cubit.load('line-1'),
+    expect: () => [
+      isA<MachinePickerState>()
+          .having((state) => state.status, 'status', MachinePickerStatus.failed)
+          .having((state) => state.failure, 'failure', isA<NetworkFailure>()),
+    ],
+  );
+
+  blocTest<MachinePickerCubit, MachinePickerState>(
+    'goes back to loading on a retry and keeps what was typed',
+    build: () => MachinePickerCubit(catalog),
+    seed: () => const MachinePickerState(
+      status: MachinePickerStatus.failed,
+      failure: NetworkFailure(),
+      query: 'pres',
+    ),
+    act: (cubit) => cubit.load('line-1'),
+    expect: () => [
+      isA<MachinePickerState>()
+          .having(
+            (state) => state.status,
+            'status',
+            MachinePickerStatus.loading,
+          )
+          .having((state) => state.query, 'query', 'pres'),
+      isA<MachinePickerState>()
+          .having((state) => state.status, 'status', MachinePickerStatus.ready)
+          .having((state) => state.shown, 'shown', [_press]),
+    ],
+  );
+
+  blocTest<MachinePickerCubit, MachinePickerState>(
+    'shows only the machines that match the search, by name or code',
+    build: () => MachinePickerCubit(catalog),
+    seed: () => const MachinePickerState(
+      status: MachinePickerStatus.ready,
+      machines: [_press, _paint],
+    ),
+    act: (cubit) => cubit
+      ..search('pres')
+      ..search('by-0'),
+    expect: () => [
+      isA<MachinePickerState>().having((state) => state.shown, 'shown', [
+        _press,
+      ]),
+      isA<MachinePickerState>().having((state) => state.shown, 'shown', [
+        _paint,
+      ]),
+    ],
+  );
+
+  // Reading a label answers the page directly; it changes no state.
   test('finds the machine of a scanned label', () async {
+    final cubit = MachinePickerCubit(catalog);
+    addTearDown(cubit.close);
+
     final lookup = await cubit.lookUp(MachineQr.payloadOf(_press.qrCode));
 
     expect(lookup, isA<QrFound>());
@@ -74,6 +127,9 @@ void main() {
   });
 
   test('tells a QR code that is not a machine label apart', () async {
+    final cubit = MachinePickerCubit(catalog);
+    addTearDown(cubit.close);
+
     final lookup = await cubit.lookUp('https://example.com');
 
     expect(lookup, isA<QrNotALabel>());

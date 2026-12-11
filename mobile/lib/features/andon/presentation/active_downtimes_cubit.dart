@@ -41,6 +41,10 @@ class ActiveDowntimesCubit extends Cubit<ActiveDowntimesState> {
     ).wait;
     if (isClosed) return;
 
+    // News that came while loading may have missed this answer.
+    final missedNews = _refreshAgain;
+    _refreshAgain = false;
+
     emit(switch (downtimes) {
       Ok(:final value) => ActiveDowntimesState(
         status: ActiveDowntimesStatus.ready,
@@ -56,6 +60,10 @@ class ActiveDowntimesCubit extends Cubit<ActiveDowntimesState> {
         failure: failure,
       ),
     });
+
+    if (missedNews && state.status == ActiveDowntimesStatus.ready) {
+      await refresh();
+    }
   }
 
   /// Fetches the list again. The current list stays on screen meanwhile,
@@ -142,7 +150,8 @@ class ActiveDowntimesCubit extends Cubit<ActiveDowntimesState> {
   Future<void> _onChange() async {
     switch (state.status) {
       case ActiveDowntimesStatus.loading:
-        // Still loading: refreshing now would race with it.
+        // Still loading: refreshing now would race with it. The load
+        // refreshes once it is done.
         _refreshAgain = true;
       case ActiveDowntimesStatus.failed:
         // The first load failed (e.g. no network); it may work now.

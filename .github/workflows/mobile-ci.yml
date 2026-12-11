@@ -5,6 +5,11 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+    inputs:
+      update_goldens:
+        description: "Make the golden images again on Linux and offer them for download"
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -47,9 +52,34 @@ jobs:
         run: flutter analyze
 
       - name: Test with coverage
+        if: ${{ !inputs.update_goldens }}
         run: flutter test --coverage
 
+      # The golden images are made here, on Linux like every CI run, never on
+      # a developer's machine: their text edges differ (test/flutter_test_config.dart).
+      - name: Make the golden images
+        if: ${{ inputs.update_goldens }}
+        run: flutter test --update-goldens
+
+      - name: Upload the golden images
+        if: ${{ inputs.update_goldens }}
+        uses: actions/upload-artifact@v6
+        with:
+          name: goldens
+          path: mobile/test/**/goldens/*.png
+          retention-days: 7
+
+      - name: Upload what the failed goldens looked like
+        if: ${{ failure() }}
+        uses: actions/upload-artifact@v6
+        with:
+          name: golden-failures
+          path: mobile/test/**/failures/
+          if-no-files-found: ignore
+          retention-days: 7
+
       - name: Generate coverage report
+        if: ${{ !inputs.update_goldens }}
         run: |
           dotnet tool install --global dotnet-reportgenerator-globaltool
           "$HOME/.dotnet/tools/reportgenerator" \
@@ -60,6 +90,7 @@ jobs:
           cat CoverageReport/SummaryGithub.md >> "$GITHUB_STEP_SUMMARY"
 
       - name: Upload coverage report
+        if: ${{ !inputs.update_goldens }}
         uses: actions/upload-artifact@v6
         with:
           name: mobile-coverage

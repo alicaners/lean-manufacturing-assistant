@@ -118,7 +118,7 @@ duruş açılır), vardiya devri, eskalasyonda vardiya ve tatil takvimi.
 - [x] Aynı duruş için eşzamanlı iki "üstlen" isteğinde tam olarak bir başarılı geçiş olur.
 - [x] Aynı makine için ikinci aktif duruş oluşturulamaz.
 - [x] Eskalasyon işi çalıştığında duruş üstlenilmişse şefe bildirim gitmez.
-- [ ] Offline açılan duruş arayüzde "cihazda kayıtlı" görünür; sunucu onayı gelmeden "bakım ekibine iletildi" yazmaz.
+- [x] Offline açılan duruş arayüzde "cihazda kayıtlı" görünür; sunucu onayı gelmeden "bakım ekibine iletildi" yazmaz.
 - [x] MTTR, yukarıdaki örnek veriyle 20 dk olarak hesaplanır.
 
 ---
