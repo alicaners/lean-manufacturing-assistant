@@ -12,6 +12,12 @@ public sealed class Downtime : Entity, IFactoryScoped, IAudited
     public const int DescriptionMaxLength = 1000;
     public const int NoteMaxLength = 1000;
 
+    /// <summary>
+    /// How long a report may wait on a phone without network and still keep the moment it
+    /// was made: as long as the server keeps an Idempotency-Key.
+    /// </summary>
+    public static readonly TimeSpan MaxReportDelay = TimeSpan.FromHours(24);
+
     // Used by EF Core when it reads a downtime from the database.
     private Downtime()
     {
@@ -120,6 +126,26 @@ public sealed class Downtime : Entity, IFactoryScoped, IAudited
         return downtime;
     }
 
+
+    /// <summary>
+    /// When a downtime began: the moment the operator reported it on the phone, which may
+    /// have waited there without network. A moment after <paramref name="receivedAt"/>, or
+    /// longer before it than <see cref="MaxReportDelay"/>, means the phone's clock is wrong;
+    /// then the moment the server received the report counts.
+    /// </summary>
+    public static DateTimeOffset OpenedAtFor(DateTimeOffset? reportedAt, DateTimeOffset receivedAt)
+    {
+        EnsureUtc(receivedAt);
+
+        if (reportedAt?.ToUniversalTime() is { } reported
+            && reported <= receivedAt
+            && receivedAt - reported <= MaxReportDelay)
+        {
+            return reported;
+        }
+
+        return receivedAt;
+    }
     /// <summary>A technician takes the downtime: Open → InProgress.</summary>
     public DowntimeError? StartWork(Guid technicianId, DateTimeOffset now)
     {
@@ -193,7 +219,7 @@ public sealed class Downtime : Entity, IFactoryScoped, IAudited
     }
 
     // NEW: called at the end of every successful change, so Status is already the new one.
-        // Called at the end of every successful change, so Status is already the new one.
+    // Called at the end of every successful change, so Status is already the new one.
     private void RaiseStatusChanged(DateTimeOffset now) =>
         Raise(new DowntimeStatusChanged(Id, FactoryId, LineId, MachineId, ReportedById, Reason, Status, now));
 

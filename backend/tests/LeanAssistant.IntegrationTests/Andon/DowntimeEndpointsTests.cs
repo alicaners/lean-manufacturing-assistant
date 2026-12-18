@@ -58,6 +58,22 @@ public sealed class DowntimeEndpointsTests(ApiFactory factory)
         Assert.Equal(DowntimeStatus.Resolved, read.Status);
     }
 
+        [Fact]
+    public async Task A_report_made_without_network_keeps_the_moment_it_was_made()
+    {
+        var plant = await CreatePlantAsync();
+        // Whole seconds, so the moment comes back unchanged through JSON and PostgreSQL.
+        var now = DateTimeOffset.UtcNow;
+        var reportedAt = now.AddTicks(-(now.Ticks % TimeSpan.TicksPerSecond)).AddMinutes(-7);
+
+        var reported = await ReadDowntimeAsync(
+            await _api.SendAsync(
+                HttpMethod.Post, "/api/downtimes", plant.Operator.Tokens,
+                new ReportDowntimeRequest(plant.Machine.Id, DowntimeReason.Mechanical, null, reportedAt)),
+            HttpStatusCode.Created);
+
+        Assert.Equal(reportedAt, reported.OpenedAt);
+    }
     // ---------- One active downtime per machine ----------
 
     [Fact]

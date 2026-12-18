@@ -60,6 +60,7 @@ void main() {
         'machineId': 'machine-1',
         'reason': 'Mechanical',
         'description': 'Kalıp sıkıştı',
+        'reportedAt': '2026-12-08T09:00:00.000Z',
       });
     },
   );

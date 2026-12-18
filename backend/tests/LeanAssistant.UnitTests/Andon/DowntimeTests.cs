@@ -111,6 +111,45 @@ public class DowntimeTests
             FactoryId, LineId, MachineId, DowntimeReason.Mechanical, null, Operator, local));
     }
 
+        // ---------- When a downtime began ----------
+
+    private static readonly DateTimeOffset ReceivedAt = OpenedAt.AddMinutes(20);
+
+    [Fact]
+    public void A_report_that_waited_on_the_phone_keeps_the_moment_it_was_made()
+    {
+        Assert.Equal(OpenedAt, Downtime.OpenedAtFor(OpenedAt, ReceivedAt));
+    }
+
+    [Fact]
+    public void A_moment_in_another_time_zone_is_kept_in_UTC()
+    {
+        var openedAt = Downtime.OpenedAtFor(OpenedAt.ToOffset(TimeSpan.FromHours(3)), ReceivedAt);
+
+        Assert.Equal(OpenedAt, openedAt);
+        Assert.Equal(TimeSpan.Zero, openedAt.Offset);
+    }
+
+    [Fact]
+    public void Without_the_moment_the_server_received_it_counts()
+    {
+        Assert.Equal(ReceivedAt, Downtime.OpenedAtFor(null, ReceivedAt));
+    }
+
+    [Fact]
+    public void A_moment_in_the_future_means_a_wrong_clock()
+    {
+        Assert.Equal(ReceivedAt, Downtime.OpenedAtFor(ReceivedAt.AddMinutes(1), ReceivedAt));
+    }
+
+    [Fact]
+    public void A_moment_older_than_the_longest_wait_means_a_wrong_clock()
+    {
+        var oldest = ReceivedAt - Downtime.MaxReportDelay;
+
+        Assert.Equal(oldest, Downtime.OpenedAtFor(oldest, ReceivedAt));
+        Assert.Equal(ReceivedAt, Downtime.OpenedAtFor(oldest.AddMinutes(-1), ReceivedAt));
+    }
     // ---------- StartWork: Open → InProgress ----------
 
     [Fact]

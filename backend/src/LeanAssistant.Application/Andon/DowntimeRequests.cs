@@ -4,7 +4,15 @@ using LeanAssistant.Domain.Andon;
 namespace LeanAssistant.Application.Andon;
 
 /// <summary>Body of <c>POST /api/downtimes</c>.</summary>
-public sealed record ReportDowntimeRequest(Guid MachineId, DowntimeReason Reason, string? Description);
+/// <param name="ReportedAt">
+/// When the operator reported it on the phone; the report may have waited there without
+/// network. Empty means now. See <see cref="Downtime.OpenedAtFor"/>.
+/// </param>
+public sealed record ReportDowntimeRequest(
+    Guid MachineId,
+    DowntimeReason Reason,
+    string? Description,
+    DateTimeOffset? ReportedAt = null);
 
 /// <summary>Body of <c>POST /api/downtimes/{id}/resolve</c>.</summary>
 public sealed record ResolveDowntimeRequest(string? Note);

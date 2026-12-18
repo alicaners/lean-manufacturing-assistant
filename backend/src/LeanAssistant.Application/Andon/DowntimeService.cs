@@ -22,7 +22,7 @@ public sealed class DowntimeService(
 
     private DateTimeOffset Now => timeProvider.GetUtcNow();
 
-    
+
     /// <summary>
     /// A user assigned to a line works only on that line's machines; a user without
     /// a line works across the plant (docs/business-rules.md, section 2).
@@ -35,7 +35,7 @@ public sealed class DowntimeService(
         var downtime = await downtimes.FindByIdAsync(id, cancellationToken);
         return downtime is null ? AndonResult.Failure(AndonError.NotFound) : AndonResult.Success(downtime);
     }
-    
+
     public async Task<CursorPage<DowntimeResponse>> ListAsync(
         DowntimeListQuery query, CancellationToken cancellationToken)
     {
@@ -63,7 +63,7 @@ public sealed class DowntimeService(
         return new CursorPage<DowntimeResponse>(items, nextCursor);
     }
 
-    
+
     /// <summary>
     /// MTTR of the period. A user assigned to a line gets that line's figure;
     /// null when such a user asks about another line.
@@ -104,7 +104,7 @@ public sealed class DowntimeService(
         {
             return AndonResult.Failure(AndonError.MachineNotFound);
         }
-        
+
         if (!IsOnCallersLine(machine.LineId))
         {
             return AndonResult.Failure(AndonError.OutsideLine);
@@ -123,7 +123,7 @@ public sealed class DowntimeService(
             request.Reason,
             request.Description,
             CurrentUserId,
-            Now);
+            Downtime.OpenedAtFor(request.ReportedAt, Now));
 
         // Rare case: two people reported the machine at the same moment and both passed
         // the check above. The database index lets only one in; the other gets the winner.
