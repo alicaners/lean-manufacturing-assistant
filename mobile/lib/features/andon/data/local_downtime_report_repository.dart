@@ -82,6 +82,9 @@ class LocalDowntimeReportRepository implements DowntimeReportRepository {
           'machineId': machineId,
           'reason': reason.apiName,
           'description': description,
+          // The moment it was reported here: it may wait for the network,
+          // and the server dates the downtime from it.
+          'reportedAt': openedAt.toUtc().toIso8601String(),
         }),
         entityId: localId,
       );
